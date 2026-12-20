@@ -2,13 +2,17 @@
 
 ## Raspberry Pi
 
-Zielhardware: Raspberry Pi 5 mit 8 GB RAM, 27-W-USB-C-Netzteil, aktiv gekühltem Gehäuse und externer USB-SSD (1 TB). Den Kühlkörper und Lüfter nach Anleitung des Gehäuses montieren. Die mitgelieferte microSD-Karte bleibt als Reserve erhalten; kein produktiver Betrieb auf microSD erforderlich.
+Zielhardware: Raspberry Pi 5 mit 8 GB RAM, 27-W-USB-C-Netzteil, aktiv gekühltem Gehäuse und externer USB-SSD (1 TB). Den Kühlkörper und Lüfter nach Anleitung des Gehäuses montieren. Die microSD-Karte dient anschließend ausschließlich der Datensicherung; kein Betriebssystem auf der microSD.
 
 1. Raspberry Pi Imager auf Windows starten, Raspberry Pi 5 und Raspberry Pi OS Lite (64 Bit) auswählen.
 2. USB-SSD als Ziel wählen (Achtung: Ziel wird gelöscht). Hostname `paperless`, persönliches Linux-Konto, SSH mit Schlüssel und Zeitzone konfigurieren.
-3. SSD an einen blauen USB-3-Port anschließen, microSD entfernen und booten. Bei Bedarf den USB-Boot im EEPROM über Raspberry Pi Imager vorbereiten. Das 27-W-Netzteil (5 V / 5 A) verwenden und den Backup-Stick erst nach dem erfolgreichen SSD-Boot anschließen.
+3. SSD an einen blauen USB-3-Port anschließen, microSD entfernen und booten. Bei Bedarf den USB-Boot im EEPROM über Raspberry Pi Imager vorbereiten. Das 27-W-Netzteil (5 V / 5 A) verwenden und die Backup-microSD erst nach dem erfolgreichen SSD-Boot einsetzen.
 4. Über SSH anmelden; mit `findmnt /` und `lsblk -o NAME,SIZE,MODEL,TRAN,MOUNTPOINTS` kontrollieren, dass die SSD verwendet wird. Mit `free -h` den Arbeitsspeicher (8-GB-Modell) und mit `vcgencmd get_throttled` mögliche Stromversorgungs- oder Temperaturwarnungen prüfen.
 5. Den Pi und Scanner mit demselben lokalen Netz verbinden. Ethernet bevorzugen; bei Starlink hängt die Verfügbarkeit eines Ethernet-Anschlusses von der Routergeneration ab. Falls möglich, im Router eine DHCP-Reservierung für den Pi einrichten. Unterstützt der Router diese nicht, zunächst die lokale IPv4-Adresse, Subnetzmaske, den DHCP-Bereich und das Gateway ermitteln; erst dann eine konfliktfreie statische Adresse außerhalb des DHCP-Pools konfigurieren, sofern das Netz dies ermöglicht. Keine pauschale IP-Adresse vorgeben. Die Adresse muss nach einem Neustart stabil sein, da sie in der Compose-Konfiguration verwendet wird. Siehe [Starlink-Router / Ethernet](https://starlink.com/support/article/0b372c01-c692-8920-8396-ffb7f429aab1).
+
+## Backup-microSD
+
+Nach erfolgreichem SSD-Boot die microSD als nicht bootfähigen Datenträger vorbereiten, USB-SSD in der Bootreihenfolge bevorzugen und bei erneutem Start den SSD-Boot bestätigen. Die Karte wird über UUID als Backup-Ziel eingehängt; Details und noch ausstehende Implementierung siehe [Backup und Restore](05-backup-und-restore.md).
 
 ## Docker und Repository
 

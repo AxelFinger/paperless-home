@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# PROTOTYP: vollständige Exportverzeichnisse, nicht für den produktiven Einsatz freigegeben.
+# Zielkonzept und ausstehende Umsetzung: docs/05-backup-und-restore.md (Issue #4).
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."

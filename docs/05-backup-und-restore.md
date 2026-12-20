@@ -1,29 +1,57 @@
 # Backup und Wiederherstellung
 
-Die vereinbarte Sicherung ist ein USB-Stick am Raspberry Pi. Er ist ein zweiter Datenträger, keine unabhängige Sicherung gegen einen gemeinsamen Ausfall. Keine zusätzliche NAS oder Cloud erforderlich.
+## Verbindliches Ziel
 
-## Vorbereitung
+Die microSD-Karte des Raspberry Pi dient ausschließlich als lokaler Backup-Datenträger (voraussichtlich 128 GB, tatsächliche Kapazität prüfen). Das Betriebssystem, die Datenbank und das produktive Archiv liegen auf der USB-SSD. Keine NAS, keine Cloud. Ein gemeinsamer Hardwareausfall bleibt ein Restrisiko.
 
-USB-Stick nach Prüfung der Gerätebezeichnung mit einem geeigneten Linux-Dateisystem (ext4 empfohlen) einrichten. Achtung: Formatieren löscht vorhandene Daten. Über UUID dauerhaft unter /mnt/paperless-backup einhängen; mit `findmnt --mountpoint /mnt/paperless-backup` prüfen. Dem Betreiberkonto Schreibrechte auf dem Datenträger geben. Kein produktiver Import während einer Sicherung, weil Export und gleichzeitige Änderungen keinen konsistenten Zeitpunkt garantieren.
+- Wöchentlicher Sicherungstermin; eine neue Sicherung nur bei relevanten Änderungen seit der letzten erfolgreichen Sicherung.
+- Während der Erstdigitalisierung zusätzlich nach größeren Scan-Sitzungen sichern; manuell auslösbare Sicherung und Sicherung vor Änderungen am System oder Updates.
+- Paperless-eigenen Document Exporter inkrementell nutzen und mit einer platzsparenden, deduplizierten, versionierten Sicherung kombinieren.
+- Beide Benutzer, ihre Dokumente, Metadaten, Berechtigungen und Workflows sowie die lokale Compose-Konfiguration müssen beim vollständigen Restore wiederherstellbar sein.
 
-```bash
-bash scripts/backup.sh /mnt/paperless-backup
-```
+## Datenträger und Vorbereitung
 
-Das Skript exportiert alle Dokumente und Metadaten in einen temporären Ordner auf der SSD, kopiert sie mit .env und Compose-Konfiguration in einen datierten Ordner auf dem USB-Stick und markiert diesen erst nach erfolgreicher Kopie als fertig. Kein automatisches Löschen älterer Sicherungen: Kapazität kontrollieren und nur nach geprüftem neuem Backup alte Sicherungen bewusst entfernen. `.env` enthält Geheimnisse; Stick nicht frei im Netz freigeben. Noch nicht importierte Dateien im Eingangsordner sind nicht Teil des Exports und müssen vor dem Backup verarbeitet sein.
+Den SSD-Boot zuerst ohne microSD testen. Danach die microSD prüfen, vorhandene Inhalte bei Bedarf sichern und als reinen Daten-Datenträger mit ext4 formatieren (Formatierung löscht Daten). Keine Bootpartition erstellen; USB-SSD in der Bootreihenfolge bevorzugen. Über UUID unter `/mnt/paperless-backup` einhängen. Vor jeder Sicherung tatsächlichen Mountpoint, erwartete UUID, Schreibbarkeit und freien Speicherplatz prüfen. Bei fehlendem oder falschem Datenträger abbrechen, niemals ersatzweise auf die System-SSD sichern. Kein Zugriff für normale Paperless-Benutzer oder Scanner.
 
-Nach dem ersten erfolgreichen Test kann der Befehl über einen täglichen Cronjob mit Protokollierung geplant werden (z. B. 02:00 Uhr, absoluter Skriptpfad; Benutzer benötigt Docker-Zugriff). Fehlermeldungen regelmäßig prüfen.
+## Sicherungsablauf
 
-## Wiederherstellung
+1. Wöchentlich Änderungen gegen den letzten erfolgreichen Sicherungsstand prüfen: neue, geänderte und gelöschte Dokumente, Titel, Tags, Absender, Typen, Benutzer, Berechtigungen, Workflows und relevante Konfigurationsdateien. Ein bloßer Vergleich der Dokumentanzahl reicht nicht. Flüchtige Laufzeitdaten allein sollen keine neue Sicherung auslösen.
+2. Keine relevanten Änderungen: keinen neuen Snapshot erzeugen. Falls eine zuverlässige Vorab-Erkennung nicht alle Änderungen abdeckt, den vorhandenen Export inkrementell abgleichen und anschließend einen semantischen Inhaltsvergleich durchführen. Im Zweifel keine Änderung fälschlich übersehen.
+3. Bei Änderungen den Import und gleichzeitige Bearbeitungen für einen konsistenten Export abschließen bzw. pausieren. Noch nicht importierte Dateien im Verbrauchsordner sind nicht automatisch Teil des Exports; vor der Sicherung verarbeiten oder separat berücksichtigen.
+4. Paperless Document Exporter in einen dauerhaft vorhandenen, lokalen Arbeitsordner auf der SSD ausführen (z. B. `export/current`); vorhandenen Export aktualisieren statt jedes Mal neu aufbauen. Einstellungen für entfernte Dateien und Prüfsummen anhand der eingesetzten Version testen. Der Arbeitsordner ist kein Backup.
+5. Export einschließlich Manifest, Originalen, Archivdateien, Metadaten und der relevanten lokalen Konfiguration in einen deduplizierten Snapshot auf der microSD übernehmen. Paperless-Version und Wiederherstellungsinformationen miterfassen.
+6. Erst nach erfolgreichem Snapshot und Prüfung den letzten Sicherungsstand fortschreiben. Bei Fehlern den letzten gültigen Stand erhalten, Fehler lokal protokollieren und sichtbar machen. Parallelstarts verhindern.
+7. Kapazität und Integrität regelmäßig prüfen. Alte Stände erst nach erfolgreicher neuer Sicherung gemäß Aufbewahrungsregeln entfernen; keine Löschung bei fehlgeschlagenem Backup. Originale während der Erstdigitalisierung erst nach kontrolliertem Scan und verifizierter Sicherung zur Entsorgung freigeben, sofern sie nicht ohnehin aufzubewahren sind.
 
-Nur in einer frischen, leeren Instanz durchführen, zunächst als Test auf einem separaten System. Die in der Sicherung hinterlegte Paperless-Version und Konfiguration verwenden; Import zwischen unterschiedlichen Versionen vermeiden. Die Datei .env lokal mit Modus 600 ablegen und IP anpassen. Docker-Volumes der Produktivinstanz nicht löschen.
+Als bevorzugte Implementierungsoption ist [Restic](https://restic.net/) vorgesehen: deduplizierte, verschlüsselte Snapshots statt vollständiger Kopien pro Woche. Die Auswahl und Einrichtung werden im Praxistest bestätigt. Der Wiederherstellungsschlüssel darf nicht ausschließlich auf der produktiven SSD liegen; er muss dem Administrator auch bei deren Ausfall verfügbar sein. Keine Zugangsdaten ins Repository.
 
-```bash
-docker compose up -d
-# Auf vollständigen Start warten.
-bash scripts/restore.sh /mnt/paperless-backup/ZEITSTEMPEL
-```
+### Aufbewahrung
 
-Kontoanmeldung, Dokumentzahl, Stichproben, OCR-Suche und Berechtigungen kontrollieren. API-Tokens müssen gegebenenfalls neu erstellt werden. Ein erfolgreiches Kopieren ersetzt keinen Wiederherstellungstest.
+Startvorschlag, abhängig vom tatsächlichen Speicherbedarf: bis zu 8 wöchentliche und 6 monatliche Sicherungsstände sowie bis zu 3 besonders gekennzeichnete Vor-Update-Sicherungen. Ein monatlicher Stand kann ein bereits vorhandener Snapshot sein; unveränderte Daten erfordern keine zusätzliche Kopie. Kapazität überwachen und Regeln im Praxistest festlegen. Bei wöchentlichem Normalbetrieb ist ein Verlust von bis zu sieben Tagen Änderungen möglich, bei einem ausgefallenen Sicherungslauf auch länger.
 
-Quelle: [Administration / Backup](https://docs.paperless-ngx.com/administration/).
+## Restore
+
+| Bedarf | Verfahren |
+| --- | --- |
+| Versehentlich gelöschtes eigenes Dokument | Benutzerbezogene Wiederherstellung über den Paperless-Papierkorb (90 Tage) |
+| Geänderte Metadaten | Änderungshistorie zur Prüfung nutzen; nötigenfalls gezielte Korrektur oder Restore |
+| Endgültig gelöschtes eigenes Dokument | Administrator stellt den gewählten Snapshot in einer isolierten Testinstanz wieder her und übernimmt gezielt das betreffende Dokument mit Metadaten und korrektem Eigentümer in die Produktivinstanz |
+| SSD- oder Systemausfall | Administrator baut das System neu auf, stellt den vollständigen Snapshot wieder her und importiert den Export für beide Benutzer |
+
+Keine Rücksetzung der gemeinsamen Produktivdatenbank für die Wiederherstellung eines einzelnen Dokuments. Ein Restore darf keine neueren Dokumente oder Änderungen des anderen Kontos überschreiben. Zugriff auf Gesamt-Backups ist ausschließlich administrativ.
+
+Für den Vollrestore eine leere Instanz mit identischer Paperless-Version und passend rekonstruierter Konfiguration verwenden; keine produktiven Volumes löschen. API-Tokens sind nicht Teil des Paperless-Exports und bei Bedarf neu anzulegen. Anmeldung, Dokumentanzahl, Originaldateien, Suche, Metadaten und private sowie gezielt freigegebene Zugriffsrechte für beide Benutzer kontrollieren.
+
+## Abnahme vor dem produktiven Einsatz
+
+- Unveränderte Woche: kein neuer Snapshot; Änderungen an Dokumenten und Metadaten (einschließlich Löschung und Berechtigungen) erzeugen einen neuen Sicherungsstand.
+- Inkrementeller Export aktualisiert den Bestand; früherer Snapshot bleibt wiederherstellbar. Unveränderte Nutzdaten werden nicht als vollständige Kopie erneut auf die microSD geschrieben.
+- Fehlende microSD, voller Datenträger und unterbrochener Export oder Snapshot führen zu einem kontrollierten Fehler; letzter gültiger Stand bleibt erhalten.
+- Wiederherstellung eines gelöschten Dokuments pro Benutzer testen. Bei Einzelrestore bleibt der neuere Bestand des anderen Benutzers unverändert.
+- Vollrestore aus einer früheren Sicherung in eine leere Testinstanz einschließlich Dokumenten, Metadaten, Benutzerkonten und Berechtigungen durchführen.
+
+## Implementierungsstatus
+
+Die vorhandenen Skripte `scripts/backup.sh` und `scripts/restore.sh` sind frühe Prototypen für vollständige Exportverzeichnisse. Sie entsprechen noch nicht dem hier vereinbarten inkrementellen Snapshot-Konzept und dürfen nicht als produktiver Sicherungsdienst geplant oder als freigegebenes Restore-Verfahren verwendet werden. Umsetzung und Test erfolgen in Issue #4.
+
+Quellen: [Paperless Administration](https://docs.paperless-ngx.com/administration/), [Paperless Configuration](https://docs.paperless-ngx.com/configuration/), [Raspberry Pi Configuration](https://www.raspberrypi.com/documentation/computers/configuration.html), [Restic Dokumentation](https://restic.readthedocs.io/en/stable/).
