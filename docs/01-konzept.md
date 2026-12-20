@@ -11,7 +11,7 @@ Ein privates, papierarmes Büro für zwei Personen. Keine NAS, kein Cloud-Zwang,
 | Scanner | Epson WorkForce ES-590W per WLAN |
 | Netz | FRITZ!Box; Pi möglichst per Ethernet |
 | Software | Paperless-ngx, PostgreSQL, Redis-kompatibles Valkey, Docker Compose |
-| Benutzer | Zwei persönliche Konten mit getrennten Dokumenten, Freigaben bei Bedarf |
+| Benutzer | Zwei persönliche Konten (benutzer-a und benutzer-b); getrennte Dokumente, Freigaben nur im Ausnahmefall |
 | Sicherung | USB-Stick am Pi; versionierte Exporte, Kontrolle und Wiederherstellungstest |
 
 ## Ablauf
