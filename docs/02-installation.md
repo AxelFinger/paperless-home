@@ -2,10 +2,12 @@
 
 ## Raspberry Pi
 
+Zielhardware: Raspberry Pi 5 mit 8 GB RAM, 27-W-USB-C-Netzteil, aktiv gekühltem Gehäuse und externer USB-SSD (1 TB). Den Kühlkörper und Lüfter nach Anleitung des Gehäuses montieren. Die mitgelieferte microSD-Karte bleibt als Reserve erhalten; kein produktiver Betrieb auf microSD erforderlich.
+
 1. Raspberry Pi Imager auf Windows starten, Raspberry Pi 5 und Raspberry Pi OS Lite (64 Bit) auswählen.
 2. USB-SSD als Ziel wählen (Achtung: Ziel wird gelöscht). Hostname `paperless`, persönliches Linux-Konto, SSH mit Schlüssel und Zeitzone konfigurieren.
-3. SSD an einen blauen USB-3-Port anschließen, microSD entfernen und booten. Bei Bedarf den USB-Boot im EEPROM über Raspberry Pi Imager vorbereiten. Die Stromversorgung muss für Pi und USB-Geräte ausreichend sein.
-4. Über SSH anmelden; mit `findmnt /` und `lsblk -o NAME,SIZE,MODEL,TRAN,MOUNTPOINTS` kontrollieren, dass die SSD verwendet wird.
+3. SSD an einen blauen USB-3-Port anschließen, microSD entfernen und booten. Bei Bedarf den USB-Boot im EEPROM über Raspberry Pi Imager vorbereiten. Das 27-W-Netzteil (5 V / 5 A) verwenden und den Backup-Stick erst nach dem erfolgreichen SSD-Boot anschließen.
+4. Über SSH anmelden; mit `findmnt /` und `lsblk -o NAME,SIZE,MODEL,TRAN,MOUNTPOINTS` kontrollieren, dass die SSD verwendet wird. Mit `free -h` den Arbeitsspeicher (8-GB-Modell) und mit `vcgencmd get_throttled` mögliche Stromversorgungs- oder Temperaturwarnungen prüfen.
 5. In der FRITZ!Box eine feste DHCP-Zuordnung für den Pi setzen.
 
 ## Docker und Repository

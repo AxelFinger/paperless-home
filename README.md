@@ -1,6 +1,6 @@
 # Paperless Home
 
-Privates, lokal betriebenes Dokumentenarchiv mit Raspberry Pi 5, Paperless-ngx und Epson WorkForce ES-590W. Zwei persönliche Benutzerkonten, keine Cloud-Pflicht, keine zusätzliche NAS.
+Privates, lokal betriebenes Dokumentenarchiv mit Raspberry Pi 5 (8 GB RAM), Paperless-ngx und Epson WorkForce ES-590W. Zwei persönliche Benutzerkonten, keine Cloud-Pflicht, keine zusätzliche NAS.
 
 **Status:** Aufbauphase. Konfiguration und Anleitungen sind ein Startentwurf; der Praxistest auf dem Raspberry Pi steht aus.
 
