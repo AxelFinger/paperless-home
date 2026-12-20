@@ -1,0 +1,60 @@
+# Sicherer Fernzugriff mit Tailscale
+
+## Verbindliches Ziel
+
+Paperless Home ist auch von außerhalb des Heimnetzes erreichbar. Tailscale läuft als Systemdienst direkt auf demselben Raspberry Pi 5 (8 GB RAM) wie Paperless-ngx, nicht in dessen Docker-Compose-Stack. Ein zweiter Server ist nicht erforderlich. Der Fernzugriff bleibt bei einem Neustart der Paperless-Container erreichbar, fällt jedoch bei einem Ausfall des Pi oder des Internetzugangs aus.
+
+Starlink ist ein Anwendungsbeispiel für einen Internetanschluss mit CGNAT: Bei Standard-IPv4 sind eingehende Verbindungen nicht ohne Weiteres möglich, und der Starlink-Router bietet keine Portweiterleitung. Tailscale stellt verschlüsselte Verbindungen zwischen zugelassenen Endgeräten her und kann bei Bedarf verschlüsselte Relays verwenden. Keine öffentliche IPv4-Adresse, kein DynDNS und keine Portfreigabe erforderlich. Auch an anderen Internetanschlüssen ist das Konzept anwendbar.
+
+Tailscale ist verbindlicher Bestandteil der Gesamtinstallation, aber keine Voraussetzung für die lokale Nutzung des Archivs. Der externe Zugang benötigt ein Tailscale-Konto und dessen Koordinationsdienst; Dokumente werden weiterhin lokal aufbewahrt, nicht in einem Cloud-Archiv. Externe Verbindungen sind verschlüsselt, können abhängig von NAT und Erreichbarkeit aber über Relays laufen.
+
+## Architektur
+
+- Raspberry Pi OS: Tailscale-Systemdienst, lokale Netzwerkkonnektivität, SSH und Samba-Import.
+- Docker Compose: Paperless, Datenbank und Broker wie bisher.
+- Tailscale-Netz (Tailnet): getrennte Identitäten für die beiden Benutzer; keine geteilten Anmeldedaten.
+- Private HTTPS-Adresse für Paperless (Tailscale Serve; nicht Funnel).
+- Subnet Routing auf demselben Pi für ausgewählte Heimnetzgeräte und Freigaben, die keinen eigenen Tailscale-Client nutzen. Nur erforderliche Ziele und Dienste freigeben, nicht standardmäßig Zugriff auf das gesamte LAN.
+- Zugriff auf lokale Netzlaufwerke über den VPN-Tunnel und normale SMB-/Dateifreigabeberechtigungen des jeweiligen Zielsystems. Der Scanner-Importordner, das eigentliche Archiv, Datenbank und Backup-Datenträger werden nicht als allgemeine Netzlaufwerke bereitgestellt.
+
+## Zugriffsmodell
+
+| Funktion | Benutzer A | Benutzer B |
+| --- | --- | --- |
+| Paperless über privates HTTPS | Ja, eigenes Konto | Ja, eigenes Konto |
+| Eigene Dokumente / gezielte Dokumentfreigaben | Ja | Ja |
+| SSH zum Pi und technische Administration | Ja, mit getrenntem Administrationszugang | Nein |
+| Ausgewählte weitere Heimnetzgeräte | Ja | Ja |
+| Ausgewählte Netzlaufwerke | Ja | Ja |
+| Pauschaler Zugriff auf fremde Dokumente / Backups | Nein im persönlichen Konto | Nein |
+
+Die Liste der konkreten LAN-Ziele, Dienste und Berechtigungen wird bei der Inbetriebnahme lokal festgelegt. Die Konten können unterschiedliche Geräte und Laufwerke erreichen; Zugriff wird je Konto und Ziel explizit gewährt. Tailscale-Netzwerkrechte ergänzen, ersetzen aber nicht die eigenen Berechtigungen der Dateifreigaben und Paperless-Konten. Das technische Administrationskonto bleibt wie bisher getrennt; Systemadministration kann grundsätzlich auf Systemdaten zugreifen.
+
+## Umsetzung und Sicherheitsanforderungen
+
+1. Nach SSD-Boot Tailscale für Raspberry Pi OS anhand der offiziellen Paket-Dokumentation installieren, Systemdienst aktivieren und im privaten Tailnet registrieren. Die separate Identität des zweiten Benutzers einladen, beide Endgeräte autorisieren. Mehrfaktor-Authentifizierung beim Identitätsanbieter nutzen; keine Anmeldedaten ins Repository.
+2. Vor Freigabe von Diensten eine restriktive Tailnet-Policy mit getrennten Benutzerrollen und ziel-/portbezogenen Grants erstellen. Eine standardmäßig offene Allow-all-Policy ersetzen. Beispielregeln nur mit neutralen Platzhaltern dokumentieren; reale E-Mail-Adressen, Tailnet-Hostnamen, IP-Adressen und Schlüssel bleiben lokal.
+3. Paperless erst nach lokaler Funktionsprüfung über Tailscale Serve per HTTPS erreichbar machen. Einen geeigneten lokalen Proxy-Zielport (z. B. zusätzlicher Loopback-Bind neben dem vorhandenen LAN-Bind) und Paperless-URL/CSRF-Konfiguration anhand der aktuellen Version prüfen. Lokaler Zugriff bleibt erhalten. Kein Funnel, keine öffentliche Freigabe von Port 8000, SSH, SMB oder Datenbank/Broker.
+4. Subnet Routing mit erforderlichem IP-Forwarding aktivieren. Nur benötigte Zielnetze bzw. Hostrouten bekannt machen und administrativ genehmigen. Zugriff über Grants pro Rolle, Ziel und Port begrenzen. Auswahl der tatsächlich freizugebenden Geräte und Laufwerke erfolgt lokal; keine pauschale Weiterleitung und kein Exit Node im ersten Ausbau.
+5. Netzlaufwerke über die VPN-Verbindung mit den jeweiligen normalen Zugangsdaten einbinden. SMB-Server auf sichere Protokolle und eigene Freigaberechte konfigurieren; keine SMB-Freigabe ins öffentliche Internet. Tailscale-Zugriff auf den Scanner-SMB-Dienst des Pi und den technischen Backup-Bereich nicht freigeben.
+6. Gerätesperre, Entzug von Zugriffen, Aktualisierung des Dienstes und Wiederanmeldung nach Neuinstallation dokumentieren. Lokale Policy und Wiederherstellungshinweise mit angemessenem Schutz sichern, aber keine wiederverwendbaren Tailscale-Schlüssel im Git-Repository speichern. Bei Verlust des Pi den alten Knoten widerrufen und den neuen anmelden.
+
+## Abnahme (noch ausstehend)
+
+- Beide Benutzer melden sich von außerhalb des WLANs (z. B. Mobilfunk) über ihre eigenen VPN-Konten an und erreichen Paperless über HTTPS; eigene Dokumente und gezielte Freigaben funktionieren, fremde private Dokumente sind nicht sichtbar.
+- Benutzer A erreicht die Administrationsschnittstelle per SSH, Benutzer B nicht.
+- Beide Benutzer erreichen die jeweils ausgewählten Heimnetzgeräte und SMB-Laufwerke mit den vorgesehenen Freigaberechten; nicht erlaubte Ziele und Ports werden blockiert. Keine allgemeine Freigabe des Subnetzes.
+- Paperless, Datenbank, SMB und SSH sind nicht öffentlich über das Internet freigegeben. Keine öffentliche Funnel-Konfiguration. Negativtest von einem nicht angemeldeten Endgerät.
+- VPN bleibt mit gestoppten Paperless-Containern verfügbar; nach Pi-Neustart funktionieren die freigegebenen Dienste wieder. Rekonfiguration bei SSD-Ausfall und Entzug eines Endgeräts nachvollziehbar.
+- VPN-Ausfall beeinflusst den lokalen Scan-, Archiv- und Backup-Betrieb nicht.
+
+Umsetzung bei Inbetriebnahme (Issue #1); Paperless-HTTPS und Berechtigungen in Issue #2, Integrationsabnahme in Issue #5. Die Anleitung ist ein Zielkonzept und noch nicht auf der Hardware getestet.
+
+## Quellen
+
+- [Starlink: IP-Adressen](https://starlink.com/de/support/article/1192f3ef-2a17-31d9-261a-a59d215629f4)
+- [Tailscale: Linux-Installation](https://tailscale.com/docs/install/linux)
+- [Tailscale: Subnet Routing](https://tailscale.com/docs/use-cases/personal-or-at-home-use/access-devices-without-tailscale)
+- [Tailscale: Grants](https://tailscale.com/docs/reference/syntax/grants)
+- [Tailscale: Serve](https://tailscale.com/docs/features/tailscale-serve)
+- [Tailscale: Verbindungstypen](https://tailscale.com/docs/reference/connection-types)

@@ -2,7 +2,7 @@
 
 ## Ziel und Rahmen
 
-Ein privates, papierarmes Büro für zwei Personen. Keine NAS, kein Cloud-Zwang, kein separater Projektmanagementprozess.
+Ein privates, papierarmes Büro für zwei Personen. Keine NAS, keine Cloud-Dokumentenablage, kein separater Projektmanagementprozess. Fernzugriff über Tailscale ist verbindlich, der lokale Archivbetrieb bleibt davon unabhängig.
 
 | Komponente | Festlegung |
 | --- | --- |
@@ -15,6 +15,7 @@ Ein privates, papierarmes Büro für zwei Personen. Keine NAS, kein Cloud-Zwang,
 | Scanner | Epson WorkForce ES-590W per WLAN |
 | Netz | Heimnetz (z. B. Starlink-Router); Pi möglichst per Ethernet, alternativ WLAN |
 | Software | Paperless-ngx, PostgreSQL, Redis-kompatibles Valkey, Docker Compose |
+| Fernzugriff | Tailscale-Systemdienst auf demselben Pi; privates HTTPS und selektives Subnet Routing |
 | Benutzer | Zwei persönliche Konten (benutzer-a und benutzer-b); getrennte Dokumente, Freigaben nur im Ausnahmefall |
 | Sicherung | microSD am Pi; inkrementelle Exporte und deduplizierte, versionierte Sicherungen; wöchentlich nur bei Änderungen |
 
@@ -25,7 +26,7 @@ Die aktive Kühlung und das 27-W-Netzteil bilden die Grundlage für den Dauerbet
 Scanner → SMB-Freigabe → Paperless-Import → OCR → Paperless-Klassifizierung → lokales regelbasiertes Quality Gate → Archiv bzw. Posteingang zur Kontrolle.
 Digitale PDFs direkt über die Weboberfläche importieren. Automatisierte E-Mail-Übernahme ist optional und nicht Teil des ersten Aufbaus.
 
-Der Scanner sieht nur den Eingangsordner. Die Datenbank und das Archiv sind keine SMB-Freigaben. Kein Portforwarding ins Internet. Eine räumlich getrennte Sicherung ist nicht Bestandteil des vereinbarten Aufbaus; ein gemeinsamer Ausfall von Pi und microSD bleibt als Restrisiko bestehen.
+Der Scanner sieht nur den Eingangsordner. Die Datenbank und das Archiv sind keine SMB-Freigaben. Kein Portforwarding ins Internet. Tailscale stellt einen privaten verschlüsselten Fernzugriff auf Paperless und ausgewählte Heimnetzgeräte sowie Laufwerke für beide Benutzer bereit; technische Administration nur für die berechtigte Rolle. Der externe Zugriff hängt vom VPN-Dienst ab, die lokale Dokumentenverarbeitung nicht. Details: [Fernzugriff](06-fernzugriff.md). Eine räumlich getrennte Sicherung ist nicht Bestandteil des vereinbarten Aufbaus; ein gemeinsamer Ausfall von Pi und microSD bleibt als Restrisiko bestehen.
 
 Die anfängliche Taxonomie wird gemeinsam aus umfangreichen Scans eines Pilotkontos entwickelt, geprüft und danach für das zweite Konto nutzbar gemacht. Eine externe KI ist für den laufenden Betrieb nicht erforderlich. Sicherung zusätzlich nach größeren Scan-Sitzungen und vor Updates. Details: [Dokumentenverwaltung](04-dokumentenverwaltung.md), [Backup und Restore](05-backup-und-restore.md).
 
@@ -38,4 +39,5 @@ Die anfängliche Taxonomie wird gemeinsam aus umfangreichen Scans eines Pilotkon
 - SSD-Boot mit eingesetzter, nicht bootfähiger Backup-microSD erfolgreich.
 - Inkrementeller Export, Snapshot nur bei Änderungen sowie Einzel- und Vollrestore für beide Konten erfolgreich.
 - Regelbasierte Qualitätsprüfung erkennt unklare Zuordnungen; private Daten bleiben getrennt.
+- Externer VPN-Zugriff über getrennte Identitäten für beide Konten einschließlich freigegebener Geräte und Laufwerke; unerlaubte Zugriffe blockiert, keine öffentliche Dienstfreigabe.
 - Technische Grundabnahme mit synthetischen Testdaten vor Import echter Pilotunterlagen; anschließend Initialisierung und abschließender Alltagstest.

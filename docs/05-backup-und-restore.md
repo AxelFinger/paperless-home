@@ -2,7 +2,7 @@
 
 ## Verbindliches Ziel
 
-Die microSD-Karte des Raspberry Pi dient ausschließlich als lokaler Backup-Datenträger (voraussichtlich 128 GB, tatsächliche Kapazität prüfen). Das Betriebssystem, die Datenbank und das produktive Archiv liegen auf der USB-SSD. Keine NAS, keine Cloud. Ein gemeinsamer Hardwareausfall bleibt ein Restrisiko.
+Die microSD-Karte des Raspberry Pi dient ausschließlich als lokaler Backup-Datenträger (voraussichtlich 128 GB, tatsächliche Kapazität prüfen). Das Betriebssystem, die Datenbank und das produktive Archiv liegen auf der USB-SSD. Keine NAS, keine Cloud-Sicherung. Ein gemeinsamer Hardwareausfall bleibt ein Restrisiko.
 
 - Wöchentlicher Sicherungstermin; eine neue Sicherung nur bei relevanten Änderungen seit der letzten erfolgreichen Sicherung.
 - Während der Erstdigitalisierung zusätzlich nach größeren Scan-Sitzungen sichern; manuell auslösbare Sicherung und Sicherung vor Änderungen am System oder Updates.
@@ -40,7 +40,7 @@ Startvorschlag, abhängig vom tatsächlichen Speicherbedarf: bis zu 8 wöchentli
 
 Keine Rücksetzung der gemeinsamen Produktivdatenbank für die Wiederherstellung eines einzelnen Dokuments. Ein Restore darf keine neueren Dokumente oder Änderungen des anderen Kontos überschreiben. Zugriff auf Gesamt-Backups ist ausschließlich administrativ.
 
-Für den Vollrestore eine leere Instanz mit identischer Paperless-Version und passend rekonstruierter Konfiguration verwenden; keine produktiven Volumes löschen. API-Tokens sind nicht Teil des Paperless-Exports und bei Bedarf neu anzulegen. Anmeldung, Dokumentanzahl, Originaldateien, Suche, Metadaten und private sowie gezielt freigegebene Zugriffsrechte für beide Benutzer kontrollieren.
+Für den Vollrestore eine leere Instanz mit identischer Paperless-Version und passend rekonstruierter Konfiguration verwenden; keine produktiven Volumes löschen. API-Tokens sind nicht Teil des Paperless-Exports und bei Bedarf neu anzulegen. Tailscale separat wieder installieren, den alten Knoten widerrufen, den neuen autorisieren und die lokal dokumentierten Routen und Zugriffsregeln kontrollieren; Fernzugriff für beide Rollen erneut testen. Keine unkontrollierte Wiederverwendung des VPN-Geräteschlüssels. Anmeldung, Dokumentanzahl, Originaldateien, Suche, Metadaten und private sowie gezielt freigegebene Zugriffsrechte für beide Benutzer kontrollieren.
 
 ## Abnahme vor dem produktiven Einsatz
 
