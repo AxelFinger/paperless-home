@@ -32,7 +32,7 @@ Zwei Favoriten am Touchscreen einrichten:
 - Benutzer A: `\\paperless\paperless-scan\benutzer-a`
 - Benutzer B: `\\paperless\paperless-scan\benutzer-b`
 
-Falls Namensauflösung nicht funktioniert, die reservierte IP statt paperless verwenden. Benutzer scanner und das Samba-Kennwort hinterlegen.
+Falls Namensauflösung nicht funktioniert, die stabile lokale IP statt paperless verwenden. Benutzer scanner und das Samba-Kennwort hinterlegen.
 
 Startprofil: PDF, Duplex, 300 dpi, Farbe oder automatische Farbauswahl, Leerseiten überspringen, Doppeleinzugserkennung aktiv. Mehrseitige zusammengehörende Dokumente als eine Datei scannen; getrennte Dokumente separat erfassen. OCR übernimmt Paperless. Test: je ein mehrseitiges PDF in beide Ziele scannen und Eigentümer sowie Volltext prüfen.
 
