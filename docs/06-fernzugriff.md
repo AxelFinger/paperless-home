@@ -4,9 +4,19 @@
 
 Paperless Home ist auch von außerhalb des Heimnetzes erreichbar. Tailscale läuft als Systemdienst direkt auf demselben Raspberry Pi 5 (8 GB RAM) wie Paperless-ngx, nicht in dessen Docker-Compose-Stack. Ein zweiter Server ist nicht erforderlich. Der Fernzugriff bleibt bei einem Neustart der Paperless-Container erreichbar, fällt jedoch bei einem Ausfall des Pi oder des Internetzugangs aus.
 
-Starlink ist ein Anwendungsbeispiel für einen Internetanschluss mit CGNAT: Bei Standard-IPv4 sind eingehende Verbindungen nicht ohne Weiteres möglich, und der Starlink-Router bietet keine Portweiterleitung. Tailscale stellt verschlüsselte Verbindungen zwischen zugelassenen Endgeräten her und kann bei Bedarf verschlüsselte Relays verwenden. Keine öffentliche IPv4-Adresse, kein DynDNS und keine Portfreigabe erforderlich. Auch an anderen Internetanschlüssen ist das Konzept anwendbar.
+Starlink ist ein Anwendungsbeispiel für einen Internetanschluss mit CGNAT: Bei Standard-IPv4 sind eingehende Verbindungen nicht ohne Weiteres möglich, und der Starlink-Router bietet keine Portweiterleitung. Tailscale stellt verschlüsselte Verbindungen zwischen zugelassenen Endgeräten her und kann bei Bedarf verschlüsselte Relays verwenden. Keine öffentliche IPv4-Adresse, kein DynDNS und keine Portfreigabe erforderlich. Das Konzept ist ausdrücklich nicht auf Starlink beschränkt.
 
 Tailscale ist verbindlicher Bestandteil der Gesamtinstallation, aber keine Voraussetzung für die lokale Nutzung des Archivs. Der externe Zugang benötigt ein Tailscale-Konto und dessen Koordinationsdienst; Dokumente werden weiterhin lokal aufbewahrt, nicht in einem Cloud-Archiv. Externe Verbindungen sind verschlüsselt, können abhängig von NAT und Erreichbarkeit aber über Relays laufen.
+
+## Unterstützte Anschlussarten (Zielkonzept)
+
+| Heimrouter / Internetanschluss | Einrichtung |
+| --- | --- |
+| FRITZ!Box, z. B. DSL, Kabel oder Glasfaser | Pi im bestehenden Heimnetz betreiben; möglichst DHCP-Reservierung im Router. Kein zusätzliches FRITZ!Box-VPN erforderlich. |
+| Starlink | Pi im bestehenden Heimnetz betreiben; je nach Routergeneration Ethernet oder WLAN, stabile LAN-Adresse sicherstellen. |
+| Andere Heimrouter | Gleicher Installationsweg mit den entsprechenden lokalen Netzwerkeinstellungen. |
+
+Ob der Anschluss eine öffentliche IP-Adresse, DS-Lite oder CGNAT verwendet, ändert die vorgesehene Tailscale-Installation nicht. Voraussetzung ist ein funktionierendes lokales Netz und ausgehender Internetzugang für Tailscale; restriktive Firewalls können zusätzliche ausgehende Freigaben erfordern. Es werden keine eingehenden Portfreigaben eingerichtet. Ein vorhandenes Router-VPN ist nicht Bestandteil dieser Anleitung und muss nicht ersetzt werden. Die Anschlussarten sind konzeptionell berücksichtigt, aber noch nicht praktisch validiert.
 
 ## Architektur
 
@@ -57,4 +67,5 @@ Umsetzung bei Inbetriebnahme (Issue #1); Paperless-HTTPS und Berechtigungen in I
 - [Tailscale: Subnet Routing](https://tailscale.com/docs/use-cases/personal-or-at-home-use/access-devices-without-tailscale)
 - [Tailscale: Grants](https://tailscale.com/docs/reference/syntax/grants)
 - [Tailscale: Serve](https://tailscale.com/docs/features/tailscale-serve)
+- [Tailscale: Firewall-Anforderungen](https://tailscale.com/docs/reference/faq/firewall-ports)
 - [Tailscale: Verbindungstypen](https://tailscale.com/docs/reference/connection-types)

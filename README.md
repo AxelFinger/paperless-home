@@ -1,6 +1,6 @@
 # Paperless Home
 
-Privates, lokal betriebenes Dokumentenarchiv mit Raspberry Pi 5 (8 GB RAM), Paperless-ngx und Epson WorkForce ES-590W. Zwei persönliche Benutzerkonten, keine Cloud-Dokumentenablage, keine zusätzliche NAS. Verbindlicher verschlüsselter Fernzugriff über Tailscale; lokaler Archivbetrieb bleibt unabhängig davon.
+Privates, lokal betriebenes Dokumentenarchiv mit Raspberry Pi 5 (8 GB RAM), Paperless-ngx und Epson WorkForce ES-590W. Zwei persönliche Benutzerkonten, keine Cloud-Dokumentenablage, keine zusätzliche NAS. Verbindlicher verschlüsselter Fernzugriff über Tailscale; lokaler Archivbetrieb bleibt unabhängig davon. Die Installation ist router- und providerunabhängig ausgelegt (z. B. FRITZ!Box, Starlink oder andere Heimrouter).
 
 **Status:** Aufbauphase. Konfiguration und Anleitungen sind ein Startentwurf; der Praxistest auf dem Raspberry Pi steht aus.
 

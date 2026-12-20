@@ -13,7 +13,7 @@ Ein privates, papierarmes Büro für zwei Personen. Keine NAS, keine Cloud-Dokum
 | System- und Archivspeicher | Externe USB-SSD, 1 TB (Zielkonfiguration) |
 | System | Raspberry Pi OS Lite 64 Bit auf USB-SSD |
 | Scanner | Epson WorkForce ES-590W per WLAN |
-| Netz | Heimnetz (z. B. Starlink-Router); Pi möglichst per Ethernet, alternativ WLAN |
+| Netz | Heimnetz mit beliebigem geeigneten Router (z. B. FRITZ!Box oder Starlink); Pi möglichst per Ethernet, alternativ WLAN |
 | Software | Paperless-ngx, PostgreSQL, Redis-kompatibles Valkey, Docker Compose |
 | Fernzugriff | Tailscale-Systemdienst auf demselben Pi; privates HTTPS und selektives Subnet Routing |
 | Benutzer | Zwei persönliche Konten (benutzer-a und benutzer-b); getrennte Dokumente, Freigaben nur im Ausnahmefall |
