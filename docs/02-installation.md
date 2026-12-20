@@ -1,0 +1,43 @@
+# Installation
+
+## Raspberry Pi
+
+1. Raspberry Pi Imager auf Windows starten, Raspberry Pi 5 und Raspberry Pi OS Lite (64 Bit) auswählen.
+2. USB-SSD als Ziel wählen (Achtung: Ziel wird gelöscht). Hostname `paperless`, persönliches Linux-Konto, SSH mit Schlüssel und Zeitzone konfigurieren.
+3. SSD an einen blauen USB-3-Port anschließen, microSD entfernen und booten. Bei Bedarf den USB-Boot im EEPROM über Raspberry Pi Imager vorbereiten. Die Stromversorgung muss für Pi und USB-Geräte ausreichend sein.
+4. Über SSH anmelden; mit `findmnt /` und `lsblk -o NAME,SIZE,MODEL,TRAN,MOUNTPOINTS` kontrollieren, dass die SSD verwendet wird.
+5. In der FRITZ!Box eine feste DHCP-Zuordnung für den Pi setzen.
+
+## Docker und Repository
+
+System aktualisieren: `sudo apt update && sudo apt full-upgrade`. Docker Engine und Compose-Plugin gemäß [offizieller Debian-Anleitung](https://docs.docker.com/engine/install/debian/) installieren, passend zur Debian-Basis und arm64. Git, Samba, OpenSSL und rsync installieren:
+
+```bash
+sudo apt install git samba openssl rsync
+REPOSITORY_URL='<Git-URL des Projekt-Repositories>'
+git clone "$REPOSITORY_URL" paperless-home
+cd paperless-home
+mkdir -p consume/benutzer-a consume/benutzer-b export
+chmod 700 export
+umask 077
+cp -n .env.example .env
+openssl rand -hex 32
+openssl rand -hex 32
+```
+
+Die beiden zufälligen Werte getrennt in POSTGRES_PASSWORD und PAPERLESS_SECRET_KEY in .env setzen. Außerdem die reservierte IPv4-Adresse des Pi und UID/GID des Linux-Kontos (`id -u`, `id -g`) eintragen. Private GitHub-Repositories erfordern eine autorisierte Git-Anmeldung; keine Zugangsdaten ins Repo schreiben. Docker-Befehle mit einem autorisierten Linux-Konto ausführen (Docker-Zugriff entspricht praktisch Root-Zugriff).
+
+```bash
+docker compose config --quiet
+docker compose pull
+docker compose up -d
+docker compose ps
+docker compose logs -f webserver
+docker compose exec webserver createsuperuser
+```
+
+Initialen Administrator anlegen, danach im Browser `http://<Pi-IP>:8000` öffnen. Konten und Berechtigungen nach [Dokumentenverwaltung](04-dokumentenverwaltung.md) konfigurieren, bevor der Scanner freigegeben wird.
+
+Updates nur nach einer erfolgreichen Sicherung: neue Paperless-Version gezielt in .env setzen, Release Notes prüfen, `docker compose pull && docker compose up -d`. PostgreSQL-Hauptversion nicht ohne Datenbankmigration ändern.
+
+Quellen: [Pi Imager](https://www.raspberrypi.com/documentation/computers/imager.html), [Paperless Setup](https://docs.paperless-ngx.com/setup/), [Konfiguration](https://docs.paperless-ngx.com/configuration/). Versionen und Hardware sind im Praxistest zu bestätigen.

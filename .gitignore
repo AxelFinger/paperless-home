@@ -1,0 +1,9 @@
+/.env
+/consume/
+/export/
+/backup/
+/restore/
+/data/
+/media/
+*.log
+*.pdf

@@ -1,0 +1,39 @@
+# Scanner: Epson WorkForce ES-590W
+
+## Samba auf dem Pi
+
+Einen eigenen lokalen Linux-Benutzer `scanner` ohne Shell und Homeverzeichnis anlegen. Er bekommt ausschließlich Zugriff auf den Importordner. Beispiel, wenn der Projektordner im Homeverzeichnis des Linux-Betreiberkontos liegt: Für Samba ist ein separater Pfad unter /srv/paperless/consume möglich; einfacher ist der bestehende Ordner, wenn die übergeordneten Verzeichnisse für das Betreiberkonto zugänglich sind. Samba verwendet hier absichtlich das Betreiberkonto für Dateizugriffe innerhalb der Freigabe.
+
+```bash
+sudo useradd --system --no-create-home --shell /usr/sbin/nologin scanner
+sudo smbpasswd -a scanner
+```
+
+Mit `realpath consume` den absoluten Pfad bestimmen. Folgende Freigabe an /etc/samba/smb.conf anhängen; Pfad und Linux-Kontoname ersetzen:
+
+```ini
+[paperless-scan]
+    path = /home/BETREIBER/paperless-home/consume
+    valid users = scanner
+    force user = BETREIBER
+    read only = no
+    guest ok = no
+    create mask = 0600
+    directory mask = 0700
+    browseable = no
+```
+
+Kein SMB1 aktivieren. Vor Freigabe des Scanners mit `sudo testparm` und `sudo systemctl restart smbd` prüfen. Unter Windows die beiden Unterordner per SMB mit dem Scanner-Konto testen. Den Import erst nach Einrichtung der Workflows produktiv nutzen.
+
+## Epson
+
+Zwei Favoriten am Touchscreen einrichten:
+
+- Benutzer A: `\\paperless\paperless-scan\benutzer-a`
+- Benutzer B: `\\paperless\paperless-scan\benutzer-b`
+
+Falls Namensauflösung nicht funktioniert, die reservierte IP statt paperless verwenden. Benutzer scanner und das Samba-Kennwort hinterlegen.
+
+Startprofil: PDF, Duplex, 300 dpi, Farbe oder automatische Farbauswahl, Leerseiten überspringen, Doppeleinzugserkennung aktiv. Mehrseitige zusammengehörende Dokumente als eine Datei scannen; getrennte Dokumente separat erfassen. OCR übernimmt Paperless. Test: je ein mehrseitiges PDF in beide Ziele scannen und Eigentümer sowie Volltext prüfen.
+
+Quelle: [Epson SMB-Ziele](https://download4.epson.biz/sec_pubs/es-590w/useg/de/GUID-55C5993A-63B2-45C9-B3C9-9C6D6801CDF0.htm).
