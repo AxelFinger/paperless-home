@@ -16,7 +16,7 @@ Die Docker-Konfiguration liegt im Stammverzeichnis. Zugangsdaten, personenbezoge
 
 ## Projektorganisation
 
-Nur GitHub-Issues für konkrete Arbeitspakete; keine zusätzlichen Planungsartefakte. Nach einem erfolgreichen Praxistest soll die Anleitung auf faxl.de vorgestellt werden.
+Nur GitHub-Issues für konkrete Arbeitspakete; keine zusätzlichen Planungsartefakte. Nach einem erfolgreichen Praxistest soll die Anleitung auf einer öffentlichen Projektseite vorgestellt werden.
 
 ## Grundlage
 
