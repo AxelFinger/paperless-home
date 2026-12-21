@@ -10,20 +10,7 @@ Version 1.0 umfasst ausschließlich Host, Docker Compose, Paperless-ngx (Postgre
 
 ## 2. Aufbau
 
-```mermaid
-flowchart TD
-    A[Autorisierte PCs und Smartphones] --> T[Tailscale: Identität und Zugriffsrechte]
-    T --> S[Tailscale Serve: privates HTTPS und Identitätsheader]
-    S --> P[Paperless: persönliche Konten und Dokumentrechte]
-    T --> R[Selektives Subnet Routing]
-    R --> N[Freigegebene Geräte und Laufwerke]
-    C[Scanner im LAN] --> I[SMB-Importordner]
-    I --> P
-    P --> B[Inkrementeller Export und Restic]
-    B --> M[microSD]
-    B --> O[Unabhängige verschlüsselte Kopie]
-    H[Lokaler Admin-Notfallzugang] --> P
-```
+![Zielarchitektur des Heimservers mit Tailscale, Paperless-ngx, Scanner und Backup](images/architektur-v1.svg)
 
 Logische Zieldarstellung. Tailscale als Hostdienst; Scanner, OCR, Archivierung und Backup funktionieren unabhängig vom VPN. Normale Webnutzung erfolgt auch zu Hause über Tailscale. Bei VPN-Ausfall ist die normale Weboberfläche gegebenenfalls nicht erreichbar; ein geschützter administrativer Notfallzugang über das LAN (z. B. SSH mit Schlüssel und Tunnel zu lokalem Backend) muss unabhängig davon getestet funktionieren.
 
