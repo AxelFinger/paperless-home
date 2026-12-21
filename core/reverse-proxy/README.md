@@ -1,19 +1,10 @@
 # Privater HTTPS-Einstieg
 
-**Status:** Konzept; Produkt, Routing und TLS-Integration noch offen.
+**Status:** Tailscale Serve als Vorzugslösung, Integration noch nicht getestet.
 
-Verbindliches Zielkonzept: [Gesamtarchitektur](../../docs/00-plattformarchitektur.md).
+- Paperless-Backend nur an Loopback binden und via Serve privat über HTTPS erreichbar machen. Keine öffentliche Freigabe (Funnel), kein direkter LAN-/Tailnet-Backend-Port.
+- URL/CSRF, Proxy-Header, Uploads und Zertifikatsprüfung anhand der installierten Version testen. Erlaubte Benutzer durch Grants einschränken.
+- Browser im Alltag auch zu Hause über Tailscale; lokaler SSH-Notfallzugang separat. Kein zusätzlicher Proxy oder eigener Zertifikatsdienst ohne konkreten Bedarf.
+- Authentifizierungsheader nur von Serve akzeptieren, [Anmeldeprüfung](../identity/README.md) durchführen.
 
-## Voraussetzungen
-
-[Docker](../docker/README.md), [Tailscale](../tailscale/README.md), [Sicherheit](../security/README.md), [SSO/ZFA](../identity/README.md). Kein öffentliches ACME-/HTTP-Portforwarding als Voraussetzung.
-
-## Einrichtung (noch zu konkretisieren)
-
-- Tailscale Serve und bei Bedarf einen schlanken Reverse Proxy für private HTTPS-Zugänge und lokale HTTPS-Nutzung bewerten. Zertifikate, DNS, Service-URLs und lokale Erreichbarkeit ohne VPN-Koordination prüfen.
-- Interne Backends nicht allgemein veröffentlichen; Header aus untrusted Clients entfernen, vertrauenswürdige Proxy-Kette, CSRF/Redirects, WebSockets und Uploads prüfen. Keine Authentifizierung nur durch das Portal.
-- Pro Modul Ziel, Zugriffsschutz, TLS, Client-Unterstützung und Backup der Konfiguration dokumentieren; tatsächliche Compose-Datei erst nach Auswahl einchecken.
-
-## Abnahme
-
-HTTPS und Zertifikatsprüfung, direkte Backend-Aufrufe, lokale Nutzung, Mobilfunk, SSO-Weiterleitung, manipulierte Header, Uploads und Medienwiedergabe testen. Konfiguration und Schlüssel geschützt sichern; keine personenbezogenen Domains oder Secrets in Git.
+[Offizielle Serve-Dokumentation](https://tailscale.com/docs/features/tailscale-serve)

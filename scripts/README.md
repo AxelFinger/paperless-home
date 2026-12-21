@@ -1,3 +1,3 @@
-# Plattformweite Automatisierung
+# Automatisierung
 
-Hier entstehen wiederverwendbare Installations-, Update- und Prüfskripte für mehrere Module. Fachmodulspezifische Skripte liegen im jeweiligen Modul. Aktuell keine freigegebenen plattformweiten Skripte. Abhängigkeiten, Rückbau und Teststatus jedes Skripts dokumentieren.
+Keine plattformweiten Installations-, Update- oder Modulskripte für Version 1.0. Nur tatsächlich benötigte, getestete Hilfsskripte für Paperless und seine Sicherung erstellen. Bestehende Prototypen liegen im Paperless-Verzeichnis.

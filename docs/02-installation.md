@@ -1,18 +1,11 @@
-# Installation – zentraler Einstieg
+# Installation – Version 1.0
 
-Die bisherige gemeinsame Installationsanleitung ist jetzt in die jeweiligen Komponenten-READMEs aufgeteilt. Die vorhandene Paperless-Konfiguration ist ins Fachmodul verschoben, aber noch nicht produktiv freigegeben.
+Die folgende Reihenfolge ist ein Zielplan, keine abgenommene Anleitung.
 
-## Reihenfolge
+1. [Host](../core/host/README.md), [Netzwerk](../core/network/README.md), [Sicherheit](../core/security/README.md), [Docker](../core/docker/README.md) und [Tailscale](../core/tailscale/README.md).
+2. [Paperless-Testinstallation](../modules/paperless/README.md), [HTTPS](../core/reverse-proxy/README.md), [Anmeldung](../core/identity/README.md).
+3. [Scanner](03-scanner.md) und [Dokumentenverwaltung](04-dokumentenverwaltung.md), zunächst nur synthetische Dokumente.
+4. [Backup/Restore](05-backup-und-restore.md) und [Fehlerüberwachung](../core/monitoring/README.md); technische Rechte- und Restore-Grundabnahme.
+5. Pilotnutzung und [Abnahme](../tests/README.md), Anleitung anhand tatsächlicher Ergebnisse aktualisieren.
 
-1. [Host / Raspberry Pi](../core/host/README.md)
-2. [Netzwerk](../core/network/README.md), [Sicherheit](../core/security/README.md), [Docker](../core/docker/README.md)
-3. [Tailscale](../core/tailscale/README.md)
-4. [SSO/ZFA](../core/identity/README.md) und [privates HTTPS](../core/reverse-proxy/README.md)
-5. [Backup/Restore](../backup/README.md), [Monitoring](../core/monitoring/README.md)
-6. [Paperless](../modules/paperless/README.md) und optional [Scanner](03-scanner.md)
-7. [Nextcloud](../modules/nextcloud/README.md)
-8. [Jellyfin](../modules/jellyfin/README.md)
-9. [Portal](../modules/portal/README.md)
-10. [Abnahme](../tests/README.md)
-
-Die Komponenten-READMEs unterscheiden vorhandene Testanleitungen von noch offenen Entscheidungen. Nicht mit produktiven Daten beginnen, bevor der Pflichtkern und Wiederherstellung geprüft sind. [Gesamtarchitektur](00-plattformarchitektur.md).
+Keine weiteren Module oder Identitätsserver als Freigabevoraussetzung. [Gesamtarchitektur](00-plattformarchitektur.md).

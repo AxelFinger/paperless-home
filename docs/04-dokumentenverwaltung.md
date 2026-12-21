@@ -1,8 +1,8 @@
 # Dokumente und Benutzer
 
-> **Einordnung:** Dieses Dokument beschreibt das Paperless-Fachmodul. Das übergeordnete Zielkonzept und die verpflichtenden SSO-/Sicherheitsanforderungen stehen in der [Gesamtarchitektur](00-plattformarchitektur.md).
+> **Einordnung:** Dieses Dokument beschreibt das Paperless-Fachmodul. Das übergeordnete Zielkonzept und die verbindlichen Anmelde- und Sicherheitsanforderungen stehen in der [Gesamtarchitektur](00-plattformarchitektur.md).
 
-Zwei persönliche Paperless-Konten für Benutzer A (`benutzer-a`) und Benutzer B (`benutzer-b`). Beide sind normale Benutzer und erhalten die erforderlichen Modellrechte für Dokumente, Tags, Absender, Dokumententypen sowie Upload. Für Wartung gibt es ein separates technisches Administratorkonto (nur bei Bedarf nutzen; Superuser können fremde Dokumente sehen).
+Zwei persönliche Paperless-Konten für Benutzer A (`benutzer-a`) und Benutzer B (`benutzer-b`); tatsächliche Login-Zuordnung zu den Tailscale-Identitäten lokal konfigurieren und prüfen. Beide sind normale Benutzer und erhalten die erforderlichen Modellrechte für Dokumente, Tags, Absender, Dokumententypen sowie Upload. Für Wartung gibt es ein separates technisches Administratorkonto (nur bei Bedarf nutzen; Superuser können fremde Dokumente sehen).
 
 ## Importregeln
 
@@ -29,18 +29,13 @@ Die Struktur entsteht aus einem umfangreichen, vielfältigen, zunächst eingesca
 
 Die konkrete Analyse- und Freigabeumgebung wird nach Erhalt des Scanners gemeinsam festgelegt. Eine anfängliche KI-gestützte Analyse ist möglich, aber keine direkte Cloud-Übertragung echter Dokumente ohne ausdrückliche Freigabe. Kein Export persönlicher Inhalte in Git.
 
-## Quality Gate im laufenden Betrieb
+## Klassifizierung und Qualitätskontrolle im laufenden Betrieb
 
-Zweistufig, zunächst ohne externe KI:
+Paperless importiert, führt OCR aus und nutzt vorhandene Workflows und Klassifizierung. Neue oder unklare Dokumente verbleiben im Posteingang zur manuellen Kontrolle; keine automatische Löschung. Erst konkrete wiederkehrende Fehlklassifikationen erfassen, dann vorhandene Regeln verbessern. Eine eigene automatische Prüfsoftware oder zusätzliche KI ist für Version 1.0 nicht vorgesehen.
 
-1. Paperless importiert, führt OCR aus und klassifiziert anhand seiner Regeln und seines lokalen Klassifikators.
-2. Ein lokales, regelbasiertes Quality Gate prüft den resultierenden Dokumententitel, Typ, Absender, Tags, Datum, OCR-Qualität, mögliche Duplikate und Konsistenz. Unvollständige oder widersprüchliche Ergebnisse bleiben zur Bearbeitung im Posteingang; keine automatische Löschung. Regeln und erwartete Ergebnisse werden aus der Initialisierung abgeleitet und mit synthetischen Fällen getestet.
+Die Eigentümerzuordnung und Rechte ergeben sich ausschließlich aus dem Eingangspfad bzw. authentifizierten Upload, niemals aus Klassifikation oder KI. Unzugeordnete Eingänge dürfen normalen Benutzern nicht pauschal angezeigt werden. Beide Konten und Freigaben mit synthetischen Testfällen prüfen.
 
-Die Eigentümerzuordnung und Rechte ergeben sich ausschließlich aus dem Eingangspfad bzw. authentifizierten Upload, niemals aus Klassifikation oder KI. Unzugeordnete Eingänge dürfen normalen Benutzern nicht pauschal angezeigt werden; vor Produktivbetrieb einen solchen Fall explizit testen. Ein gemeinsamer Dienst darf keine Ergebnisse eines Kontos dem anderen offenlegen.
-
-Ein eigener Dienst oder eine Codex-/LLM-Anbindung im laufenden Betrieb ist kein Bestandteil des ersten Ausbaus. Zuerst prüfen, wie weit Paperless-Workflows und einfache lokale Regeln reichen. Der Mechanismus für Prüfstatus und ggf. ergänzende API-Prüfung wird erst nach dem Praxistest konkretisiert.
-
-Vorgeschlagene Qualitätsziele für den unabhängigen Testsatz: 100 % korrekte Eigentümerzuordnung, keine unberechtigten Zugriffe, mindestens 95 % korrekt erkannte Dokumententypen und Absender sowie 90 % sinnvolle Tags und aussagekräftige Titel. Definition der Messung und Grenzwerte gemeinsam bei der Initialisierung präzisieren; keine zugesicherte Erkennungsleistung.
+100 % korrekte Eigentümerzuordnung in den Abnahmetests und keine unberechtigten Zugriffe sind verbindlich. Klassifizierungsqualität anhand eines unabhängigen Testsatzes beobachten; keine unbelegten Prozentwerte als Produktivfreigabe voraussetzen.
 
 ## Abnahmetest
 

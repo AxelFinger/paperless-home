@@ -1,3 +1,3 @@
-# Sicherheitstests
+# Sicherheitstests – Version 1.0
 
-Prüfplanung: getrennte Rollen, Zugriffe auf eigene und gemeinsame Daten, fremde Daten blockiert; direkte Zugriffe an SSO vorbei, Proxy-Header, nicht registrierte Geräte, verlorene Geräte widerrufen, selektive LAN-Ziele und Ports, öffentliche IPv4/IPv6-Ports und Docker-Firewall, SSH, SMB und Backup-Rechte, lokaler Notfallzugang. Keine Prüfungen an fremden Systemen. Noch nicht ausgeführt.
+Mit synthetischen Daten: getrennte Konten und Freigaben, Eigentümer unerwarteter Eingänge, nicht autorisierte Endgeräte/Ziele, manipulierte Identitätsheader, direkter Backend-Port aus LAN und Tailnet, Gerätewiderruf, getrennte Adminrolle, lokaler Notfallzugang, Docker-/Host-Firewall IPv4/IPv6, keine öffentlichen Ports. Vertrauenswürdige Anwender, Schutz vor Fehlbedienung und kompromittierten Geräten. Keine zusätzlichen IDS-/SIEM-/Penetrationstest-Programme. Noch nicht ausgeführt.

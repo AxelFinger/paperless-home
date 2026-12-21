@@ -29,7 +29,7 @@ services:
       broker:
         condition: service_started
     ports:
-      - "${PAPERLESS_BIND_IP:?LAN-IP setzen}:8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       PAPERLESS_REDIS: redis://broker:6379
       PAPERLESS_DBHOST: db

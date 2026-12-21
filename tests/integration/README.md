@@ -1,3 +1,3 @@
-# Integrationstests
+# Integrationstests – Version 1.0
 
-Prüfplanung: SSD-Boot, Dienste/Healthchecks, unabhängige Modulinstallation, Neustart und Stopp anderer Module, SSO-Anmeldung über lokale und VPN-Clients, native Clients und Sync, Paperless-Scan/OCR, Jellyfin Direct Play und parallele Last, Portal und Modulregistrierung. CPU/RAM/Speicher/Temperatur messen. Ergebnisse und Versionen nachvollziehbar, ohne private Daten dokumentieren. Noch nicht ausgeführt.
+SSD-Boot mit und ohne Backup-microSD, Neustart, stabile LAN-Adresse, Paperless-Dienste, zwei Scannerprofile, OCR/Suche, automatische Anmeldung oder begründete native Anmeldung über Tailscale, Zugriff von Mobilfunk und zu Hause. Selektive LAN-Ziele und Laufwerke für beide Benutzer; lokaler administrativer Notfallzugang bei VPN-Ausfall. Scanner/OCR/Backup ohne VPN. CPU/RAM/Speicher/Temperatur bei realistischem Scanlauf messen. Noch nicht ausgeführt.

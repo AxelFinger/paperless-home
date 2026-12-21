@@ -1,20 +1,17 @@
-# Zentrale Identität – SSO und ZFA
+# Anmeldung und Rechte – Version 1.0
 
-**Status:** Pflichtkern. Softwareauswahl und Installationskommandos noch offen.
+**Status:** Machbarkeitstest offen (Issue #7). Kein separater Identitätsdienst.
 
-Verbindliches Zielkonzept: [Gesamtarchitektur](../../docs/00-plattformarchitektur.md).
+Tailscale authentifiziert zwei persönliche Identitäten mit MFA beim Identitätsanbieter. Serve liefert den Login des Aufrufers an das lokale Backend. Paperless unterstützt Remote-User-Authentifizierung mit konfigurierbarem Header.
 
-## Voraussetzungen
+## Testplan
 
-[Host/Docker](../docker/README.md), [Sicherheit](../security/README.md), [Tailscale](../tailscale/README.md), privater HTTPS-Einstieg. Kein zirkulärer Zwang zu einem bereits laufenden Anwendungs-IdP, um den VPN-Notfallzugang zu erreichen.
+1. Tailnet-Grants auf zwei zugelassene Identitäten begrenzen. Getrennte normale Anwendungskonten und technisches Administratorkonto vorbereiten. Eindeutige Zuordnung des tatsächlichen Login-Headers zu den vorhandenen Konten erproben; keine unbekannten Identitäten oder zusätzlichen Rechte freigeben. Getaggte Client-Geräte liefern keinen Benutzerheader.
+2. Paperless-Testinstanz ausschließlich an Loopback veröffentlichen; aus LAN und Tailnet nicht direkt erreichbar. Tailscale Serve als einziger normaler Einstieg. Erst dann Remote-User-Authentifizierung in der gewählten Paperless-Version prüfen (`PAPERLESS_ENABLE_HTTP_REMOTE_USER`, `PAPERLESS_HTTP_REMOTE_USER_HEADER_NAME`; Kandidat `HTTP_TAILSCALE_USER_LOGIN`). Header für API nicht pauschal aktivieren. Kein produktiver Einsatz vor erfolgreichen Tests.
+3. Je Konto automatische Anmeldung und Objekt-/Freigaberechte mit Testdokumenten prüfen. Unbekannte/fehlende Identität, manipulierte Header, direkte Zugriffe, Gerätewiderruf, Logout/Sitzungsdauer und technische Administration prüfen.
+4. Lokalen administrativen Notfallzugang ohne Tailscale mit SSH-Schlüssel, geschütztem lokalem Tunnel und separatem Administratorkonto praktisch erproben. Wiederherstellung der Kontenzuordnung, VPN-Registrierung und Zugangsdaten dokumentieren.
+5. Falls Auto-Login nicht sicher oder zuverlässig unterstützt wird, private HTTPS-Verbindung und die native Anmeldung verwenden. Keine Eigenentwicklung oder zusätzliche IdP-Infrastruktur allein dafür.
 
-## Installation (nach Produktauswahl)
+Weitere Anwendungen werden erst bei Bedarf einzeln bewertet. Lokale Identitäten und Berechtigungen bleiben immer erhalten.
 
-1. Authelia, Authentik, Keycloak und ggf. schlankere Kandidaten anhand ARM64, RAM, Wartung, OIDC und tatsächlicher Client-Kompatibilität bewerten.
-2. Eigenständiges Compose-Projekt mit separaten Daten/Netzen, lokale Benutzer- und Adminrollen sowie MFA einrichten. TOTP über separaten Authenticator oder Passkeys; kein Secret im Portal.
-3. Paperless, Nextcloud, Jellyfin und Portal per unterstützten Verfahren integrieren; direkte Zugriffe dürfen SSO nicht umgehen. Lokale Anwendungsidentitäten, Browser-Sitzungen und native Clients prüfen; dienstseitige Rechte beibehalten.
-4. App-spezifische widerrufbare Zugangsdaten für notwendige Hintergrunddienste dokumentieren, Notfallzugang und Wiederherstellungscodes unabhängig sichern.
-
-## Betrieb/Restore/Abnahme
-
-SSO, MFA, Rollen, Sperrungen, Zeitablauf, lokale Nutzung bei VPN-Ausfall und sichere Notfallanmeldung positiv/negativ prüfen. Konsistentes Backup der Identitätsdaten, Konfiguration und Schlüssel auf leerer Instanz wiederherstellen, bevor produktive Daten genutzt werden. Konkrete Produktinstallation wird in [Issue #7](https://github.com/AxelFinger/paperless-home/issues/7) nachgetragen. Keine stillschweigende Ausnahme von AUTH-01 bis AUTH-11.
+Quellen: [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve) · [Paperless-Konfiguration](https://docs.paperless-ngx.com/configuration/)

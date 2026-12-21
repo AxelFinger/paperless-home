@@ -1,9 +1,5 @@
-# Abnahme und Tests
+# Abnahme und Tests – Version 1.0
 
-**Status:** Prüfplanung, keine bestandenen Hardwaretests behauptet. Ausschließlich synthetische Daten und isolierte Wiederherstellungsinstanzen.
+Noch keine Hardwaretests ausgeführt. Technische Grundabnahme mit synthetischen Dokumenten: [Integration](integration/README.md), [Sicherheit](security/README.md), [Restore](restore/README.md).
 
-- [Integration](integration/README.md)
-- [Sicherheit](security/README.md)
-- [Restore](restore/README.md)
-
-Ausführbare Tests und tatsächliche Ergebnisse je Modul ergänzen. Kein produktiver Datenimport vor erfolgreicher Grundabnahme.
+Erst danach echte Pilotdaten. Abschließend Alltagsnutzung beider Konten bestätigen und die Anleitung anhand des Teststands aktualisieren. Keine Abnahme späterer Module erforderlich; Datenschutz-/Historienprüfung in Issue #5 bleibt verpflichtend.

@@ -1,6 +1,6 @@
 # Sicherer Fernzugriff mit Tailscale
 
-> **Plattformerweiterung:** Der Fernzugriff ist Pflichtkern für alle Fachmodule. SSO/ZFA für die Anwendungen sowie Host-/Docker-Firewall vor produktiver Freigabe nach der [Gesamtarchitektur](00-plattformarchitektur.md) umsetzen. Lokaler Zugriff bleibt möglich, darf aber die Authentifizierung nicht umgehen.
+> **Version 1.0:** Tailscale ist der normale Webzugang auch zu Hause, private HTTPS-Bereitstellung mit Serve, getrennte Konten und MFA. Sicherer lokaler administrativer Notfallzugang ohne VPN; Scanner/OCR/Backup bleiben lokal funktionsfähig. Kein zusätzlicher Identitätsserver. [Gesamtarchitektur](00-plattformarchitektur.md).
 
 ## Verbindliches Ziel
 
@@ -8,7 +8,7 @@ Paperless Home ist auch von außerhalb des Heimnetzes erreichbar. Tailscale läu
 
 Starlink ist ein Anwendungsbeispiel für einen Internetanschluss mit CGNAT: Bei Standard-IPv4 sind eingehende Verbindungen nicht ohne Weiteres möglich, und der Starlink-Router bietet keine Portweiterleitung. Tailscale stellt verschlüsselte Verbindungen zwischen zugelassenen Endgeräten her und kann bei Bedarf verschlüsselte Relays verwenden. Keine öffentliche IPv4-Adresse, kein DynDNS und keine Portfreigabe erforderlich. Das Konzept ist ausdrücklich nicht auf Starlink beschränkt.
 
-Tailscale ist verbindlicher Bestandteil der Gesamtinstallation, aber keine Voraussetzung für die lokale Nutzung des Archivs. Der externe Zugang benötigt ein Tailscale-Konto und dessen Koordinationsdienst; Dokumente werden weiterhin lokal aufbewahrt, nicht in einem Cloud-Archiv. Externe Verbindungen sind verschlüsselt, können abhängig von NAT und Erreichbarkeit aber über Relays laufen.
+Tailscale ist verbindlicher Bestandteil der Gesamtinstallation, und normaler Webzugang auch zu Hause. Bei VPN-Ausfall kann die normale Weboberfläche ausfallen; Scanner/OCR/Backup und lokaler administrativer Notfallzugang bleiben davon unabhängig. Der externe Zugang benötigt ein Tailscale-Konto und dessen Koordinationsdienst; Dokumente werden weiterhin lokal aufbewahrt, nicht in einem Cloud-Archiv. Externe Verbindungen sind verschlüsselt, können abhängig von NAT und Erreichbarkeit aber über Relays laufen.
 
 ## Unterstützte Anschlussarten (Zielkonzept)
 
@@ -46,7 +46,7 @@ Die Liste der konkreten LAN-Ziele, Dienste und Berechtigungen wird bei der Inbet
 
 1. Nach SSD-Boot Tailscale für Raspberry Pi OS anhand der offiziellen Paket-Dokumentation installieren, Systemdienst aktivieren und im privaten Tailnet registrieren. Die separate Identität des zweiten Benutzers einladen, beide Endgeräte autorisieren. Mehrfaktor-Authentifizierung beim Identitätsanbieter nutzen; keine Anmeldedaten ins Repository.
 2. Vor Freigabe von Diensten eine restriktive Tailnet-Policy mit getrennten Benutzerrollen und ziel-/portbezogenen Grants erstellen. Eine standardmäßig offene Allow-all-Policy ersetzen. Beispielregeln nur mit neutralen Platzhaltern dokumentieren; reale E-Mail-Adressen, Tailnet-Hostnamen, IP-Adressen und Schlüssel bleiben lokal.
-3. Paperless erst nach lokaler Funktionsprüfung über Tailscale Serve per HTTPS erreichbar machen. Einen geeigneten lokalen Proxy-Zielport (z. B. zusätzlicher Loopback-Bind neben dem vorhandenen LAN-Bind) und Paperless-URL/CSRF-Konfiguration anhand der aktuellen Version prüfen. Lokaler Zugriff bleibt erhalten. Kein Funnel, keine öffentliche Freigabe von Port 8000, SSH, SMB oder Datenbank/Broker.
+3. Paperless erst nach lokaler Funktionsprüfung über Tailscale Serve per HTTPS erreichbar machen. Paperless ausschließlich an Loopback binden; keinen zusätzlichen LAN-Bind. URL/CSRF sowie automatische Anmeldung über den von Serve gesetzten Identitätsheader anhand der aktuellen Version prüfen (siehe [Anmeldung](../core/identity/README.md)). Sichere native Anmeldung ist die Rückfalllösung. Lokalen administrativen Notfallzugang via SSH mit Schlüssel und Tunnel testen. Kein Funnel, keine öffentliche Freigabe von Port 8000, SSH, SMB oder Datenbank/Broker.
 4. Subnet Routing mit erforderlichem IP-Forwarding aktivieren. Nur benötigte Zielnetze bzw. Hostrouten bekannt machen und administrativ genehmigen. Zugriff über Grants pro Rolle, Ziel und Port begrenzen. Auswahl der tatsächlich freizugebenden Geräte und Laufwerke erfolgt lokal; keine pauschale Weiterleitung und kein Exit Node im ersten Ausbau.
 5. Netzlaufwerke über die VPN-Verbindung mit den jeweiligen normalen Zugangsdaten einbinden. SMB-Server auf sichere Protokolle und eigene Freigaberechte konfigurieren; keine SMB-Freigabe ins öffentliche Internet. Tailscale-Zugriff auf den Scanner-SMB-Dienst des Pi und den technischen Backup-Bereich nicht freigeben.
 6. Gerätesperre, Entzug von Zugriffen, Aktualisierung des Dienstes und Wiederanmeldung nach Neuinstallation dokumentieren. Lokale Policy und Wiederherstellungshinweise mit angemessenem Schutz sichern, aber keine wiederverwendbaren Tailscale-Schlüssel im Git-Repository speichern. Bei Verlust des Pi den alten Knoten widerrufen und den neuen anmelden.
@@ -58,7 +58,7 @@ Die Liste der konkreten LAN-Ziele, Dienste und Berechtigungen wird bei der Inbet
 - Beide Benutzer erreichen die jeweils ausgewählten Heimnetzgeräte und SMB-Laufwerke mit den vorgesehenen Freigaberechten; nicht erlaubte Ziele und Ports werden blockiert. Keine allgemeine Freigabe des Subnetzes.
 - Paperless, Datenbank, SMB und SSH sind nicht öffentlich über das Internet freigegeben. Keine öffentliche Funnel-Konfiguration. Negativtest von einem nicht angemeldeten Endgerät.
 - VPN bleibt mit gestoppten Paperless-Containern verfügbar; nach Pi-Neustart funktionieren die freigegebenen Dienste wieder. Rekonfiguration bei SSD-Ausfall und Entzug eines Endgeräts nachvollziehbar.
-- VPN-Ausfall beeinflusst den lokalen Scan-, Archiv- und Backup-Betrieb nicht.
+- VPN-Ausfall beeinflusst den lokalen Scan-, OCR-, Archivierungs- und Backup-Betrieb nicht; geschützter administrativer Notfallzugang funktioniert ohne VPN. Normale Browser-Zugriffe zu Hause erfolgen über Tailscale.
 
 Umsetzung bei Inbetriebnahme (Issue #1); Paperless-HTTPS und Berechtigungen in Issue #2, Integrationsabnahme in Issue #5. Die Anleitung ist ein Zielkonzept und noch nicht auf der Hardware getestet.
 

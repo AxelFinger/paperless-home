@@ -1,14 +1,5 @@
-# Plattform-Backup und Restore
+# Backup und Restore
 
-**Status:** Bestehendes Paperless-Zielkonzept, gemeinsame Implementierung noch offen. [Gesamtarchitektur](../docs/00-plattformarchitektur.md).
+Version 1.0 sichert nur Paperless und die für seinen Wiederaufbau nötige lokale Konfiguration. Der verbindliche Ablauf, Aufbewahrung, Fehlerfälle, unabhängige Kopie und Abnahme stehen in [Backup und Wiederherstellung](../docs/05-backup-und-restore.md) (Issue #4).
 
-## Einrichtung
-
-1. Erst SSD-Boot prüfen. microSD ausschließlich als lokales Backup-Ziel, nicht bootfähig; Kapazität feststellen, vor Formatierung Inhalte prüfen (Formatierung löscht diese), UUID/Mountpoint eindeutig festlegen. Kein Fallback auf System-SSD.
-2. Restic bevorzugt prüfen: [offizielle Anleitung](https://restic.readthedocs.io/en/stable/). Verschlüsselung, unabhängige Recovery-Schlüssel, deduplizierte versionierte Snapshots, Fehler-/Kapazitätschecks. Eine räumlich getrennte, nicht dauerhaft vom Produktivserver beschreibbare Kopie vorsehen; Medium und Intervalle offen.
-3. Pro Modul konsistente Export-/Datenbankadapter, Konfiguration, Versionsstand und Restore-Reihenfolge definieren. Paperless-Export inkrementell beibehalten. Keine Snapshots nur wegen flüchtiger Daten; Änderungen und Löschungen berücksichtigen.
-4. Bei Bedarf, vor Updates und nach definierten modulspezifischen Intervallen sichern; keine produktive Nutzung ohne Grundrestore, kein automatisches Löschen des letzten gültigen Stands.
-
-## Abnahme
-
-Fehlendes/falsches/full Backup-Medium, unterbrochene Sicherung, Wiederherstellung einzelner Objekte und vollständiger Neuaufbau einschließlich Identitätsdienst prüfen. [Paperless-Sicherung](../docs/05-backup-und-restore.md) · [Issue #4](https://github.com/AxelFinger/paperless-home/issues/4). Die frühen Paperless-Skripte liegen unter [modules/paperless/scripts](../modules/paperless/scripts) und sind nicht freigegeben.
+Restic und vorhandenen Paperless-Exporter nutzen; keine gemeinsamen Moduladapter. Die bestehenden Shellskripte sind nicht produktiv freigegebene Prototypen. Kein produktiver Import vor erfolgreichem Grundrestore.

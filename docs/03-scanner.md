@@ -1,6 +1,6 @@
 # Scanner: Epson WorkForce ES-590W
 
-> **Einordnung:** Dieses Dokument beschreibt das Paperless-Fachmodul. Das übergeordnete Zielkonzept und die verpflichtenden SSO-/Sicherheitsanforderungen stehen in der [Gesamtarchitektur](00-plattformarchitektur.md).
+> **Einordnung:** Dieses Dokument beschreibt das Paperless-Fachmodul. Das übergeordnete Zielkonzept und die verbindlichen Anmelde- und Sicherheitsanforderungen stehen in der [Gesamtarchitektur](00-plattformarchitektur.md).
 
 ## Samba auf dem Pi
 
@@ -25,7 +25,7 @@ Im Verzeichnis `modules/paperless` mit `realpath consume` den absoluten Pfad bes
     browseable = no
 ```
 
-Kein SMB1 aktivieren. Vor Freigabe des Scanners mit `sudo testparm` und `sudo systemctl restart smbd` prüfen. Unter Windows die beiden Unterordner per SMB mit dem Scanner-Konto testen. Den Import erst nach Einrichtung der Workflows produktiv nutzen.
+Die zwei Profile sind eine Auswahlhilfe, keine Identitätsprüfung. Falsche Profilwahl und liegen gebliebene Importdateien mit Testdaten prüfen. Scanner-SMB nicht für den allgemeinen Fernzugriff freigeben. Kein SMB1 aktivieren. Vor Freigabe des Scanners mit `sudo testparm` und `sudo systemctl restart smbd` prüfen. Unter Windows die beiden Unterordner per SMB mit dem Scanner-Konto testen. Den Import erst nach Einrichtung der Workflows produktiv nutzen.
 
 ## Epson
 

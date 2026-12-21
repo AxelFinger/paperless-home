@@ -1,8 +1,5 @@
 # Fachmodule
 
-Fachmodule unabhängig installierbar nach Abnahme des [Pflichtkerns](../core/README.md). Jede Komponente enthält eigene Installations-, Betriebs- und Wiederherstellungshinweise. Die Installation eines Moduls setzt nicht die Installation eines anderen Fachmoduls voraus; das Portal bleibt optional für die technische Funktion der Dienste.
+**Aktiv:** [Paperless](paperless/README.md) ist das einzige Fachmodul der Version 1.0.
 
-- [Paperless](paperless/README.md)
-- [Nextcloud](nextcloud/README.md)
-- [Jellyfin](jellyfin/README.md)
-- [Home-Portal](portal/README.md)
+**Zurückgestellt:** [Nextcloud](nextcloud/README.md), [Jellyfin](jellyfin/README.md), [Dienstestart/Dashboard](portal/README.md). Erst nach Abnahme der Version 1.0 erneut auf Bedarf prüfen. Kein Modulframework und keine gegenseitigen Abhängigkeiten.

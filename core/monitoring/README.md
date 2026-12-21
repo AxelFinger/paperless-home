@@ -1,13 +1,5 @@
-# Einfaches Monitoring
+# Einfache Fehlerüberwachung
 
-**Status:** Konzept, Werkzeug noch offen.
+Version 1.0 benötigt keinen separaten Monitoring-Dienst. Vorhandene System-/Docker-/Backup-Ausgaben nutzen; relevante Fehler, Backup-Alter und freier Speicher müssen für den Administrator erkennbar sein. Temperatur und RAM in der Hardwareabnahme messen. Erst bei einem konkreten Problem einen zusätzlichen Dienst prüfen.
 
-Verbindliches Zielkonzept: [Gesamtarchitektur](../../docs/00-plattformarchitektur.md).
-
-## Installation und Umfang
-
-Nach Host/Docker und Backup-Grundlage ein schlankes vorhandenes Werkzeug oder vorhandene Gesundheitschecks verwenden. Sichtbar machen: Dienst verfügbar, CPU/RAM, SSD-/Backup-Kapazität, Temperatur, Backup-Alter und Fehler. Keine aufwendige SIEM-/IDS-Infrastruktur. Keine Zugangsdaten, personenbezogenen Dokumente oder unnötige personenbezogene Logs erfassen.
-
-## Prüfung und Betrieb
-
-Ausfall eines Diensts, volle/fehlende Backup-Karte, fehlerhaften Sicherungslauf und Neustart simulieren. Statusdaten nur lesend und rollenabhängig ans [Portal](../../modules/portal/README.md) liefern, kein Docker-Socket im Portal. Konfiguration sichern; flüchtige Messdaten müssen nicht vollständig restauriert werden. Konkrete Installation nach Toolwahl ergänzen.
+Ausfall eines Diensts, fehlendes/volles Backup-Medium und Neustart überprüfen. Keine Portal- oder API-Integration.

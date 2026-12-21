@@ -1,10 +1,3 @@
 # Installationsprofile
 
-**Status:** Zielkonzept, noch keine ausführbaren Profile.
-
-- Basis: Pflichtkern einschließlich SSO/ZFA, private HTTPS-Zugänge, Backup und Monitoring.
-- Referenzhaushalt: Basis + Paperless, Nextcloud, Jellyfin und Portal.
-- Individuell: beliebige Fachmodule zusätzlich zur Basis; keine zusätzlichen Fachmodulabhängigkeiten erzwingen.
-- Erweiterte Härtung: optional getrennte Netzwerkzone/externe Firewall. Keine Voraussetzung für die Basis.
-
-Profile enthalten keine individuellen Netzadressen, Konten oder Secrets. Abhängigkeiten validieren; keine Daten bei Modulabbau löschen.
+Ein einziges Referenzprofil gemäß [Gesamtarchitektur](../docs/00-plattformarchitektur.md). Keine generischen oder automatisierten Profile in Version 1.0. Weitere erst bei belegtem Bedarf.
