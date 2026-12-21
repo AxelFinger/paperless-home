@@ -1,5 +1,7 @@
 # Installation
 
+> **Status:** Bisheriger Paperless-Installationsentwurf, nicht produktiv freigegeben. Vor produktivem Start Pflichtkern, HTTPS, SSO/ZFA und Backup nach der [Gesamtarchitektur](00-plattformarchitektur.md) umsetzen und testen. Die folgenden HTTP-/Compose-Schritte sind ausschließlich ein isolierter Testaufbau mit synthetischen Daten.
+
 ## Raspberry Pi
 
 Zielhardware: Raspberry Pi 5 mit 8 GB RAM, 27-W-USB-C-Netzteil, aktiv gekühltem Gehäuse und externer USB-SSD (1 TB). Den Kühlkörper und Lüfter nach Anleitung des Gehäuses montieren. Die microSD-Karte dient anschließend ausschließlich der Datensicherung; kein Betriebssystem auf der microSD.

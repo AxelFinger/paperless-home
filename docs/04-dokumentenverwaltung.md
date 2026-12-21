@@ -1,5 +1,7 @@
 # Dokumente und Benutzer
 
+> **Einordnung:** Dieses Dokument beschreibt das Paperless-Fachmodul. Das übergeordnete Zielkonzept und die verpflichtenden SSO-/Sicherheitsanforderungen stehen in der [Gesamtarchitektur](00-plattformarchitektur.md).
+
 Zwei persönliche Paperless-Konten für Benutzer A (`benutzer-a`) und Benutzer B (`benutzer-b`). Beide sind normale Benutzer und erhalten die erforderlichen Modellrechte für Dokumente, Tags, Absender, Dokumententypen sowie Upload. Für Wartung gibt es ein separates technisches Administratorkonto (nur bei Bedarf nutzen; Superuser können fremde Dokumente sehen).
 
 ## Importregeln

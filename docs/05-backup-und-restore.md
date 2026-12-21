@@ -1,5 +1,7 @@
 # Backup und Wiederherstellung
 
+> **Plattformerweiterung:** Dieses Konzept gilt weiterhin für Paperless. Die [Gesamtarchitektur](00-plattformarchitektur.md#6-backuprestore) ergänzt modulspezifische, konsistente Backups, Identitätsdaten und das Ziel einer unabhängigen verschlüsselten Kopie; Kapazität und Sicherungsintervalle der übrigen Module sind offen.
+
 ## Verbindliches Ziel
 
 Die microSD-Karte des Raspberry Pi dient ausschließlich als lokaler Backup-Datenträger (voraussichtlich 128 GB, tatsächliche Kapazität prüfen). Das Betriebssystem, die Datenbank und das produktive Archiv liegen auf der USB-SSD. Keine NAS, keine Cloud-Sicherung. Ein gemeinsamer Hardwareausfall bleibt ein Restrisiko.

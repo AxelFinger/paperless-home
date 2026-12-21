@@ -1,5 +1,7 @@
 # Scanner: Epson WorkForce ES-590W
 
+> **Einordnung:** Dieses Dokument beschreibt das Paperless-Fachmodul. Das übergeordnete Zielkonzept und die verpflichtenden SSO-/Sicherheitsanforderungen stehen in der [Gesamtarchitektur](00-plattformarchitektur.md).
+
 ## Samba auf dem Pi
 
 Einen eigenen lokalen Linux-Benutzer `scanner` ohne Shell und Homeverzeichnis anlegen. Er bekommt ausschließlich Zugriff auf den Importordner. Beispiel, wenn der Projektordner im Homeverzeichnis des Linux-Betreiberkontos liegt: Für Samba ist ein separater Pfad unter /srv/paperless/consume möglich; einfacher ist der bestehende Ordner, wenn die übergeordneten Verzeichnisse für das Betreiberkonto zugänglich sind. Samba verwendet hier absichtlich das Betreiberkonto für Dateizugriffe innerhalb der Freigabe.

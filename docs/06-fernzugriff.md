@@ -1,5 +1,7 @@
 # Sicherer Fernzugriff mit Tailscale
 
+> **Plattformerweiterung:** Der Fernzugriff ist Pflichtkern für alle Fachmodule. SSO/ZFA für die Anwendungen sowie Host-/Docker-Firewall vor produktiver Freigabe nach der [Gesamtarchitektur](00-plattformarchitektur.md) umsetzen. Lokaler Zugriff bleibt möglich, darf aber die Authentifizierung nicht umgehen.
+
 ## Verbindliches Ziel
 
 Paperless Home ist auch von außerhalb des Heimnetzes erreichbar. Tailscale läuft als Systemdienst direkt auf demselben Raspberry Pi 5 (8 GB RAM) wie Paperless-ngx, nicht in dessen Docker-Compose-Stack. Ein zweiter Server ist nicht erforderlich. Der Fernzugriff bleibt bei einem Neustart der Paperless-Container erreichbar, fällt jedoch bei einem Ausfall des Pi oder des Internetzugangs aus.

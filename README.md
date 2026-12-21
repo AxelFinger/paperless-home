@@ -1,34 +1,39 @@
-# Paperless Home
+# Home Server – private Plattform für selbst gehostete Dienste
 
-Privates, lokal betriebenes Dokumentenarchiv mit Raspberry Pi 5 (8 GB RAM), Paperless-ngx und Epson WorkForce ES-590W. Zwei persönliche Benutzerkonten, keine Cloud-Dokumentenablage, keine zusätzliche NAS. Verbindlicher verschlüsselter Fernzugriff über Tailscale; lokaler Archivbetrieb bleibt unabhängig davon. Die Installation ist router- und providerunabhängig ausgelegt (z. B. FRITZ!Box, Starlink oder andere Heimrouter).
+Aus Paperless Home entsteht ein modularer Heimserver für zwei Personen. Ziel sind Datensouveränität, einfache Bedienung und ein sicherer, reproduzierbarer Betrieb mit möglichst wenig Eigenentwicklung.
 
-**Status:** Aufbauphase. Konfiguration und Anleitungen sind ein Startentwurf; der Praxistest auf dem Raspberry Pi steht aus.
+**Status:** Konzept- und Aufbauphase. Raspberry Pi 5 (8 GB RAM), USB-SSD und Scanner sind die Referenzhardware; der Praxistest steht aus. Die vorhandene Paperless-Konfiguration und Backup-Skripte sind Entwürfe, keine freigegebene Gesamtinstallation.
 
-## Zielszenario
+## Kern und Module
 
-- Zwei strikt getrennte Konten; gemeinsame Dokumente nur mit gezielter Freigabe.
-- Initiale Dokumentenklassifizierung mit einem Pilotkonto und anschließend gemeinsame Überprüfung der Struktur; danach Übernahme des bewährten Ansatzes für das zweite Konto.
-- Paperless-Klassifizierung plus lokales regelbasiertes Quality Gate, zunächst ohne externe KI im laufenden Betrieb.
-- Tailscale auf demselben Pi: privater Fernzugriff auf Paperless sowie ausgewählte Geräte und Netzlaufwerke für beide Konten, Administration nur für berechtigte Rolle.
-- Wöchentliche Datensicherung nur bei Änderungen: inkrementeller Paperless-Export und deduplizierte Sicherungsversionen auf der microSD. Einzeldokument- und Vollrestore für beide Konten.
+| Bestandteil | Ziel |
+| --- | --- |
+| Basis | Raspberry Pi OS Lite 64 Bit, Docker Compose, austauschbare Hardware |
+| Fernzugriff | Tailscale auf demselben Pi, selektiver Zugriff auf Heimnetzgeräte und Laufwerke |
+| Identität und Sicherheit | Zentrale Benutzerverwaltung, verpflichtendes SSO und ZFA, restriktive Rechte |
+| Backup und Restore | Inkrementell, dedupliziert, versioniert und praktisch wiederherstellbar |
+| Paperless-ngx | Persönliches Dokumentenarchiv, Scanner, OCR und lokales Quality Gate |
+| Nextcloud | Dateien, Fotos, persönliche/gemeinsame Kalender und Kontakte über offene Standards |
+| Jellyfin | Private Medienbibliothek und Wiedergabe |
+| Home-Portal | Gemeinsamer Einstieg auf Smartphone und PC; nur installierte und berechtigte Module |
+| Monitoring | Dienstzustand, Backup-Status und Fehler; kein unnötiger Enterprise-Stack |
 
-## Einstieg
+Kernkomponenten sind verpflichtend; Fachmodule sind unabhängig installierbar. Für das Referenzszenario sind alle genannten Fachmodule vorgesehen. Keine zusätzliche NAS oder zweiter Pi erforderlich für den Start. Keine öffentliche Freigabe privater Dienste. FRITZ!Box, Starlink und andere geeignete Heimrouter werden berücksichtigt.
 
-1. [Konzept](docs/01-konzept.md)
-2. [Installation](docs/02-installation.md)
-3. [Scanner](docs/03-scanner.md)
-4. [Dokumentenverwaltung](docs/04-dokumentenverwaltung.md)
-5. [Backup und Wiederherstellung](docs/05-backup-und-restore.md)
-6. [Sicherer Fernzugriff mit Tailscale](docs/06-fernzugriff.md)
+## Dokumentation
 
-Die Docker-Konfiguration liegt im Stammverzeichnis. Zugangsdaten, personenbezogene Dokumente, Datenbanken und Backups gehören nicht in Git.
+1. [Gesamtarchitektur und verbindliche Anforderungen](docs/00-plattformarchitektur.md)
+2. [Konzept des Paperless-Moduls](docs/01-konzept.md)
+3. [Installation (bisheriger Paperless-Entwurf)](docs/02-installation.md)
+4. [Scanner](docs/03-scanner.md)
+5. [Dokumentenverwaltung](docs/04-dokumentenverwaltung.md)
+6. [Backup und Wiederherstellung](docs/05-backup-und-restore.md)
+7. [Fernzugriff mit Tailscale](docs/06-fernzugriff.md)
 
-## Projektorganisation
+## Vorgehen
 
-Nur GitHub-Issues für konkrete Arbeitspakete; keine zusätzlichen Planungsartefakte. Nach einem erfolgreichen Praxistest soll die Anleitung auf einer öffentlichen Projektseite vorgestellt werden.
+Zuerst Hardware, System, Sicherheit, Tailscale, SSO/ZFA und Backup-Grundlage validieren. Erst danach produktive Fachmodule in Betrieb nehmen. Die bisherige Paperless-Planung einschließlich inkrementellem Export, getrennter Konten, Scannerprofilen und Klassifizierung bleibt gültig.
 
-## Grundlage
+Die bestehenden Compose-Dateien und Skripte bleiben bis zur kontrollierten Migration an ihrem ursprünglichen Ort. Keine echte Datenmigration oder Installation durch diese Konzeptänderung.
 
-- [Paperless-ngx](https://github.com/paperless-ngx/paperless-ngx)
-- [Paperless-ngx-Dokumentation](https://docs.paperless-ngx.com/)
-- [Raspberry Pi OS](https://www.raspberrypi.com/software/)
+Konkrete Arbeitspakete ausschließlich als GitHub-Issues. Das Repository bleibt bis zum Abschluss der Datenschutz- und Historienprüfung (Issue #5) privat; keine produktiven Daten, Secrets oder personenbezogenen Konfigurationen in Git.
