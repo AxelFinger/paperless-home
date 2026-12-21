@@ -12,3 +12,5 @@
 - Bewährte Open-Source-Komponenten integrieren; keine eigenen Kryptografie-, Authentifizierungs- oder Synchronisierungsverfahren. Module unabhängig halten, offene Standards und messbare Abnahmekriterien verwenden.
 - Keine öffentliche Dienstfreigabe; keine neue Netzwerkhardware als Voraussetzung des Basisprofils. Tailscale, Host-/Docker-Firewall und selektive Zugriffe testen.
 - Backup/Restore und Rechte mit synthetischen Testdaten praktisch abnehmen, bevor echte Daten aufgenommen werden. Bestehende Entwürfe nicht als getestete Installation darstellen.
+
+- Jede Kernkomponente und jedes Fachmodul besitzt eine eigene README mit Voraussetzungen, Installationsschritten, lokaler Konfiguration, Betrieb/Updates, Backup/Restore und Abnahme. Ungeklärte Produktentscheidungen und nicht getestete Befehle klar kennzeichnen. Keine leeren Platzhalterverzeichnisse.

@@ -1,9 +1,22 @@
-/.env
+# Lokale Daten und Konfiguration – auch innerhalb der Module
+.env
+.env.*
+!.env.example
 /consume/
 /export/
-/backup/
-/restore/
 /data/
 /media/
+/restore/
+/modules/**/consume/
+/modules/**/export/
+/modules/**/data/
+/modules/**/media/
+/modules/**/restore/
+/modules/**/backup/
+/modules/**/secrets/
+/core/**/secrets/
+/backup/runtime/
+/backup/repositories/
+/backup/secrets/
 *.log
 *.pdf

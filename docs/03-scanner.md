@@ -11,11 +11,11 @@ sudo useradd --system --no-create-home --shell /usr/sbin/nologin scanner
 sudo smbpasswd -a scanner
 ```
 
-Mit `realpath consume` den absoluten Pfad bestimmen. Folgende Freigabe an /etc/samba/smb.conf anhängen; Pfad und Linux-Kontoname ersetzen:
+Im Verzeichnis `modules/paperless` mit `realpath consume` den absoluten Pfad bestimmen. Folgende Freigabe an /etc/samba/smb.conf anhängen; Pfad und Linux-Kontoname ersetzen:
 
 ```ini
 [paperless-scan]
-    path = /home/BETREIBER/paperless-home/consume
+    path = /home/BETREIBER/paperless-home/modules/paperless/consume
     valid users = scanner
     force user = BETREIBER
     read only = no
@@ -31,10 +31,10 @@ Kein SMB1 aktivieren. Vor Freigabe des Scanners mit `sudo testparm` und `sudo sy
 
 Zwei Favoriten am Touchscreen einrichten:
 
-- Benutzer A: `\\paperless\paperless-scan\benutzer-a`
-- Benutzer B: `\\paperless\paperless-scan\benutzer-b`
+- Benutzer A: `\\home-server\paperless-scan\benutzer-a`
+- Benutzer B: `\\home-server\paperless-scan\benutzer-b`
 
-Falls Namensauflösung nicht funktioniert, die stabile lokale IP statt paperless verwenden. Benutzer scanner und das Samba-Kennwort hinterlegen.
+Falls Namensauflösung nicht funktioniert, die stabile lokale IP statt home-server verwenden. Benutzer scanner und das Samba-Kennwort hinterlegen.
 
 Startprofil: PDF, Duplex, 300 dpi, Farbe oder automatische Farbauswahl, Leerseiten überspringen, Doppeleinzugserkennung aktiv. Mehrseitige zusammengehörende Dokumente als eine Datei scannen; getrennte Dokumente separat erfassen. OCR übernimmt Paperless. Test: je ein mehrseitiges PDF in beide Ziele scannen und Eigentümer sowie Volltext prüfen.
 

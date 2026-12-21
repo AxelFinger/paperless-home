@@ -103,18 +103,19 @@ Bestehenden inkrementellen Paperless-Export, dauerhaften Arbeitsordner, dedupliz
 
 Plattformweit pro Modul Daten, Datenbanken, Konfiguration, Versionsstand, benötigte Secrets und Restore-Reihenfolge definieren. Anwendungskonsistente Sicherung, Verschlüsselung, unabhängige Wiederherstellungsschlüssel, Kapazitäts-/Integritätsprüfung, Fehleralarm sowie isolierte Einzel- und vollständige Wiederherstellung. Ziel zusätzlich eine räumlich getrennte, verschlüsselte und vom Produktivserver nicht dauerhaft beschreibbare Kopie. Medium, Verfahren, RPO/RTO und modulspezifische Intervalle noch festlegen; wöchentliche Sicherung von Paperless nicht ungeprüft auf häufig geänderte Kalender übertragen. Keine Freigabe echter Daten vor erfolgreichem Grundrestore. Datensynchronisierung und Papierkorb ersetzen kein Backup.
 
-## 7. Geplante Repository-Struktur
+## 7. Repository-Struktur
 
 ```text
-core/       # Host, Netzwerk, Sicherheit, Identität, gemeinsame Infrastruktur
+core/       # host, network, docker, security, tailscale, reverse-proxy, identity, monitoring
 modules/    # paperless, nextcloud, jellyfin, portal
 backup/     # gemeinsame Sicherungslogik, modulbezogene Adapter
-tests/      # Integration, Sicherheit, Restore
+tests/      # integration, security, restore
 docs/       # Konzepte, Installation, Betrieb
-scripts/    # notwendige Automatisierung
+scripts/    # plattformweite Automatisierung
+profiles/   # Installationsprofile
 ```
 
-Zielstruktur, keine bereits erfolgte Dateiverschiebung. Bestehende Root-Compose-Datei, .env.example und Backup-Prototypen zunächst behalten, bei Implementierung kontrolliert migrieren (Compose-Projektname, Volumes, Pfade, Rechte und Rückbau prüfen). Modulverträge: Abhängigkeiten, Konfiguration, Zugang, Ressourcen, install/update/remove, persistente Daten, Backup/Restore, Status und Abnahmetests. Datenlöschung nur ausdrücklich, nicht bei normaler Deinstallation.
+Die Verzeichnisstruktur ist angelegt; jede Komponente hat eine README. Paperless-Compose-Datei, .env.example und Backup-Prototypen liegen unter modules/paperless/; der bisherige Standardprojektname bleibt explizit erhalten. Alle übrigen Komponenten sind Installationsentwürfe bzw. offene Produktentscheidungen, keine lauffähigen Stacks. Bei bestehenden lokalen Testdaten Pfade, Compose-Projektname, Volumes, Rechte und Rückbau vor Migration prüfen. Modulverträge: Abhängigkeiten, Konfiguration, Zugang, Ressourcen, install/update/remove, persistente Daten, Backup/Restore, Status und Abnahmetests. Datenlöschung nur ausdrücklich, nicht bei normaler Deinstallation.
 
 ## 8. Umsetzung und Freigabe
 

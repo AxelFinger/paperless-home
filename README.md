@@ -24,7 +24,7 @@ Kernkomponenten sind verpflichtend; Fachmodule sind unabhängig installierbar. F
 
 1. [Gesamtarchitektur und verbindliche Anforderungen](docs/00-plattformarchitektur.md)
 2. [Konzept des Paperless-Moduls](docs/01-konzept.md)
-3. [Installation (bisheriger Paperless-Entwurf)](docs/02-installation.md)
+3. [Installation (Komponentenübersicht)](docs/02-installation.md)
 4. [Scanner](docs/03-scanner.md)
 5. [Dokumentenverwaltung](docs/04-dokumentenverwaltung.md)
 6. [Backup und Wiederherstellung](docs/05-backup-und-restore.md)
@@ -34,6 +34,12 @@ Kernkomponenten sind verpflichtend; Fachmodule sind unabhängig installierbar. F
 
 Zuerst Hardware, System, Sicherheit, Tailscale, SSO/ZFA und Backup-Grundlage validieren. Erst danach produktive Fachmodule in Betrieb nehmen. Die bisherige Paperless-Planung einschließlich inkrementellem Export, getrennter Konten, Scannerprofilen und Klassifizierung bleibt gültig.
 
-Die bestehenden Compose-Dateien und Skripte bleiben bis zur kontrollierten Migration an ihrem ursprünglichen Ort. Keine echte Datenmigration oder Installation durch diese Konzeptänderung.
+Die modulare Verzeichnisstruktur ist angelegt. Jeder Baustein verfügt über eine eigene README als Installations- und Betriebseinstieg. Der vorhandene Paperless-Entwurf liegt jetzt unter `modules/paperless/`. Keine echte Datenmigration oder Hardwareinstallation durch diese Umstrukturierung.
 
 Konkrete Arbeitspakete ausschließlich als GitHub-Issues. Das Repository bleibt bis zum Abschluss der Datenschutz- und Historienprüfung (Issue #5) privat; keine produktiven Daten, Secrets oder personenbezogenen Konfigurationen in Git.
+
+## Komponenten und Installation
+
+- [Pflichtkern](core/README.md): Host, Netzwerk, Docker, Sicherheit, Tailscale, HTTPS, SSO/ZFA, Monitoring.
+- [Fachmodule](modules/README.md): Paperless, Nextcloud, Jellyfin, Portal.
+- [Backup und Restore](backup/README.md), [Installationsprofile](profiles/README.md), [Automatisierung](scripts/README.md), [Tests](tests/README.md).
