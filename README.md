@@ -2,15 +2,15 @@
 
 Ziel ist ein zuverlässiger, wartbarer Heimserver für zwei Personen. Erste produktive Version: privates Dokumentenarchiv mit Paperless-ngx, Scanner, sicherem Fernzugriff und getesteter Wiederherstellung.
 
-**Status:** Planung, Hardwareabnahme ausstehend. Die Compose-Datei und Backup-Skripte sind Testentwürfe; keine produktive Freigabe.
+**Status:** Umsetzung begonnen; Bookworm-Headless-Boot und kurze Netzwerktests erfolgreich. Hardware-/Speicherabnahme ausstehend. Die Compose-Datei und Backup-Skripte sind Testentwürfe; keine produktive Freigabe.
 
 ## Aktiver Umfang (Version 1.0)
 
-- Raspberry Pi 5 (8 GB), USB-SSD (1 TB Ziel), Raspberry Pi OS Lite 64 Bit, Docker Compose.
+- Raspberry Pi 5 (8 GB), Raspberry Pi OS (Legacy) Lite 64 Bit (Debian 12 Bookworm, Kernelserie 6.12) auf microSD; USB-SSD (1 TB Ziel) für Docker, Anwendungsdaten und Arbeitsverzeichnisse; Docker Compose.
 - Paperless-ngx mit zwei getrennten persönlichen Konten und separater Administration, Scanner/OCR und vorhandenen Klassifizierungsfunktionen.
 - Tailscale auf demselben Pi, getrennte Identitäten und MFA, private HTTPS-Verbindung per Serve, selektiver Zugriff auf benötigte LAN-Geräte und Laufwerke für beide Benutzer. Keine öffentliche Portfreigabe. FRITZ!Box und Starlink werden konzeptionell berücksichtigt.
 - Automatische Anmeldung an Paperless über Tailscale-Identität als zu prüfende Vorzugslösung; Anwendungsrechte bleiben erhalten. Kein eigener Identitätsserver. Bei fehlender Unterstützung native sichere Anmeldung.
-- Inkrementeller Paperless-Export, verschlüsselte deduplizierte Restic-Snapshots, getesteter Restore und unabhängige Sicherungskopie. Einfache Überwachung von Fehlern und Kapazität.
+- Inkrementeller Paperless-Export, verschlüsselte deduplizierte Restic-Snapshots, separates lokales Sicherungsmedium, getesteter Restore und unabhängige Sicherungskopie. Einfache Überwachung von Fehlern und Kapazität.
 
 ## Umsetzung
 

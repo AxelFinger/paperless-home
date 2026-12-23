@@ -44,7 +44,7 @@ Die Liste der konkreten LAN-Ziele, Dienste und Berechtigungen wird bei der Inbet
 
 ## Umsetzung und Sicherheitsanforderungen
 
-1. Nach SSD-Boot Tailscale für Raspberry Pi OS anhand der offiziellen Paket-Dokumentation installieren, Systemdienst aktivieren und im privaten Tailnet registrieren. Die separate Identität des zweiten Benutzers einladen, beide Endgeräte autorisieren. Mehrfaktor-Authentifizierung beim Identitätsanbieter nutzen; keine Anmeldedaten ins Repository.
+1. Nach erfolgreichem microSD-Boot Tailscale für Raspberry Pi OS anhand der offiziellen Paket-Dokumentation installieren, Systemdienst aktivieren und im privaten Tailnet registrieren. Die separate Identität des zweiten Benutzers einladen, beide Endgeräte autorisieren. Mehrfaktor-Authentifizierung beim Identitätsanbieter nutzen; keine Anmeldedaten ins Repository.
 2. Vor Freigabe von Diensten eine restriktive Tailnet-Policy mit getrennten Benutzerrollen und ziel-/portbezogenen Grants erstellen. Eine standardmäßig offene Allow-all-Policy ersetzen. Beispielregeln nur mit neutralen Platzhaltern dokumentieren; reale E-Mail-Adressen, Tailnet-Hostnamen, IP-Adressen und Schlüssel bleiben lokal.
 3. Paperless erst nach lokaler Funktionsprüfung über Tailscale Serve per HTTPS erreichbar machen. Paperless ausschließlich an Loopback binden; keinen zusätzlichen LAN-Bind. URL/CSRF sowie automatische Anmeldung über den von Serve gesetzten Identitätsheader anhand der aktuellen Version prüfen (siehe [Anmeldung](../core/identity/README.md)). Sichere native Anmeldung ist die Rückfalllösung. Lokalen administrativen Notfallzugang via SSH mit Schlüssel und Tunnel testen. Kein Funnel, keine öffentliche Freigabe von Port 8000, SSH, SMB oder Datenbank/Broker.
 4. Subnet Routing mit erforderlichem IP-Forwarding aktivieren. Nur benötigte Zielnetze bzw. Hostrouten bekannt machen und administrativ genehmigen. Zugriff über Grants pro Rolle, Ziel und Port begrenzen. Auswahl der tatsächlich freizugebenden Geräte und Laufwerke erfolgt lokal; keine pauschale Weiterleitung und kein Exit Node im ersten Ausbau.
@@ -57,7 +57,7 @@ Die Liste der konkreten LAN-Ziele, Dienste und Berechtigungen wird bei der Inbet
 - Benutzer A erreicht die Administrationsschnittstelle per SSH, Benutzer B nicht.
 - Beide Benutzer erreichen die jeweils ausgewählten Heimnetzgeräte und SMB-Laufwerke mit den vorgesehenen Freigaberechten; nicht erlaubte Ziele und Ports werden blockiert. Keine allgemeine Freigabe des Subnetzes.
 - Paperless, Datenbank, SMB und SSH sind nicht öffentlich über das Internet freigegeben. Keine öffentliche Funnel-Konfiguration. Negativtest von einem nicht angemeldeten Endgerät.
-- VPN bleibt mit gestoppten Paperless-Containern verfügbar; nach Pi-Neustart funktionieren die freigegebenen Dienste wieder. Rekonfiguration bei SSD-Ausfall und Entzug eines Endgeräts nachvollziehbar.
+- VPN bleibt mit gestoppten Paperless-Containern verfügbar; nach Pi-Neustart funktionieren die freigegebenen Dienste wieder. Rekonfiguration bei System-microSD- oder SSD-Ausfall und Entzug eines Endgeräts nachvollziehbar.
 - VPN-Ausfall beeinflusst den lokalen Scan-, OCR-, Archivierungs- und Backup-Betrieb nicht; geschützter administrativer Notfallzugang funktioniert ohne VPN. Normale Browser-Zugriffe zu Hause erfolgen über Tailscale.
 
 Umsetzung bei Inbetriebnahme (Issue #1); Paperless-HTTPS und Berechtigungen in Issue #2, Integrationsabnahme in Issue #5. Die Anleitung ist ein Zielkonzept und noch nicht auf der Hardware getestet.

@@ -4,7 +4,7 @@
 
 ## Samba auf dem Pi
 
-Einen eigenen lokalen Linux-Benutzer `scanner` ohne Shell und Homeverzeichnis anlegen. Er bekommt ausschließlich Zugriff auf den Importordner. Beispiel, wenn der Projektordner im Homeverzeichnis des Linux-Betreiberkontos liegt: Für Samba ist ein separater Pfad unter /srv/paperless/consume möglich; einfacher ist der bestehende Ordner, wenn die übergeordneten Verzeichnisse für das Betreiberkonto zugänglich sind. Samba verwendet hier absichtlich das Betreiberkonto für Dateizugriffe innerhalb der Freigabe.
+Einen eigenen lokalen Linux-Benutzer `scanner` ohne Shell und Homeverzeichnis anlegen. Er bekommt ausschließlich Zugriff auf den Importordner. Den bestehenden Importordner im Projektverzeichnis auf der Daten-SSD verwenden. Die übergeordneten Verzeichnisse müssen für das Betreiberkonto zugänglich sein. SMB-Import nur bei verifiziertem SSD-Mount freigeben; fehlende SSD darf keine Dateien auf der Systemkarte erzeugen. Samba verwendet hier absichtlich das Betreiberkonto für Dateizugriffe innerhalb der Freigabe.
 
 ```bash
 sudo useradd --system --no-create-home --shell /usr/sbin/nologin scanner
@@ -15,7 +15,7 @@ Im Verzeichnis `modules/paperless` mit `realpath consume` den absoluten Pfad bes
 
 ```ini
 [paperless-scan]
-    path = /home/BETREIBER/paperless-home/modules/paperless/consume
+    path = /srv/home-server/paperless-home/modules/paperless/consume
     valid users = scanner
     force user = BETREIBER
     read only = no

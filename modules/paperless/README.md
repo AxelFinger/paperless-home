@@ -6,15 +6,17 @@ Verbindliches Zielkonzept: [Gesamtarchitektur](../../docs/00-plattformarchitektu
 
 ## Voraussetzungen
 
-[Basis](../../core/README.md) und [Backup-Grundlage](../../backup/README.md) vor produktiver Freigabe. Die Compose-Datei ist ein Testentwurf mit Loopback-Port, noch kein abgenommener HTTPS-/Anmeldestack. Sie nutzt weiterhin den bisherigen Standard-Projektnamen `paperless-home`, um unbeabsichtigte neue benannte Volumes durch den Verzeichniswechsel zu vermeiden; bei bestehender Testinstallation tatsächlichen Projektnamen und Volumes prüfen. Lokale .env, Import- und Exportordner liegen jetzt im Modulverzeichnis. Falls bereits ein alter Testbestand existiert, vorher sichern und Pfade/Volumes kontrolliert migrieren, niemals blind löschen.
+[Basis](../../core/README.md) und [Backup-Grundlage](../../backup/README.md) vor produktiver Freigabe. Die Compose-Datei ist ein Testentwurf mit Loopback-Port, noch kein abgenommener HTTPS-/Anmeldestack. Sie nutzt weiterhin den bisherigen Standard-Projektnamen `paperless-home`, um unbeabsichtigte neue benannte Volumes durch den Verzeichniswechsel zu vermeiden; bei bestehender Testinstallation tatsächlichen Projektnamen und Volumes prüfen. Lokale .env, Import- und Exportordner liegen im Modulverzeichnis auf der SSD. Docker-Datenwurzel und gegebenenfalls Containerd-Image-Store müssen vorab auf der SSD eingerichtet, verifiziert und gegen Start ohne gültigen Mount geschützt sein. Falls bereits ein alter Testbestand existiert, vorher sichern und Pfade/Volumes kontrolliert migrieren, niemals blind löschen.
 
 ## Paperless-Testinstallation
 
-Nach [Host](../../core/host/README.md) und [Docker](../../core/docker/README.md) benötigte Modulwerkzeuge installieren. Nur auf isoliertem Testaufbau mit synthetischen Testdaten; noch keine produktive Freigabe.
+Nach [Host](../../core/host/README.md) und [Docker](../../core/docker/README.md) benötigte Modulwerkzeuge installieren. Nur auf isoliertem Testaufbau mit synthetischen Testdaten; noch keine produktive Freigabe. Vor Ausführung die gemountete SSD anhand ihrer erwarteten UUID prüfen und das Projektverzeichnis für das Betreiberkonto vorbereiten.
 
 ```bash
 sudo apt install git samba openssl rsync restic
 REPOSITORY_URL='<Git-URL des Projekt-Repositories>'
+mountpoint -q /srv/home-server || exit 1
+cd /srv/home-server
 git clone "$REPOSITORY_URL" paperless-home
 cd paperless-home/modules/paperless
 mkdir -p consume/benutzer-a consume/benutzer-b export

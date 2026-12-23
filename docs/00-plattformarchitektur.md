@@ -1,10 +1,10 @@
 # Gesamtarchitektur und verbindliche Anforderungen
 
-Stand: 21.12.2026 – überarbeiteter Plan; noch nicht auf der Referenzhardware abgenommen.
+Stand: 23.12.2026 – Speicherarchitektur nach Hardware-Zwischenabnahme angepasst; vollständige Abnahme ausstehend.
 
 ## 1. Ziel und verbindlicher Umfang
 
-Ein privater Heimserver für zwei Personen, zunächst als zuverlässiges Dokumentenarchiv. Raspberry Pi 5 (8 GB), aktiv gekühlt, Raspberry Pi OS Lite 64 Bit auf USB-SSD (1 TB Ziel), kein zweiter Pi und keine NAS als Startvoraussetzung. Bestehende Standardsoftware statt Eigenentwicklung; reproduzierbare Referenzinstallation statt universeller Plattform.
+Ein privater Heimserver für zwei Personen, zunächst als zuverlässiges Dokumentenarchiv. Raspberry Pi 5 (8 GB), aktiv gekühlt, Raspberry Pi OS (Legacy) Lite 64 Bit (Debian 12 Bookworm, Kernelserie 6.12) auf microSD, USB-SSD (1 TB Ziel) für Docker und sämtliche persistenten Anwendungs-/Arbeitsdaten, kein zweiter Pi und keine NAS als Startvoraussetzung. Bestehende Standardsoftware statt Eigenentwicklung; reproduzierbare Referenzinstallation statt universeller Plattform.
 
 Version 1.0 umfasst ausschließlich Host, Docker Compose, Paperless-ngx (PostgreSQL und Broker), Scanner, Tailscale, Zugriffsschutz, Backup/Restore und notwendige Fehlerüberwachung. Nach Abnahme und Nutzung erst über weitere Fachmodule entscheiden. Keine zusätzlichen Pflichtdienste für hypothetische Anforderungen.
 
@@ -12,7 +12,7 @@ Version 1.0 umfasst ausschließlich Host, Docker Compose, Paperless-ngx (Postgre
 
 ![Zielarchitektur des Heimservers mit Tailscale, Paperless-ngx, Scanner und Backup](images/architektur-v1.svg)
 
-Logische Zieldarstellung. Tailscale als Hostdienst; Scanner, OCR, Archivierung und Backup funktionieren unabhängig vom VPN. Normale Webnutzung erfolgt auch zu Hause über Tailscale. Bei VPN-Ausfall ist die normale Weboberfläche gegebenenfalls nicht erreichbar; ein geschützter administrativer Notfallzugang über das LAN (z. B. SSH mit Schlüssel und Tunnel zu lokalem Backend) muss unabhängig davon getestet funktionieren.
+Logische Zieldarstellung. Tailscale als Hostdienst; Scanner, OCR, Archivierung und Backup funktionieren unabhängig vom VPN. Docker-Daten, Containerd-Speicher soweit verwendet, Datenbank, Archiv, Import und Export liegen auf der per UUID eingehängten SSD (Zielpfad `/srv/home-server`). Docker und SSD-abhängige Dienste dürfen ohne verifiziertes SSD-Mount nicht starten oder auf die Systemkarte ausweichen; SSH und Tailscale bleiben für Administration verfügbar. Normale Webnutzung erfolgt auch zu Hause über Tailscale. Bei VPN-Ausfall ist die normale Weboberfläche gegebenenfalls nicht erreichbar; ein geschützter administrativer Notfallzugang über das LAN (z. B. SSH mit Schlüssel und Tunnel zu lokalem Backend) muss unabhängig davon getestet funktionieren.
 
 ## 3. Identität und Berechtigungen
 
@@ -37,7 +37,7 @@ Getrennte private Dokumente, gezielte Freigaben, zwei Scannerprofile, OCR und Su
 
 Paperless Document Exporter inkrementell in dauerhaftem Arbeitsordner, Restic verschlüsselt, dedupliziert und versioniert; wöchentlich sowie nach größeren Scan-Sitzungen und vor Updates. Vorhandene Funktionen zur Erkennung unveränderter Stände nutzen und auf tatsächliche Änderungen inklusive Löschungen, Metadaten, Konten und Rechte testen. Keine eigene semantische Erkennungslogik ohne belegten Bedarf.
 
-Nicht bootfähige microSD als erstes lokales Backup-Ziel, UUID/Mount/Kapazität prüfen. Sie alleine schützt nicht vor Geräteverlust, Brand oder kompromittiertem Host. Unabhängige, räumlich getrennte, verschlüsselte und nicht dauerhaft beschreibbare Kopie (z. B. getrennt aufbewahrtes USB-Medium) vor dauerhafter Nutzung wichtiger Daten organisieren; Medium und Intervalle bei Inbetriebnahme entscheiden. Schlüssel unabhängig sichern. Isolierter Einzelrestore und vollständiger Neuaufbau inklusive Rechten, Konfiguration und VPN-Neuregistrierung vor echten Pilotdaten erproben; unabhängige Kopie vor Entsorgung wichtiger Originale verifizieren. [Backup-Details](05-backup-und-restore.md).
+Separates lokales Backup-Medium (nicht die System-microSD oder produktive SSD), UUID/Mount/Kapazität prüfen. Ein lokal angeschlossenes Medium allein schützt nicht vor Geräteverlust, Brand oder kompromittiertem Host. Unabhängige, räumlich getrennte, verschlüsselte und nicht dauerhaft beschreibbare Kopie (z. B. getrennt aufbewahrtes USB-Medium) vor dauerhafter Nutzung wichtiger Daten organisieren; Medium und Intervalle bei Inbetriebnahme entscheiden. Schlüssel unabhängig sichern. Isolierter Einzelrestore und vollständiger Neuaufbau inklusive Rechten, Konfiguration und VPN-Neuregistrierung vor echten Pilotdaten erproben; unabhängige Kopie vor Entsorgung wichtiger Originale verifizieren. [Backup-Details](05-backup-und-restore.md).
 
 ## 7. Spätere Optionen (nicht beauftragt)
 
@@ -50,13 +50,13 @@ Erst nach erfolgreicher Version 1.0 neu entscheiden:
 
 ## 8. Umsetzung und Freigabe
 
-1. Issue #1: Hardware/SSD-Boot, OS, Sicherheit, Docker und Tailscale prüfen.
+1. Issue #1: Hardware/microSD-Boot, SSD-Datenmount, OS, Sicherheit, Docker und Tailscale prüfen.
 2. Issues #2/#7: Paperless mit synthetischen Daten und sicherem Anmeldeweg (Serve bevorzugt) einrichten. Kein SSO-Zwang für zukünftige Module.
 3. Issue #3: Scannerprofile, OCR, Rechte und Standardklassifizierung testen.
 4. Issue #4: Sicherung, Fehlerfälle, Wiederherstellung und unabhängige Kopie; technische Grundabnahme vor echten Daten.
 5. Issue #5: Pilotbestand, Alltag beider Konten, VPN und Notfallzugang abnehmen, getestete Referenzanleitung fertigstellen. Repository erst nach Datenschutz- und Historienprüfung öffentlich schalten.
 
-Keine Hardwaretests durchgeführt. Vorhandene Testentwürfe klar kennzeichnen. Keine privaten Daten oder Secrets in Git.
+Erste Headless- und Netzwerktests mit Bookworm 6.12.119 erfolgreich ([Issue #1](https://github.com/AxelFinger/paperless-home/issues/1)); SSD-Datenmount, Last- und Langzeittests sowie weitere Abnahmen offen. Vorhandene Testentwürfe klar kennzeichnen. Keine privaten Daten oder Secrets in Git.
 
 ## Referenzen
 
