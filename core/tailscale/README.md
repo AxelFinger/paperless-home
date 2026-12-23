@@ -1,6 +1,8 @@
 # Tailscale – Fernzugriff
 
-**Status:** Verbindlicher Hostdienst, noch nicht auf dem Pi getestet.
+**Status:** Hostpaket 1.106.6 am 23.12.2026 installiert und im vorgesehenen Tailnet angemeldet; Knoten online, keine gemeldeten Gesundheitsprobleme. Zugriff und Policies nicht abgenommen.
+
+Bei der Prüfung wurden keine Subnetzrouten angekündigt; Tailscale-SSH und die Übernahme fremder Subnetzrouten waren deaktiviert. Ohne SSD war der Knoten online. Eine neue lokale SSH-Sitzung gelang bei angehaltenem Tailscale-Dienst; anschließend wurde dieser wieder gestartet. Getrennte Identitäten, MFA, Grants, Geräteentzug und Zugriff von beiden Konten bleiben praktisch zu prüfen.
 
 Verbindliches Zielkonzept: [Gesamtarchitektur](../../docs/00-plattformarchitektur.md).
 
