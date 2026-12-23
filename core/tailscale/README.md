@@ -4,6 +4,8 @@
 
 Bei der Prüfung wurden keine Subnetzrouten angekündigt; Tailscale-SSH und die Übernahme fremder Subnetzrouten waren deaktiviert. Ohne SSD war der Knoten online. Eine neue lokale SSH-Sitzung gelang bei angehaltenem Tailscale-Dienst; anschließend wurde dieser wieder gestartet. Getrennte Identitäten, MFA, Grants, Geräteentzug und Zugriff von beiden Konten bleiben praktisch zu prüfen.
 
+Die Administrationskonsole zeigte zunächst nur das Servergerät und ein Tailnet-Konto; die Standardpolicy erlaubte alle Verbindungen. Nach ausdrücklicher Freigabe wurde sie durch eine **Übergangspolicy** ersetzt: zunächst nur HTTPS zum Server für das bestehende Konto, kein SSH über Tailscale und keine anderen Verbindungen. Lokales SSH bleibt verfügbar. Die in der Policy hinterlegten Tests für erlaubten HTTPS-Zugriff sowie gesperrte Ports 22 und 80 wurden beim Speichern akzeptiert; das sind Policy-Tests, keine praktischen Verbindungsprüfungen. Das Administratorgerät und das zweite Konto müssen registriert, die endgültigen Zugriffsregeln für beide Benutzer und die Administrationsquelle eingerichtet und praktisch positiv wie negativ getestet werden. Keine tatsächlichen Konten, Adressen oder Einladungslinks in Git ablegen.
+
 Verbindliches Zielkonzept: [Gesamtarchitektur](../../docs/00-plattformarchitektur.md).
 
 ## Installation und Konfiguration

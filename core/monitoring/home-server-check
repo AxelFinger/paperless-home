@@ -1,0 +1,40 @@
+#!/bin/sh
+# Lokale Zustandsprüfung; Meldungen erscheinen im systemd-Journal.
+export LC_ALL=C
+failed=0
+
+for service in ssh.service tailscaled.service containerd.service docker.service; do
+    if systemctl is-active --quiet "$service"; then
+        printf 'OK: %s aktiv\n' "$service"
+    else
+        printf 'FEHLER: %s nicht aktiv\n' "$service"
+        failed=1
+    fi
+done
+
+check_space() {
+    usage=$(df -P "$1" | awk 'NR == 2 {gsub(/%/, "", $5); print $5}')
+    case "$usage" in
+        ''|*[!0-9]*) printf 'FEHLER: Speicherplatz %s nicht ermittelbar\n' "$1"; failed=1 ;;
+        *)
+            printf 'Speicherplatz %s: %s%% belegt\n' "$1" "$usage"
+            if [ "$usage" -ge 90 ]; then failed=1; fi
+            ;;
+    esac
+}
+
+check_space /
+if /usr/local/libexec/check-home-server-mount; then
+    check_space /srv/home-server
+else
+    printf 'FEHLER: Daten-SSD fehlt oder UUID stimmt nicht\n'
+    failed=1
+fi
+
+if systemctl --failed --no-legend --plain | awk '$1 != "home-server-check.service" {found=1} END {exit !found}'; then
+    printf 'FEHLER: Mindestens eine systemd-Unit ist fehlgeschlagen\n'
+    failed=1
+fi
+
+printf 'HINWEIS: Backup und Backup-Alter noch nicht eingerichtet oder überwacht\n'
+exit "$failed"

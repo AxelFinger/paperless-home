@@ -1,0 +1,6 @@
+[Unit]
+Description=Lokale Zustandspruefung des Heimservers
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/home-server-check
