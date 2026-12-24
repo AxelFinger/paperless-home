@@ -1,47 +1,108 @@
-# Scanner: Epson WorkForce DS-790WN
+# Scanner: Epson WorkForce ES-590W (J382B)
 
-> **Einordnung:** Dieses Dokument beschreibt das Paperless-Fachmodul. Das übergeordnete Zielkonzept und die verbindlichen Anmelde- und Sicherheitsanforderungen stehen in der [Gesamtarchitektur](00-plattformarchitektur.md).
+Das [Benutzerhandbuch](https://download4.epson.biz/sec_pubs/es-590w/useg/de/) beschreibt Web Config, Netzwerkordner und Voreinstellungen. Die WLAN-Verbindung bleibt unverändert. Epson Connect zeigte auf dem Referenzgerät „Nicht registriert“; dies belegt keine allgemeine Sperre ausgehender Internetverbindungen.
 
-**Status:** Der Scanner war bei der Einrichtung noch nicht betriebsbereit. Die zwei Paperless-Importordner und Zuordnungsregeln sind für synthetische Tests vorbereitet; Samba und die Scannerprofile sind noch nicht eingerichtet oder abgenommen. Die folgenden Samba- und Geräteangaben sind ein Entwurf, keine freigegebene Anleitung für echte Dokumente.
+**Stand:** Samba und ein separates technisches Konto wurden eingerichtet; zwei auf die Profilordner beschränkte Freigaben sind für synthetische Tests aktiv. Der automatische Start von `smbd` ist mit SSD-Schutz aktiviert; andere Samba-Dienste bleiben maskiert. Beide Geräteprofile und Ziele sind konfiguriert und mit synthetischen Scans geprüft. Ein direkt auf USB gescanntes Test-PDF wurde am Computer geöffnet; ein Test bei physisch getrenntem Netzwerk fand nicht statt. Die vollständige Abnahme steht noch aus. Keine echten Dokumente importieren.
 
-## Samba auf dem Pi
+## Samba und SSD-Schutz
 
-Einen eigenen lokalen Linux-Benutzer `scanner` ohne Shell und Homeverzeichnis anlegen. Er bekommt ausschließlich Zugriff auf den Importordner. Den bestehenden Importordner im Projektverzeichnis auf der Daten-SSD verwenden. Die übergeordneten Verzeichnisse müssen für das Betreiberkonto zugänglich sein. SMB-Import nur bei verifiziertem SSD-Mount freigeben; fehlende SSD darf keine Dateien auf der Systemkarte erzeugen. Samba verwendet hier absichtlich das Betreiberkonto für Dateizugriffe innerhalb der Freigabe.
+Voraussetzungen sind das eingerichtete Paperless-System, die beiden bestehenden Importordner auf der UUID-geprüften SSD und die [Paperless-Workflows](04-dokumentenverwaltung.md). Auf einem frischen System ohne vorhandene Samba-Installation die Dienste während der Paketinstallation maskieren:
+
+```bash
+sudo systemctl mask --runtime smbd.service nmbd.service samba-ad-dc.service
+sudo apt-get install -y --no-install-recommends samba smbclient acl
+sudo systemctl disable nmbd.service samba-ad-dc.service
+sudo systemctl mask nmbd.service samba-ad-dc.service
+```
+
+Der Linux-Benutzer `scanner` hat keine Shell und kein Homeverzeichnis; sein Samba-Kennwort wird ausschließlich lokal gesetzt und geschützt aufbewahrt. Beispiel für eine Neuinstallation, nicht für ein bereits vorhandenes Konto:
 
 ```bash
 sudo useradd --system --no-create-home --shell /usr/sbin/nologin scanner
 sudo smbpasswd -a scanner
 ```
 
-Im Verzeichnis `modules/paperless` mit `realpath consume` den absoluten Pfad bestimmen. Folgende Freigabe an /etc/samba/smb.conf anhängen; Pfad und Linux-Kontoname ersetzen:
+Das Paket kann bei der Installation Dienste aktivieren. Vor Freigabe müssen `smbd`, `nmbd` und `samba-ad-dc` deaktiviert und die Konfiguration geprüft werden. `nmbd` und `samba-ad-dc` werden hier nicht benötigt. Der Zugriff erfolgt über zwei getrennte Freigaben auf die bereits vorhandenen Unterordner; das gemeinsame Importwurzelverzeichnis ist nicht freigegeben. Beide Freigaben verwenden dasselbe technische Konto. Die Auswahl des Profils ist keine Authentifizierung der Person.
+
+Beispiel für `/etc/samba/smb.conf`: Platzhalter durch die aktuell gültige **lokale IPv4-Adresse**, das lokale IPv4-Netz und den Eigentümer der bestehenden Importordner ersetzen. Die Adresse nicht durch einen Schnittstellennamen ersetzen: Auf dem Referenzsystem würde Samba sonst auch IPv6-Adressen binden. Bei DHCP-Adressänderung muss die Bindung angepasst und geprüft werden; eine dauerhafte LAN-Adresse ist derzeit nicht nachgewiesen.
 
 ```ini
-[paperless-scan]
-    path = /srv/home-server/paperless/consume
+[global]
+    server role = standalone server
+    server min protocol = SMB2_02
+    interfaces = 127.0.0.1 LOKALE_SERVER_IPV4
+    bind interfaces only = yes
+    smb ports = 445
+    disable netbios = yes
+    map to guest = Never
+    hosts allow = 127.0.0.1 LOKALES_IPV4_NETZ
+    hosts deny = 0.0.0.0/0 ::/0
+    load printers = no
+    printing = bsd
+    printcap name = /dev/null
+
+[paperless-a]
+    path = /srv/home-server/paperless/consume/benutzer-a
     valid users = scanner
-    force user = BETREIBER
+    force user = IMPORT_EIGENTUEMER
     read only = no
     guest ok = no
     create mask = 0600
     directory mask = 0700
     browseable = no
+    follow symlinks = no
+
+[paperless-b]
+    path = /srv/home-server/paperless/consume/benutzer-b
+    valid users = scanner
+    force user = IMPORT_EIGENTUEMER
+    read only = no
+    guest ok = no
+    create mask = 0600
+    directory mask = 0700
+    browseable = no
+    follow symlinks = no
 ```
 
-Die zwei Profile sind eine Auswahlhilfe, keine Identitätsprüfung. Falsche Profilwahl und liegen gebliebene Importdateien mit Testdaten prüfen. Scanner-SMB nicht für den allgemeinen Fernzugriff freigeben. Kein SMB1 aktivieren. Vor Freigabe des Scanners mit `sudo testparm` und `sudo systemctl restart smbd` prüfen. Unter Windows die beiden Unterordner per SMB mit dem Scanner-Konto testen. Den Import erst nach Einrichtung der Workflows produktiv nutzen.
+Das root-eigene Projektverzeichnis ist nicht allgemein durchquerbar. Auf dem Referenzsystem erhielt ausschließlich der Eigentümer des Importordners per ACL das notwendige Durchquerungsrecht, ohne andere Projektdateien freizugeben:
 
-Die Beispiel-Freigabe allein genügt nicht: Samba muss auf die tatsächlich benötigte lokale Schnittstelle und Zugriffsmöglichkeit begrenzt werden; Tailscale darf sie nicht freigeben. `smbd` benötigt eine systemd-Abhängigkeit vom SSD-Mount sowie dieselbe UUID-Prüfung wie Docker. Ohne gültigen Mount darf kein Start und kein Schreibzugriff auf die Systemkarte möglich sein. Die Rechte der übergeordneten Verzeichnisse und des für Dateizugriffe vorgesehenen Kontos müssen vorab geprüft werden: Das aktuelle Projektverzeichnis ist root-eigen und nicht für andere Konten durchquerbar. Keine Rechte oder Freigabe unbesehen lockern. Fehlende/deaktivierte Paperless-Regeln müssen vor Freigabe des Scanners erkannt und behandelt werden; eine deaktivierte Auffangregel kann sonst eigentümerlose Dokumente erzeugen.
+```bash
+owner=$(sudo stat -c %U /srv/home-server/paperless/consume)
+sudo setfacl -m "u:$owner:--x" /srv/home-server/paperless
+```
 
-Bei der erneuten Bestandsaufnahme waren SSD, Docker und Paperless verfügbar; Samba war nicht installiert. Der vorhandene Docker-Schutz verwendet `RequiresMountsFor`, `BindsTo` und eine UUID-Prüfung vor dem Start. Die beiden Profilordner liegen hinter einem nur für root durchquerbaren Projektverzeichnis; ein bloßes `force user` auf das vorhandene Betreiberkonto würde deshalb nicht ausreichen. Dateizugriff und Mountschutz müssen vor der Freigabe gezielt eingerichtet und getestet werden. Die Absicherung der Auffangregel muss einen tatsächlich fehlenden oder deaktivierten Workflow erkennen und behandeln; eine bloß tägliche Kontrolle kann eine zwischenzeitliche Offenlegung nicht verhindern.
+Das Verzeichnis `/etc/systemd/system/smbd.service.d` mit `sudo mkdir -p` anlegen und darin die Datei `ssd.conf` für denselben Mountschutz wie Docker erstellen:
 
-## Epson
+```ini
+[Unit]
+RequiresMountsFor=/srv/home-server
+BindsTo=srv-home\x2dserver.mount
+After=srv-home\x2dserver.mount
+[Service]
+ExecStartPre=/usr/local/libexec/check-home-server-mount
+```
 
-Zwei Favoriten am Touchscreen einrichten:
+Nach Prüfung der Konfiguration `smbd` zum synthetischen Test starten; dabei bleiben `nmbd` und `samba-ad-dc` deaktiviert:
 
-- Benutzer A: `\\home-server\paperless-scan\benutzer-a`
-- Benutzer B: `\\home-server\paperless-scan\benutzer-b`
+```bash
+sudo systemctl daemon-reload
+sudo testparm -s
+sudo systemctl unmask --runtime smbd.service
+sudo systemctl start smbd.service
+systemctl list-dependencies smbd.service
+sudo ss -lntp
+```
 
-Falls Namensauflösung nicht funktioniert, die stabile lokale IP statt home-server verwenden. Benutzer scanner und das Samba-Kennwort hinterlegen.
+Nach erfolgreichem Test ermöglicht `sudo systemctl enable smbd.service` den Start beim Booten. Authentifizierten Zugang, Gastablehnung und SMB1-Ablehnung sowie die IPv4-Bindung praktisch testen. Auf dem Referenzsystem waren beide Freigaben mit dem Scannerkonto erreichbar; Gastzugriff und die alte gemeinsame Freigabe wurden abgewiesen. Ein SMB1-Verbindungsversuch scheiterte bei der Protokollaushandlung. Die IPv6- und Tailscale-Schnittstellen hatten keine SMB-Listener. Die UUID-Prüfung und Mountabhängigkeit sind konfiguriert; ein erneuter physischer Ausfalltest wurde für Samba nicht durchgeführt.
 
-Startprofil: PDF, Duplex, 300 dpi, Farbe oder automatische Farbauswahl, Leerseiten überspringen, Doppeleinzugserkennung aktiv. Mehrseitige zusammengehörende Dokumente als eine Datei scannen; getrennte Dokumente separat erfassen. OCR übernimmt Paperless. Test: je ein mehrseitiges PDF in beide Ziele scannen und Eigentümer sowie Volltext prüfen.
+Die zwei getrennten administrativen Auffangregeln und die Profilregeln sind in [Dokumente und Benutzer](04-dokumentenverwaltung.md) beschrieben. Beim Ausfall jeweils einer Auffangregel und beim simulierten Löschen der ersten blieb eine unerwartete Testdatei in einer zurückgerollten Simulation administrativ zugeordnet; fallen beide gleichzeitig aus und greift keine Profilregel, kann ein Dokument eigentümerlos werden. Die Betriebsfreigabe erfordert einen bewussten Umgang mit dieser verbleibenden Grenze.
 
-Quelle zur Modellbezeichnung und Netzwerkfunktion: [Epson DS-790WN](https://www.epson.eu/en_EU/products/scanners/document-scanner/workforce-ds-790wn/p/32136). Die konkrete Einrichtung mit diesem Modell ist noch nicht praktisch geprüft.
+## Scanner einrichten und testen
+
+Web Config ist über die lokale Scanneradresse erreichbar; ein selbstsigniertes Zertifikat kann eine Warnung auslösen. Adresse am Gerät abgleichen. Als Administrator anmelden; beim unveränderten Auslieferungszustand ist der Benutzername leer und das Kennwort steht auf dem Geräteetikett. Zugangsdaten nicht dokumentieren. Unter **Scan → Kontakte** die beiden SMB-Ziele hinterlegen; die Scanner-Voreinstellungen verwenden jeweils eines dieser Ziele. Auf dem Referenzgerät sind beide Profile auf mehrseitiges PDF, 300 dpi, Farb-/Graustufenerkennung, automatische Papierformatwahl, Duplex, leere Seiten überspringen und Ultraschall-Doppeleinzugserkennung eingestellt. Schnellversand ist aktiviert, die Symbole sind blau beziehungsweise grün. OCR übernimmt Paperless. Zwei synthetische Scans wurden über SMB übertragen, korrekt zugeordnet und per OCR-Suche gefunden; das jeweils andere Konto erhielt bei Detail und Download HTTP 404 beziehungsweise 403.
+
+Das Epson-Handbuch beschreibt unter **Einstellungen → Startbild bearbeiten** das Hinzufügen, Entfernen und Verschieben von Symbolen. Der Anwender hat die beiden Profile an erster Stelle angeordnet und weitere Symbole entfernt; sichtbar bleiben die beiden Profile, Speichergerät, Scannerwartung und Einstellungen. Ausblenden einer Funktion ist keine Deaktivierung und keine Netzwerksperre. WLAN bleibt unangetastet. Wi-Fi Direct und WSD waren deaktiviert, Netzwerk-Push-Scannen zum Computer wurde deaktiviert. Epson Connect ist nicht registriert; die Kontakte enthalten zwei SMB-Ziele, und der E-Mail-Server ist nicht eingerichtet. Die Geräteoberfläche bietet IPsec/IP-Filterung, diese ist deaktiviert; ob sie ausgehenden Internetverkehr zuverlässig begrenzt, wurde nicht nachgewiesen. Es besteht daher keine nachgewiesene allgemeine Internetsperre.
+
+## USB-Notfallbetrieb
+
+Einen USB-Stick direkt am Scanner anschließen, auf dem Bedienfeld **Speichergerät** auswählen und ein synthetisches Dokument als PDF scannen. Der Anwender hat das Test-PDF auf dem Stick am Computer geöffnet. Bei diesem Test waren Server und Netzwerk weiterhin verfügbar; ein echter Ausfall wurde nicht simuliert. Die Datei später bewusst mit dem gewünschten Paperless-Konto über die native Weboberfläche hochladen und Eigentümer sowie OCR kontrollieren.
