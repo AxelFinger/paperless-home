@@ -8,7 +8,7 @@ Zwei persönliche Paperless-Konten für Benutzer A (`benutzer-a`) und Benutzer B
 
 In der Administration zwei Workflows mit Trigger „Verarbeitung gestartet“ (Consumption Started) konfigurieren. Quelle: Importordner. Filter: Dateipfad des jeweiligen Unterordners. Aktion: Eigentümer auf das jeweilige Konto setzen. Der native Tag `Posteingang` ist als Posteingangstag eingerichtet und für beide normalen Konten sichtbar; Paperless weist ihn neuen Dokumenten automatisch zu. Ein synthetischer Ordnerimport und ein synthetischer Web-Upload der beiden Konten bestätigten Tag und Eigentümerzuordnung ohne Fremdfreigabe. Keine pauschalen Dokumentenfreigaben. Unzugeordnete Eingänge durch das Administratorkonto kontrollieren; bei Uploads den jeweiligen Eigentümer prüfen.
 
-Derzeit weist die Auffangregel Ordnerimporte zunächst dem technischen Administratorkonto zu. Zwei native Profilregeln überschreiben diese Zuordnung für die jeweiligen Eingangsordner. Die Regeln und ihre Reihenfolge wurden mit synthetischen Dateien getestet; ein eigentümerloses Dokument wäre für normale Benutzer mit allgemeinem Leserecht sichtbar. Scanner und echte Dokumente sind noch nicht freigegeben.
+Zwei administrative Auffangregeln weisen Ordnerimporte zunächst dem technischen Administratorkonto zu. Zwei native Profilregeln überschreiben diese Zuordnung für die jeweiligen Eingangsordner. Die Regeln und ihre Reihenfolge wurden mit synthetischen Dateien getestet und ihr aktiver Zustand erneut lesend geprüft; ein eigentümerloses Dokument wäre für normale Benutzer mit allgemeinem Leserecht sichtbar. Echte Dokumente sind bis zur ausdrücklichen Pilotfreigabe nicht freigegeben.
 
 ## Wiederherstellung der Importregeln
 
@@ -31,6 +31,8 @@ Steuerunterlagen, Kontoauszüge und sonstige persönliche Dokumente werden strik
 
 ## Schlanker Start
 
+Vor einem begrenzten Pilot entscheidet der Betreiber nach Vorlage der technischen Grundabnahme und Bewertung der offenen Risiken ausdrücklich über die Freigabe. Bis dahin keine echten Dokumente importieren. Für den Pilot nur das erste persönliche Konto verwenden, keine automatische gemeinsame Freigabe einrichten, sämtliche Papieroriginale behalten und nach größeren Scan-Sitzungen zusätzlich ein manuelles Backup auslösen. Keine Übertragung echter Dokumente an externe KI-Dienste oder externe Speicher. Die zweite Tailscale-Identität und ihre Zugriffstests, SSO, eine unabhängige Sicherungskopie und der vollständige Host-Neuaufbau bleiben zurückgestellt. Das unabhängige Review ist weiterhin offen.
+
 - Typen: Rechnung, Vertrag, Bescheid, Kontoauszug, Gehaltsabrechnung, sonstiger Schriftverkehr.
 - Tags: Posteingang, Steuern, Finanzen, Immobilie, Versicherungen, Beruf, Gesundheit, Steuerrelevant.
 - Absender bei tatsächlichem Bedarf anlegen, nicht vorab eine vollständige Taxonomie bauen.
@@ -46,7 +48,7 @@ Die Struktur entsteht aus einem umfangreichen, vielfältigen, zunächst eingesca
 4. Paperless mit den geprüften Zuordnungen trainieren. Weitere, nicht zur Strukturentwicklung verwendete Dokumente als unabhängigen Testsatz zurückhalten.
 5. Bewährte allgemeine Taxonomie für das zweite Konto verfügbar machen, ohne Dokumente oder private Metadaten freizugeben. Rechte für Kategorien/Typen und persönliche Absender gesondert prüfen. Beide Konten erhalten dieselbe Funktionalität.
 
-Die konkrete Analyse- und Freigabeumgebung wird nach Erhalt des Scanners gemeinsam festgelegt. Eine anfängliche KI-gestützte Analyse ist möglich, aber keine direkte Cloud-Übertragung echter Dokumente ohne ausdrückliche Freigabe. Kein Export persönlicher Inhalte in Git.
+Die konkrete Analyse- und Freigabeumgebung wird gemeinsam festgelegt. Im begrenzten Pilotbetrieb werden keine echten Dokumente an externe KI-Dienste oder externe Speicher übertragen. Kein Export persönlicher Inhalte in Git.
 
 ## Klassifizierung und Qualitätskontrolle im laufenden Betrieb
 

@@ -15,6 +15,8 @@ Die microSD-Karte des Raspberry Pi enthält das Betriebssystem. Docker-Daten, Da
 
 Das separate lokale Backup-Medium eindeutig anhand Modell, Kapazität und UUID identifizieren; vorhandene Inhalte bei Bedarf sichern. Als Daten-Datenträger mit ext4 vorbereiten (Formatierung löscht Daten; nur nach ausdrücklicher Freigabe). Weder System-microSD noch produktive SSD formatieren oder als Backup-Ziel verwenden. Über UUID unter `/mnt/paperless-backup` einhängen. Vor jeder Sicherung tatsächlichen Mountpoint, erwartete UUID, Schreibbarkeit und freien Speicherplatz prüfen. Bei fehlendem oder falschem Datenträger abbrechen, niemals ersatzweise auf System-microSD oder produktive SSD sichern. Kein Zugriff für normale Paperless-Benutzer oder Scanner.
 
+Für den geplanten begrenzten Pilotbetrieb stellt der Betreiber die unabhängige zweite Sicherungskopie und den vollständigen Host-Neuaufbau vorläufig zurück. Die lokale Sicherung schützt nicht zuverlässig gegen gemeinsamen Verlust, Diebstahl oder Kompromittierung von Server und Sicherungsdatenträger. Die allgemeinen Netzlaufwerke sind nicht gesichert. Diese Punkte sind nicht als erfüllt zu werten; die Pilotfreigabe erfordert eine ausdrückliche Risikoentscheidung des Betreibers. Das unabhängige Review bleibt offen.
+
 ## Sicherungsablauf
 
 1. Wöchentlich den Sicherungslauf auslösen. Import und gleichzeitige Bearbeitungen für einen konsistenten Export abschließen bzw. pausieren. Noch nicht importierte Dateien im Verbrauchsordner verarbeiten oder separat berücksichtigen.
@@ -32,6 +34,24 @@ Als bevorzugte Implementierungsoption ist [Restic](https://restic.net/) vorgeseh
 Startvorschlag, abhängig vom tatsächlichen Speicherbedarf: bis zu 8 wöchentliche und 6 monatliche Sicherungsstände sowie bis zu 3 besonders gekennzeichnete Vor-Update-Sicherungen. Ein monatlicher Stand kann ein bereits vorhandener Snapshot sein; unveränderte Daten erfordern keine zusätzliche Kopie. Kapazität überwachen und Regeln im Praxistest festlegen. Bei wöchentlichem Normalbetrieb ist ein Verlust von bis zu sieben Tagen Änderungen möglich, bei einem ausgefallenen Sicherungslauf auch länger.
 
 ## Restore
+
+Die Sicherung enthält auch die lokale Konfiguration der Samba-Passwortverwaltung: deren `.env`, Compose-Datei, Dockerfile, Anwendung und Vorlage liegen im verschlüsselten `host-config/config.tar`. Nach einem Restore das Archiv zuerst in ein leeres, geschütztes Prüfverzeichnis entpacken; die enthaltenen Dateien für den Passwortdienst kontrollieren und nur diese gezielt an den vorgesehenen Ort auf der Daten-SSD zurückkopieren. Die `.env` mit Modus 600 schützen. Anschließend das Image wie in der [Modulanleitung](../modules/samba-password/README.md) neu bauen, die private Serve-Route wiederherstellen und die Funktion zunächst mit temporären Konten prüfen. Keine Passwörter oder Einladungslinks in Git übernehmen. Die Aufnahme der Dateien in einen neuen Snapshot und dessen Restic-Integritätsprüfung wurden kontrolliert; ein eigener Restore dieses neu ergänzten Moduls wurde noch nicht durchgeführt.
+
+Beispiel für die geschützte Bereitstellung des Archivs aus dem letzten Snapshot auf einem wiederhergestellten Host mit eingehängtem Sicherungsmedium und lokal verfügbarem Restic-Schlüssel:
+
+```sh
+sudo install -d -m 700 /root/paperless-restore-review
+sudo sh -c 'umask 077; restic -r /mnt/paperless-backup/restic-repository --password-file /etc/paperless-backup/restic-password dump latest /host-config/config.tar > /root/paperless-restore-review/config.tar'
+sudo tar -tf /root/paperless-restore-review/config.tar
+sudo tar -C /root/paperless-restore-review -xf /root/paperless-restore-review/config.tar \
+  srv/home-server/samba-password/.env \
+  srv/home-server/samba-password/compose.yml \
+  srv/home-server/samba-password/Dockerfile \
+  srv/home-server/samba-password/app.py \
+  srv/home-server/samba-password/templates/change.html
+```
+
+Vor dem gezielten Zurückkopieren vorhandene Dateien und Mounts kontrollieren; das Archiv niemals pauschal über das laufende System entpacken. Nach Abschluss das geschützte Prüfverzeichnis entfernen, da es unverschlüsselte Konfiguration enthält. Die Befehlsfolge für diese neu ergänzten Dateien ist dokumentiert, aber noch nicht als Wiederherstellungslauf abgenommen.
 
 | Bedarf | Verfahren |
 | --- | --- |

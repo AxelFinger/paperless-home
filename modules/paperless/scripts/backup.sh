@@ -48,7 +48,7 @@ guard() {
     rm -f -- "$probe"
 }
 guard
-[[ -f $repository/config && -f $project/.env && -f $project/docker-compose.yml ]] || { echo 'Installation unvollständig' >&2; exit 1; }
+[[ -f $repository/config && -f $project/.env && -f $project/docker-compose.yml && -f /srv/home-server/samba-password/.env && -f /srv/home-server/samba-password/compose.yml && -f /srv/home-server/samba-password/Dockerfile && -f /srv/home-server/samba-password/app.py && -f /srv/home-server/samba-password/templates/change.html ]] || { echo 'Installation unvollständig' >&2; exit 1; }
 docker inspect -f '{{.State.Running}}' "$container" | grep -qx true
 for service in "${services[@]}"; do
     [[ $(docker exec "$container" s6-svstat -o up "$service") == true ]] || { echo 'Paperless-Dienst nicht aktiv' >&2; exit 1; }
@@ -76,7 +76,7 @@ docker exec "$container" s6-svc -u "${services[@]}"
 docker exec "$container" s6-svwait -u -a -t 120000 "${services[@]}"
 resuming=0
 
-paths=(srv/home-server/paperless/.env srv/home-server/paperless/docker-compose.yml etc/fstab)
+paths=(srv/home-server/paperless/.env srv/home-server/paperless/docker-compose.yml srv/home-server/samba-password/.env srv/home-server/samba-password/compose.yml srv/home-server/samba-password/Dockerfile srv/home-server/samba-password/app.py srv/home-server/samba-password/templates/change.html etc/fstab)
 for path in etc/passwd etc/group etc/docker etc/containerd etc/ssh/sshd_config etc/NetworkManager/system-connections etc/samba/smb.conf etc/samba/username.map etc/samba/scanner-password etc/paperless-backup/mounts.conf etc/systemd/system/docker.service.d etc/systemd/system/containerd.service.d etc/systemd/system/smbd.service.d etc/systemd/system/home-server-check.service etc/systemd/system/home-server-check.timer etc/systemd/system/paperless-backup.service etc/systemd/system/paperless-backup.timer usr/local/libexec/check-home-server-mount usr/local/libexec/check-share-mount usr/local/sbin/paperless-backup usr/local/sbin/paperless-restore; do
     [[ ! -e /$path ]] || paths+=("$path")
 done

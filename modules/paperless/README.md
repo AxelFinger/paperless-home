@@ -1,6 +1,6 @@
 # Paperless-ngx
 
-**Status:** Testinstallation auf dem Raspberry Pi, ausschließlich mit synthetischen Dokumenten geprüft. Nach endgültiger Bereinigung der vierzehn identifizierten Testdokumente sind die Bestände beider regulärer Konten und ihre Papierkörbe leer. Historische Backups enthalten weiterhin frühere synthetische Dokumente. Keine Freigabe für echte Dokumente: Rechte-, Backup- und Restore-Grundabnahme stehen aus.
+**Status:** Testinstallation auf dem Raspberry Pi, ausschließlich mit synthetischen Dokumenten geprüft. Die aktive Dokumentenliste und der Papierkorb sind nach erneuter lesender Bestandskontrolle leer. Historische Backups enthalten weiterhin frühere synthetische Dokumente. Rechte- sowie Backup-/Restore-Grundtests wurden durchgeführt. Der begrenzte Pilotbetrieb mit echten Dokumenten bedarf noch der ausdrücklichen Betreiberfreigabe nach Sichtung der offenen Risiken und des weiterhin ausstehenden unabhängigen Reviews.
 
 Verbindliches Zielkonzept: [Gesamtarchitektur](../../docs/00-plattformarchitektur.md). Umgesetzt wurden Paperless-ngx 3.6.2, PostgreSQL 18.7 und Valkey 9.2.2 mit Docker Compose. Auf dem Referenzsystem liegt das Projektverzeichnis unter `/srv/home-server/paperless`; `.env`, Import und Export liegen dort, Docker-Volumes und Containerd-Daten auf der SSD. Die Mountprüfung des Hosts verhindert den Start von Docker und containerd ohne die richtige SSD. Es wurden keine Ports für PostgreSQL oder Valkey veröffentlicht; Paperless ist nur an `127.0.0.1:8000` gebunden.
 
@@ -34,7 +34,7 @@ Wichtiger Befund: Paperless zeigte ein **eigentümerloses** Importdokument einem
 
 Native Regeln für beide Eingangsordner sind nach den administrativen Auffangregeln eingerichtet. Synthetische Dateien aus beiden Profilordnern wurden den jeweiligen Konten zugeordnet; ein ähnlich benannter Unterordner an unerwarteter Stelle fiel auf die Administration zurück. In isolierten, zurückgerollten Simulationen führten fehlende oder deaktivierte Profilregeln zur administrativen Auffangzuordnung. Nach Ergänzung einer unabhängigen Ersatz-Auffangregel wurde auch bei Ausfall jeweils einer Auffangregel weiterhin die Administration zugewiesen. Sind beide Auffangregeln unwirksam und greift keine Profilregel, bleibt das Risiko eigentümerloser Dokumente bestehen. [Regeln und Wiederherstellung](../../docs/04-dokumentenverwaltung.md).
 
-Die Behandlung gleichzeitiger Regelfehler, Selbstbedienungsfreigaben und Rechte nach Restore sind noch offen. Zwei Scannerfreigaben sind für synthetische Tests vorbereitet; deren praktische Abnahme steht aus. Weitere Prüfungen für die zurückgestellte zweite Tailscale-Identität bleiben offen.
+Gleichzeitige Fehler beider Auffangregeln und Selbstbedienungsfreigaben bleiben offen. Beide Scannerprofile wurden mit synthetischen Dokumenten praktisch geprüft. Die zweite Tailscale-Identität und davon abhängige Zugriffstests bleiben offen.
 
 ## Backup und Wiederherstellung
 
