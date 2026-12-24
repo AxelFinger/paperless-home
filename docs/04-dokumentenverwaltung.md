@@ -2,13 +2,29 @@
 
 > **Einordnung:** Dieses Dokument beschreibt das Paperless-Fachmodul. Das übergeordnete Zielkonzept und die verbindlichen Anmelde- und Sicherheitsanforderungen stehen in der [Gesamtarchitektur](00-plattformarchitektur.md).
 
-Zwei persönliche Paperless-Konten für Benutzer A (`benutzer-a`) und Benutzer B (`benutzer-b`); tatsächliche Login-Zuordnung zu den Tailscale-Identitäten lokal konfigurieren und prüfen. Beide sind als normale Benutzer mit Dokument-Modellrechten vorbereitet, jedoch ohne verwendbare Passwörter. Die benötigten Rechte für Tags, Absender und Dokumententypen sind noch bedarfsbezogen zu prüfen. Für Wartung gibt es ein separates technisches Administratorkonto (nur bei Bedarf nutzen; Superuser können fremde Dokumente sehen).
+Zwei persönliche Paperless-Konten für Benutzer A (`benutzer-a`) und Benutzer B (`benutzer-b`); tatsächliche Kontonamen bleiben lokal. Beide sind normale Benutzer mit persönlich gesetzten Passwörtern. Für Wartung gibt es ein separates technisches Administratorkonto (nur bei Bedarf nutzen; Superuser können fremde Dokumente sehen).
 
 ## Importregeln
 
 In der Administration zwei Workflows mit Trigger „Verarbeitung gestartet“ (Consumption Started) konfigurieren. Quelle: Importordner. Filter: Dateipfad des jeweiligen Unterordners (z. B. Glob `*/benutzer-a/*` bzw. `*/benutzer-b/*`, anhand der tatsächlichen Pfade testen). Aktion: Eigentümer auf das jeweilige Konto setzen, Tag Posteingang vergeben. Keine pauschalen Dokumentenfreigaben. Unzugeordnete Eingänge durch das Administratorkonto kontrollieren; bei Uploads den jeweiligen Eigentümer prüfen.
 
-Derzeit ist nur eine Auffangregel aktiv, die Ordnerimporte zunächst dem technischen Administratorkonto zuordnet. Ein eigentümerloses Dokument wäre für normale Benutzer mit allgemeinem Leserecht sichtbar. Die benutzerspezifischen Workflows und ihre Reihenfolge gegenüber der Auffangregel sind noch nicht eingerichtet oder abgenommen; Scanner und echte Dokumente sind bis dahin nicht freigegeben.
+Derzeit weist die Auffangregel Ordnerimporte zunächst dem technischen Administratorkonto zu. Zwei native Profilregeln überschreiben diese Zuordnung für die jeweiligen Eingangsordner. Die Regeln und ihre Reihenfolge wurden mit synthetischen Dateien getestet; ein eigentümerloses Dokument wäre für normale Benutzer mit allgemeinem Leserecht sichtbar. Scanner und echte Dokumente sind noch nicht freigegeben.
+
+## Wiederherstellung der Importregeln
+
+Die Zuordnung der realen lokalen Konten zu den Beispielen `benutzer-a` und `benutzer-b` ist ausschließlich lokal festzuhalten. Die Regeln werden im administrativen Paperless-Bereich als native Workflows eingerichtet:
+
+| Reihenfolge | Auslöser | Quelle und Pfadfilter | Aktion |
+| --- | --- | --- | --- |
+| 0 | Verarbeitung gestartet | Importordner, kein Pfadfilter | Eigentümer: technisches Administratorkonto |
+| 10 | Verarbeitung gestartet | Importordner, `/usr/src/paperless/consume/benutzer-a/*` | Eigentümer: Konto A |
+| 20 | Verarbeitung gestartet | Importordner, `/usr/src/paperless/consume/benutzer-b/*` | Eigentümer: Konto B |
+
+Alle Regeln müssen aktiv sein. Die Pfade beziehen sich auf die Containeransicht; die Profilordner auf der SSD müssen den Bind-Mounts entsprechen. Paperless arbeitet die Regeln in aufsteigender Reihenfolge ab, sodass eine passende Profilregel die administrative Vorgabe überschreibt. In einer isolierten Simulation führten eine fehlende oder deaktivierte Profilregel zur administrativen Auffangzuordnung. Ein unerwarteter Pfad und ein unter fremdem Oberordner liegender ähnlich benannter Profilpfad fielen ebenfalls auf die Administration zurück. Wenn die Auffangregel selbst deaktiviert war, blieb ein unerwarteter Eingang in der Simulation **eigentümerlos**: Dies ist nicht sicher für normale Konten mit Dokument-Leserecht. Scanner nicht freigeben, solange eine zuverlässige Erkennung und Behandlung dieses Fehlerfalls nicht abgenommen ist.
+
+Bei einer Wiederherstellung zunächst getrennte normale Konten und das technische Konto wiederherstellen, dann die drei Workflows mit den tatsächlichen lokalen Konten kontrollieren oder neu anlegen. Die normalen Konten haben derzeit Dokument-Modellrechte für Anzeigen, Hinzufügen, Ändern und Löschen sowie Leserechte für Oberflächeneinstellungen, gespeicherte Ansichten, Tags, Absender, Dokumenttypen und Zusatzfelder. Die Leserechte für eigene Metadaten wurden im Browser geprüft; weitere Metadatenänderungen bleiben zu prüfen. Einzelne Dokumentfreigaben sind gesonderte Objektberechtigungen und müssen nach Restore überprüft werden. Paperless' [Document Exporter und Importer](https://docs.paperless-ngx.com/administration/) erfassen Datenbankinhalte; ob dieser konkrete Sicherungsweg alle Workflows, Benutzer und Rechte korrekt wiederherstellt, ist noch nicht praktisch geprüft. Vor Wiederaufnahme von Importen Testdaten für beide Profile, unbekannte Pfade, deaktivierte Regeln, Rechte und Eigentümer erneut prüfen; keine Produktions-Volumes überschreiben.
+
+Eine gezielte Einzelfreigabe wurde durch die technische Administration an synthetischen Dokumenten getestet und anschließend entfernt. Selbstständiges Freigeben durch normale Konten ist noch nicht abgenommen: Das dafür untersuchte allgemeine Benutzer-Leserecht würde auch Metadaten anderer Benutzer offenlegen und wurde nicht vergeben. Das allgemeine Leserecht für Verarbeitungsaufgaben wurde ebenfalls nicht vergeben, da ein synthetischer Test Dateinamen fremder Ordnerimporte sichtbar machte; dadurch können Statusabfragen in der Oberfläche mit HTTP 403 scheitern.
 
 Steuerunterlagen, Kontoauszüge und sonstige persönliche Dokumente werden strikt dem jeweiligen Eigentümer zugeordnet. Gemeinsame Dokumente werden nur in Ausnahmefällen über Objektberechtigungen gezielt an das andere Konto freigegeben. Keine automatische gemeinsame Freigabe. Die beiden Scannerprofile sind eine Zuordnungshilfe, keine Authentifizierung am Scanner.
 

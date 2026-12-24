@@ -2,6 +2,8 @@
 
 > **Einordnung:** Dieses Dokument beschreibt das Paperless-Fachmodul. Das übergeordnete Zielkonzept und die verbindlichen Anmelde- und Sicherheitsanforderungen stehen in der [Gesamtarchitektur](00-plattformarchitektur.md).
 
+**Status:** Der Scanner war bei der Einrichtung noch nicht betriebsbereit. Die zwei Paperless-Importordner und Zuordnungsregeln sind für synthetische Tests vorbereitet; Samba und die Scannerprofile sind noch nicht eingerichtet oder abgenommen. Die folgenden Samba- und Geräteangaben sind ein Entwurf, keine freigegebene Anleitung für echte Dokumente.
+
 ## Samba auf dem Pi
 
 Einen eigenen lokalen Linux-Benutzer `scanner` ohne Shell und Homeverzeichnis anlegen. Er bekommt ausschließlich Zugriff auf den Importordner. Den bestehenden Importordner im Projektverzeichnis auf der Daten-SSD verwenden. Die übergeordneten Verzeichnisse müssen für das Betreiberkonto zugänglich sein. SMB-Import nur bei verifiziertem SSD-Mount freigeben; fehlende SSD darf keine Dateien auf der Systemkarte erzeugen. Samba verwendet hier absichtlich das Betreiberkonto für Dateizugriffe innerhalb der Freigabe.
@@ -15,7 +17,7 @@ Im Verzeichnis `modules/paperless` mit `realpath consume` den absoluten Pfad bes
 
 ```ini
 [paperless-scan]
-    path = /srv/home-server/paperless-home/modules/paperless/consume
+    path = /srv/home-server/paperless/consume
     valid users = scanner
     force user = BETREIBER
     read only = no
@@ -26,6 +28,8 @@ Im Verzeichnis `modules/paperless` mit `realpath consume` den absoluten Pfad bes
 ```
 
 Die zwei Profile sind eine Auswahlhilfe, keine Identitätsprüfung. Falsche Profilwahl und liegen gebliebene Importdateien mit Testdaten prüfen. Scanner-SMB nicht für den allgemeinen Fernzugriff freigeben. Kein SMB1 aktivieren. Vor Freigabe des Scanners mit `sudo testparm` und `sudo systemctl restart smbd` prüfen. Unter Windows die beiden Unterordner per SMB mit dem Scanner-Konto testen. Den Import erst nach Einrichtung der Workflows produktiv nutzen.
+
+Die Beispiel-Freigabe allein genügt nicht: Samba muss auf die tatsächlich benötigte lokale Schnittstelle und Zugriffsmöglichkeit begrenzt werden; Tailscale darf sie nicht freigeben. `smbd` benötigt eine systemd-Abhängigkeit vom SSD-Mount sowie dieselbe UUID-Prüfung wie Docker. Ohne gültigen Mount darf kein Start und kein Schreibzugriff auf die Systemkarte möglich sein. Die Rechte der übergeordneten Verzeichnisse und des für Dateizugriffe vorgesehenen Kontos müssen vorab geprüft werden: Das aktuelle Projektverzeichnis ist root-eigen und nicht für andere Konten durchquerbar. Keine Rechte oder Freigabe unbesehen lockern. Fehlende/deaktivierte Paperless-Regeln müssen vor Freigabe des Scanners erkannt und behandelt werden; eine deaktivierte Auffangregel kann sonst eigentümerlose Dokumente erzeugen.
 
 ## Epson
 
