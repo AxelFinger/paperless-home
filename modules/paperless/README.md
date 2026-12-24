@@ -1,6 +1,6 @@
 # Paperless-ngx
 
-**Status:** Testinstallation auf dem Raspberry Pi mit ausschließlich synthetischen Dokumenten. Keine Freigabe für echte Dokumente: Rechte-, Backup- und Restore-Grundabnahme stehen aus.
+**Status:** Testinstallation auf dem Raspberry Pi, ausschließlich mit synthetischen Dokumenten geprüft. Nach endgültiger Bereinigung der vierzehn identifizierten Testdokumente sind die Bestände beider regulärer Konten und ihre Papierkörbe leer. Historische Backups enthalten weiterhin frühere synthetische Dokumente. Keine Freigabe für echte Dokumente: Rechte-, Backup- und Restore-Grundabnahme stehen aus.
 
 Verbindliches Zielkonzept: [Gesamtarchitektur](../../docs/00-plattformarchitektur.md). Umgesetzt wurden Paperless-ngx 3.6.2, PostgreSQL 18.7 und Valkey 9.2.2 mit Docker Compose. Auf dem Referenzsystem liegt das Projektverzeichnis unter `/srv/home-server/paperless`; `.env`, Import und Export liegen dort, Docker-Volumes und Containerd-Daten auf der SSD. Die Mountprüfung des Hosts verhindert den Start von Docker und containerd ohne die richtige SSD. Es wurden keine Ports für PostgreSQL oder Valkey veröffentlicht; Paperless ist nur an `127.0.0.1:8000` gebunden.
 

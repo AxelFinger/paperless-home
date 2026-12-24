@@ -77,7 +77,7 @@ docker exec "$container" s6-svwait -u -a -t 120000 "${services[@]}"
 resuming=0
 
 paths=(srv/home-server/paperless/.env srv/home-server/paperless/docker-compose.yml etc/fstab)
-for path in etc/passwd etc/group etc/docker etc/containerd etc/ssh/sshd_config etc/NetworkManager/system-connections etc/samba/smb.conf etc/samba/scanner-password etc/paperless-backup/mounts.conf etc/systemd/system/docker.service.d etc/systemd/system/containerd.service.d etc/systemd/system/smbd.service.d etc/systemd/system/home-server-check.service etc/systemd/system/home-server-check.timer etc/systemd/system/paperless-backup.service etc/systemd/system/paperless-backup.timer usr/local/libexec/check-home-server-mount usr/local/libexec/check-share-mount usr/local/sbin/paperless-backup usr/local/sbin/paperless-restore; do
+for path in etc/passwd etc/group etc/docker etc/containerd etc/ssh/sshd_config etc/NetworkManager/system-connections etc/samba/smb.conf etc/samba/username.map etc/samba/scanner-password etc/paperless-backup/mounts.conf etc/systemd/system/docker.service.d etc/systemd/system/containerd.service.d etc/systemd/system/smbd.service.d etc/systemd/system/home-server-check.service etc/systemd/system/home-server-check.timer etc/systemd/system/paperless-backup.service etc/systemd/system/paperless-backup.timer usr/local/libexec/check-home-server-mount usr/local/libexec/check-share-mount usr/local/sbin/paperless-backup usr/local/sbin/paperless-restore; do
     [[ ! -e /$path ]] || paths+=("$path")
 done
 tar -C / -cf "$export_root/host-config/config.tar.tmp" "${paths[@]}"
@@ -104,11 +104,17 @@ restic "${restic_args[@]}" backup "${backup_args[@]}" current host-config
 guard
 restic "${restic_args[@]}" check
 guard
-# Getrennte Tags verhindern, dass die Spezialregel reguläre Wochenstände löscht.
-restic "${restic_args[@]}" forget --tag routine --keep-last 2 --keep-weekly 8 --keep-monthly 6
-restic "${restic_args[@]}" forget --tag pre-update --keep-last 3
+if [[ ${PAPERLESS_BACKUP_KEEP_HISTORY:-0} == 1 ]]; then
+    echo 'Snapshot-Aufbewahrungspflege für diesen Lauf ausgelassen; vorhandene Snapshots bleiben erhalten'
+else
+    # Getrennte Tags verhindern, dass die Spezialregel reguläre Wochenstände löscht.
+    restic "${restic_args[@]}" forget --tag routine --keep-last 2 --keep-weekly 8 --keep-monthly 6
+    restic "${restic_args[@]}" forget --tag pre-update --keep-last 3
+fi
 guard
 restic "${restic_args[@]}" prune
+guard
+restic "${restic_args[@]}" check
 date -u +%FT%TZ >"$state/last-success.tmp"
 mv -f "$state/last-success.tmp" "$state/last-success"
 rm -f -- "$state/last-failure"
