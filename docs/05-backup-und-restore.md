@@ -55,6 +55,117 @@ Für den Vollrestore eine leere Instanz mit identischer Paperless-Version und pa
 
 ## Implementierungsstatus
 
-Die vorhandenen Skripte `modules/paperless/scripts/backup.sh` und `modules/paperless/scripts/restore.sh` sind frühe Prototypen für vollständige Exportverzeichnisse. Sie entsprechen noch nicht dem hier vereinbarten inkrementellen Snapshot-Konzept und dürfen nicht als produktiver Sicherungsdienst geplant oder als freigegebenes Restore-Verfahren verwendet werden. Umsetzung und Test erfolgen in Issue #4.
+Auf dem Referenzsystem ist ein zusätzliches lokales USB-Laufwerk mit GPT und vier ext4-Partitionen eingerichtet. Die geprüfte SMART-Gesamtbewertung und ein kurzer Selbsttest waren fehlerfrei; eine Langzeit- oder Oberflächenprüfung erfolgte nicht. Alle Partitionen sind per UUID mit `nofail` eingebunden. Für die Beispiele stehen neutrale Namen; die tatsächlichen persönlichen Freigabenamen und Pfade werden ausschließlich lokal verwaltet.
+
+| Zweck | Anteil | Größe ungefähr | Beispiel-Mountpunkt |
+| --- | ---: | ---: | --- |
+| Verschlüsseltes Paperless-Backup | 60 % | 558,9 GiB | `/mnt/paperless-backup` |
+| Persönliches Netzlaufwerk A | 19 % | 177,0 GiB | `/srv/shares/benutzer-a` |
+| Persönliches Netzlaufwerk B | 19 % | 177,0 GiB | `/srv/shares/benutzer-b` |
+| Gemeinsames Austauschlaufwerk | 2 % | 18,6 GiB | `/srv/shares/austausch` |
+
+Die drei allgemeinen Netzlaufwerke sind **nicht** Bestandteil dieses Backups. Sie liegen wie das lokale Paperless-Backup auf demselben physischen Laufwerk; ein Defekt kann alle vier Partitionen gleichzeitig betreffen. Nur das Restic-Repository ist verschlüsselt, die ext4-Netzlaufwerke selbst sind es nicht. Der Betreiber akzeptiert das gegenwärtige Risiko; die weiterhin verbindliche unabhängige verschlüsselte Kopie und ihr Restore-Test sind nicht erfüllt. Echte Pilotdokumente bleiben bis zur Rechte- und Backup-/Restore-Grundabnahme gesperrt.
+
+### Netzlaufwerke und Mountschutz
+
+| Freigabe | Konto A | Konto B | Scannerkonto |
+| --- | --- | --- | --- |
+| Persönlich A | Lesen, Schreiben, Ändern, Löschen | kein Zugriff | kein Zugriff |
+| Persönlich B | kein Zugriff | Lesen, Schreiben, Ändern, Löschen | kein Zugriff |
+| Austausch | Lesen, Schreiben, Ändern, Löschen | Lesen, Schreiben, Ändern, Löschen | kein Zugriff |
+
+Die getrennten SMB-Konten `files-a` und `files-b` sind Linux-Systemkonten ohne Shell; die gemeinsame Gruppe heißt `share-exchange`. Die jeweiligen Dateisystemwurzeln gehören dem passenden Konto und sind auf `0700` beschränkt; der Austauschordner gehört `root:share-exchange` und verwendet `2770`, Dateien `0660`. Samba prüft für jede Freigabe über `root preexec` und [check-share-mount](../core/host/check-share-mount) den exakten Mountpunkt, die erwartete UUID und ext4; bei Fehler wird die Verbindung abgelehnt. Die zwei vorhandenen Scannerfreigaben bleiben getrennt. Das Backup-Dateisystem und das Paperless-Archiv werden nicht über SMB freigegeben.
+
+Die lokalen Mountverzeichnisse darunter gehören root, sind leer und mit Modus `000` sowie dem ext4-Attribut `+i` geschützt. Dadurch kann auch ein root-Prozess bei fehlendem Mount nicht versehentlich Dateien auf der Systemkarte anlegen. Fehlende und falsche Share-Mounts sowie Schreibversuche auf die verdeckten Verzeichnisse wurden in privaten Mount-Namespaces geprüft. Vor Wartung an einem **ausgehängten** Mountverzeichnis muss dessen Unveränderlichkeitsattribut gezielt mit `chattr -i` entfernt und anschließend wieder gesetzt werden; niemals `chattr` unbesehen auf den eingehängten Datenverzeichnissen ausführen. Die Freigaben verwenden weiterhin nur den eingerichteten lokalen IPv4-Listener; DHCP-Adressänderungen erfordern eine Anpassung der Samba-Bindung und Scannerziele.
+
+Für einen Neuaufbau vor dem Formatieren das ausdrücklich freigegebene Zielgerät anhand von Modell, eindeutiger Gerätekennung, Kapazität und Mountstatus prüfen; niemals eine wechselnde Gerätenummer allein verwenden. Vier an 1 MiB ausgerichtete GPT-Partitionen mit Grenzen bei ungefähr 60 %, 79 %, 98 % und dem nutzbaren Ende anlegen und einzeln ext4 formatieren. Die leeren Mountverzeichnisse **vor** dem Einhängen root-eigen mit Modus `000` und `chattr +i` vorbereiten. In `/etc/fstab` jede echte Dateisystem-UUID einzeln mit `ext4 defaults,nofail,nodev,nosuid,x-systemd.device-timeout=5s 0 2` eintragen. Platzhalter im Beispiel niemals ungeprüft auf ein bestehendes System anwenden:
+
+```text
+UUID=<BACKUP-UUID> /mnt/paperless-backup ext4 defaults,nofail,nodev,nosuid,x-systemd.device-timeout=5s 0 2
+UUID=<A-UUID> /srv/shares/benutzer-a ext4 defaults,nofail,nodev,nosuid,x-systemd.device-timeout=5s 0 2
+UUID=<B-UUID> /srv/shares/benutzer-b ext4 defaults,nofail,nodev,nosuid,x-systemd.device-timeout=5s 0 2
+UUID=<AUSTAUSCH-UUID> /srv/shares/austausch ext4 defaults,nofail,nodev,nosuid,x-systemd.device-timeout=5s 0 2
+```
+
+Die root-geschützte lokale Datei `/etc/paperless-backup/mounts.conf` enthält die tatsächlichen Werte `BACKUP_UUID`, `SHARE_A_UUID`, `SHARE_B_UUID`, `SHARE_COMMON_UUID` und die passenden Pfade `SHARE_A_PATH`, `SHARE_B_PATH`, `SHARE_COMMON_PATH`. Namen und Werte stammen von den überprüften lokalen Mounts. Anschließend den Prüfhelfer installieren und in den drei persönlichen Samba-Freigaben jeweils `root preexec = /usr/local/libexec/check-share-mount a`, `b` beziehungsweise `exchange` und `root preexec close = yes` setzen. `valid users` auf das jeweilige Konto beziehungsweise `@share-exchange` beschränken, Gastzugriff untersagen und den Scanner-Freigabeblock unverändert lassen. Für Austausch `force group = share-exchange`, `create mask = 0660`, `force create mode = 0660`, `directory mask = 2770` und `force directory mode = 2770` setzen. Vor Neustart `testparm` und danach die gesamte Zugriffsmatrix erneut testen.
+
+Auf einem Windows-Gerät mit dem persönlichen SMB-Konto den Explorer öffnen und in der Adressleiste `\\<SERVER-IP>\<PERSOENLICHE-FREIGABE>` beziehungsweise `\\<SERVER-IP>\<AUSTAUSCH-FREIGABE>` eingeben. Über „Dieser PC → Netzlaufwerk verbinden“ kann jeweils ein Laufwerksbuchstabe gewählt werden. „Verbindung mit anderen Anmeldeinformationen herstellen“ auswählen und `files-a` beziehungsweise `files-b` mit dem persönlich gesetzten Passwort eingeben; Passwörter nicht in Befehle oder Dokumentation schreiben. Die tatsächlichen Freigabenamen stehen lokal in der Samba-Konfiguration. Windows erlaubt innerhalb einer Sitzung unter Umständen keine gleichzeitigen Verbindungen zu demselben Server mit unterschiedlichen Konten; bestehende Verbindungen dann zuvor trennen.
+
+Mit synthetischen Dateien wurden Lesen, Schreiben, Umbenennen und Löschen in den persönlichen Freigaben und der Austausch beider Konten getestet. Gegenseitiger Zugriff und Scannerzugriff auf alle drei neuen Freigaben wurden abgewiesen. Das Überschreiben bereits vorhandener Dateiinhalte in beiden persönlichen Freigaben ist noch gesondert zu bestätigen. Fehlendes beziehungsweise falsches Medium wurde isoliert simuliert; ein physischer Toshiba-Ausfall und ein Windows-Explorer-Test sind noch offen.
+
+### Lokales Backup und Betrieb
+
+Das installierte [Backup-Skript](../modules/paperless/scripts/backup.sh) prüft vor dem Export und vor Restic-Schritten den Daten-SSD-Mount, die Backup-UUID, ext4, einen Schreibtest und mindestens 5 GiB freien Platz. `flock` verhindert parallele Läufe. Es stoppt Paperless-Webdienst, Consumer und Scheduler, beendet den Worker geordnet, prüft leeren Importordner und Aufgabenwarteschlange und führt den inkrementellen Document Exporter mit `--compare-checksums --compare-json --delete` aus. Ein während des Exports eintreffender Scan bricht den Lauf vor einem neuen Snapshot ab; danach werden die Dienste wieder gestartet. Die 5-GiB-Grenze garantiert keinen ausreichenden Platz für beliebig große Änderungen; Restic-Fehler müssen überwacht werden.
+
+Restic sichert den Export und ausgewählte lokale Hostkonfiguration verschlüsselt. Dazu gehören Compose und lokale Umgebungsdatei, Mount- und Samba-Konfiguration, Dienst- und Mountschutz sowie mit `tdbbackup` gesicherte Samba-Kontodaten. Temporäre Konfigurationsdateien auf der SSD sind nur root zugänglich; sensible Inhalte gehören niemals ins Repository. Der Restic-Schlüssel ist nicht im Snapshot enthalten. Der Betreiber hat eine unabhängige Offline-Kopie bestätigt und mit der root-geschützten lokalen Schlüsseldatei verglichen; ein vollständiger Neuaufbau ausschließlich mit der Offline-Kopie steht noch aus.
+
+Der Timer `paperless-backup.timer` ist wöchentlich aktiv; der installierte systemd-Dienst wurde manuell erfolgreich gestartet. Während des Exports ist Paperless vorübergehend nicht verfügbar. Manuell nach Scan-Sitzungen beziehungsweise vor Updates:
+
+```bash
+sudo /usr/local/sbin/paperless-backup routine
+sudo /usr/local/sbin/paperless-backup pre-update
+sudo systemctl status paperless-backup.timer paperless-backup.service
+sudo journalctl -u paperless-backup.service -n 100 --no-pager
+sudo /usr/local/sbin/home-server-check
+```
+
+Zur erneuten Installation nach Prüfung der lokalen Konfiguration `restic`, `tdb-tools` und `acl` installieren, ein root-eigenes Verzeichnis `/etc/paperless-backup` mit Modus `0700` und darin den zuvor unabhängig gesicherten Schlüssel als Datei `restic-password` mit Modus `0600` bereitstellen. Auf dem UUID-geprüften, root-eigenen Backup-Mount das leere Repository mit `restic init` und dieser Passwortdatei initialisieren. Das darf ein bereits vorhandenes Repository nicht überschreiben. Aus einer geprüften Projektkopie die Skripte und Units installieren:
+
+```bash
+sudo install -m 755 core/host/check-share-mount /usr/local/libexec/check-share-mount
+sudo install -m 755 modules/paperless/scripts/backup.sh /usr/local/sbin/paperless-backup
+sudo install -m 755 modules/paperless/scripts/restore.sh /usr/local/sbin/paperless-restore
+sudo install -m 644 modules/paperless/scripts/paperless-backup.service modules/paperless/scripts/paperless-backup.timer /etc/systemd/system/
+sudo install -m 755 core/monitoring/home-server-check /usr/local/sbin/home-server-check
+sudo systemctl daemon-reload
+sudo systemctl enable --now paperless-backup.timer
+```
+
+Das aktuelle Skript setzt den Compose-Projektnamen `paperless-home` sowie die Container `paperless-home-webserver-1` und `paperless-home-broker-1` voraus. Bei einer abweichenden Installation müssen diese Namen vor Inbetriebnahme kontrolliert und bewusst angepasst werden. Eine vollständige Wiederherstellung der Host- und Samba-Konfiguration einschließlich Kontospeicher wurde noch nicht praktisch nachgestellt.
+
+Reguläre Snapshots behalten die letzten zwei sowie acht wöchentliche und sechs monatliche Stände; gesondert gekennzeichnete Vor-Update-Snapshots werden auf drei begrenzt. Ein isolierter Test mit vier Vor-Update-Ständen bestätigte die Begrenzung auf drei. Auf dem Referenzsystem enthält das reguläre Bookworm-Paket Restic 0.14.0 `--skip-if-unchanged` nicht. Ein Test ohne absichtliche Änderung erzeugte deshalb einen zusätzlichen Snapshot, übernahm aber nur wenig zusätzliche deduplizierte Daten. Bei einer Version mit dieser Option versucht das Skript sie für reguläre Läufe zu verwenden; ob Export- und Dateimetadaten dann tatsächlich unverändert bleiben, ist zu prüfen.
+
+Der letzte erfolgreiche Status wird erst nach Snapshot, `restic check` und Aufbewahrungspflege fortgeschrieben. Die vorhandene lokale Überwachung prüft Medium, freien Platz, Fehlerstatus und ein Sicherungsalter von höchstens acht Tagen; sie versendet keine Benachrichtigung. Fehlendes und falsches Medium, ein kontrollierter Abbruch während des Wartungsbeginns, eine während des Exports eintreffende Datei und ein veralteter Zeitstempel wurden simuliert. Der letzte Snapshot blieb erhalten, Paperless startete wieder. Ein tatsächlich voller Datenträger und ein Abbruch während `restic prune` sind noch nicht praktisch geprüft.
+
+### Wiederherstellung und erneute Abnahme
+
+Das [Restore-Skript](../modules/paperless/scripts/restore.sh) entpackt einen gewählten Snapshot ausschließlich in ein neu angelegtes Unterverzeichnis `restore-tests` auf der verifizierten SSD; es überschreibt keine produktive Datenbank. Als root aufrufen: `sudo /usr/local/sbin/paperless-restore latest` oder eine konkrete Snapshot-ID. Das ausgegebene Verzeichnis enthält `current` mit dem Paperless-Export und `host-config` mit vertraulicher Konfiguration. Die Dateien bleiben lokal und sind wie Zugangsdaten zu schützen.
+
+Für einen Vollrestore in eine Testinstanz die [isolierte Compose-Vorlage](../modules/paperless/restore-test/compose.yml) in ein **neues leeres** Arbeitsverzeichnis auf der SSD kopieren. Dort getrennte leere Verzeichnisse `pg`, `broker`, `data`, `media`, `consume` und `export` anlegen; PostgreSQL muss `pg` durchqueren können, die Paperless-Verzeichnisse müssen der für die Testinstanz gewählten UID/GID gehören. Den Inhalt von `current` ausschließlich in das neue Test-`export` kopieren. In einer root-geschützten lokalen `.env` frische Testwerte `RESTORE_DB_PASSWORD` und `RESTORE_SECRET_KEY` erzeugen; keine Produktions-Volumes oder Zugangsdaten verwenden. Die Vorlage veröffentlicht keinen Port und verwendet ein internes Docker-Netz. Mit einem eigenen Compose-Projektnamen starten, Datenbankmigrationen abwarten, die vier Paperless-Dienste der **Testinstanz** stoppen und `document_importer --no-progress-bar /usr/src/paperless/export` im Test-Webcontainer ausführen. Anschließend die Testdienste starten und Eigentümer, Benutzer, Berechtigungen, Workflows und Suche prüfen. Nach dem Test nur die eindeutig identifizierten Testcontainer und Testdateien entfernen.
+
+Beispiel für einen erneuten Test auf dem Referenzsystem: `RESTOREDIR` auf das vom Restore-Skript ausgegebene neue Verzeichnis und `TEMPLATE` auf die Compose-Vorlage einer geprüften Projektkopie setzen. Die folgenden Befehle setzen die beim Test verwendete Paperless-UID/GID `1001:1001` voraus; bei einer anderen Installation die Werte und Eigentümer vorher anpassen. Sie erzeugen frische Testpasswörter ausschließlich im neuen root-geschützten Arbeitsverzeichnis:
+
+```bash
+set -eu
+sudo /usr/local/libexec/check-home-server-mount
+case "$RESTOREDIR" in /srv/home-server/paperless/export/restore-tests/restore-*) ;; *) exit 1 ;; esac
+[ "$(sudo realpath -e "$RESTOREDIR")" = "$RESTOREDIR" ]
+[ -z "$(sudo docker ps -aq --filter label=com.docker.compose.project=issue4restore)" ]
+[ -z "$(sudo docker network ls -q --filter label=com.docker.compose.project=issue4restore)" ]
+WORK="$RESTOREDIR/isolated-test"
+sudo test ! -e "$WORK"
+sudo install -d -m 700 "$WORK" "$WORK/pg" "$WORK/broker" "$WORK/data" "$WORK/media" "$WORK/consume" "$WORK/export"
+sudo chmod 755 "$WORK/pg"
+sudo cp -- "$TEMPLATE" "$WORK/compose.yml"
+sudo cp -a -- "$RESTOREDIR/current/." "$WORK/export/"
+sudo chown -R 1001:1001 "$WORK/data" "$WORK/media" "$WORK/consume" "$WORK/export"
+sudo sh -c 'umask 077; printf "RESTORE_DB_PASSWORD=%s\nRESTORE_SECRET_KEY=%s\n" "$(openssl rand -hex 24)" "$(openssl rand -hex 32)" > "$1/.env"' sh "$WORK"
+sudo docker compose --env-file "$WORK/.env" -p issue4restore -f "$WORK/compose.yml" up -d
+```
+
+Nach erfolgreichem Start und Migrationen das Ziel nochmals als **leere Testinstanz** prüfen. Nur die Testcontainer mit dem eigenen Projektnamen verwenden:
+
+```bash
+sudo docker exec issue4restore-web-1 python manage.py shell -c 'from documents.models import Document; print(Document.objects.count())'
+# Nur bei Ausgabe 0 fortfahren.
+sudo docker exec issue4restore-web-1 s6-svc -d /run/service/svc-consumer /run/service/svc-webserver /run/service/svc-scheduler /run/service/svc-worker
+sudo docker exec issue4restore-web-1 s6-svwait -d -a -t 120000 /run/service/svc-consumer /run/service/svc-webserver /run/service/svc-scheduler /run/service/svc-worker
+sudo docker exec issue4restore-web-1 document_importer --no-progress-bar /usr/src/paperless/export
+sudo docker exec issue4restore-web-1 s6-svc -u /run/service/svc-consumer /run/service/svc-webserver /run/service/svc-scheduler /run/service/svc-worker
+```
+
+Schlägt ein Schritt fehl, die Testdienste mit dem letzten Befehl wieder starten und den Fehler untersuchen. Nach der Prüfung `sudo docker compose --env-file "$WORK/.env" -p issue4restore -f "$WORK/compose.yml" down` ausführen. Das root-geschützte Testverzeichnis enthält sensible Konfiguration und darf nach eindeutiger Prüfung seiner Identität entfernt werden. Diese Anleitung verändert keine Produktions-Volumes; sie ersetzt nicht den noch offenen vollständigen Host-Neuaufbau.
+
+Der Vollrestore wurde mit Paperless 3.6.2 in einer leeren, netzisolierten Testinstanz praktisch durchgeführt: zwölf synthetische Dokumente, beide regulären Konten samt unveränderten Passwort-Hashes, Eigentümer, vier aktive Workflows, ein Test-Tag und eine gezielte Objektfreigabe waren vorhanden; OCR-Suche und Zugriffstrennung funktionierten. Zwei Originale wurden zusätzlich einzeln aus dem Snapshot extrahiert, auf Inhalt und Eigentümer geprüft und jeweils in die Testinstanz importiert. Ausgewählte Metadaten und die Testfreigabe wurden dort separat übertragen; eine allgemeine automatisierte Einzelwiederherstellung sämtlicher Metadaten und Rechte ist damit nicht nachgewiesen. Der produktive Bestand wurde dabei nicht überschrieben; Testfreigabe und Test-Tag wurden anschließend entfernt.
 
 Quellen: [Paperless Administration](https://docs.paperless-ngx.com/administration/), [Paperless Configuration](https://docs.paperless-ngx.com/configuration/), [Raspberry Pi Configuration](https://www.raspberrypi.com/documentation/computers/configuration.html), [Restic Dokumentation](https://restic.readthedocs.io/en/stable/).

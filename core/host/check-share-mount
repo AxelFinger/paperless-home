@@ -1,0 +1,15 @@
+#!/bin/sh
+# Samba root preexec: Nur die erwartete ext4-Partition freigeben.
+set -eu
+config=/etc/paperless-backup/mounts.conf
+[ -r "$config" ] || exit 1
+. "$config"
+case "${1:-}" in
+    a) target=$SHARE_A_PATH; expected=$SHARE_A_UUID ;;
+    b) target=$SHARE_B_PATH; expected=$SHARE_B_UUID ;;
+    exchange) target=$SHARE_COMMON_PATH; expected=$SHARE_COMMON_UUID ;;
+    *) exit 1 ;;
+esac
+[ -n "$expected" ] && [ -n "$target" ] || exit 1
+actual=$(findmnt -rn -M "$target" -o UUID,FSTYPE) || exit 1
+[ "$actual" = "$expected ext4" ]

@@ -36,5 +36,40 @@ if systemctl --failed --no-legend --plain | awk '$1 != "home-server-check.servic
     failed=1
 fi
 
-printf 'HINWEIS: Backup und Backup-Alter noch nicht eingerichtet oder überwacht\n'
+backup_config=/etc/paperless-backup/mounts.conf
+backup_state=/var/lib/paperless-backup
+if [ -r "$backup_config" ]; then
+    . "$backup_config"
+    actual=$(findmnt -rn -M /mnt/paperless-backup -o UUID,FSTYPE 2>/dev/null || true)
+    if [ "$actual" = "${BACKUP_UUID:-} ext4" ]; then
+        check_space /mnt/paperless-backup
+    else
+        printf 'FEHLER: Backup-Medium fehlt oder UUID stimmt nicht\n'
+        failed=1
+    fi
+else
+    printf 'FEHLER: Backup-Konfiguration fehlt\n'
+    failed=1
+fi
+if [ -s "$backup_state/last-success" ]; then
+    last=$(date -u -d "$(cat "$backup_state/last-success")" +%s 2>/dev/null || true)
+    now=$(date -u +%s)
+    case "$last" in
+        ''|*[!0-9]*) printf 'FEHLER: Backup-Zeitstempel ungültig\n'; failed=1 ;;
+        *)
+            if [ "$last" -gt "$now" ] || [ $((now-last)) -gt 691200 ]; then
+                printf 'FEHLER: Letzte Sicherung älter als acht Tage oder Zeit ungültig\n'
+                failed=1
+            else
+                printf 'OK: Letzte Sicherung liegt höchstens acht Tage zurück\n'
+            fi ;;
+    esac
+else
+    printf 'FEHLER: Keine erfolgreiche Sicherung dokumentiert\n'
+    failed=1
+fi
+if [ -e "$backup_state/last-failure" ] && { [ ! -e "$backup_state/last-success" ] || [ "$backup_state/last-failure" -nt "$backup_state/last-success" ]; }; then
+    printf 'FEHLER: Letzter Backupversuch fehlgeschlagen\n'
+    failed=1
+fi
 exit "$failed"

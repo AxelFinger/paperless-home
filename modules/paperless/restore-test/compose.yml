@@ -1,0 +1,44 @@
+# Nur für einen isolierten Restore-Test in einem neuen leeren Arbeitsverzeichnis.
+# Vor Verwendung in dieses Verzeichnis kopieren; niemals Produktionspfade eintragen.
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: paperless
+      POSTGRES_USER: paperless
+      POSTGRES_PASSWORD: ${RESTORE_DB_PASSWORD:?lokal setzen}
+    volumes:
+      - ./pg:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paperless -d paperless"]
+      interval: 5s
+      retries: 30
+  broker:
+    image: valkey/valkey:9-alpine
+    volumes:
+      - ./broker:/data
+  web:
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.2
+    depends_on:
+      db:
+        condition: service_healthy
+      broker:
+        condition: service_started
+    environment:
+      PAPERLESS_REDIS: redis://broker:6379
+      PAPERLESS_DBHOST: db
+      PAPERLESS_DBNAME: paperless
+      PAPERLESS_DBUSER: paperless
+      PAPERLESS_DBPASS: ${RESTORE_DB_PASSWORD:?lokal setzen}
+      PAPERLESS_SECRET_KEY: ${RESTORE_SECRET_KEY:?lokal setzen}
+      PAPERLESS_OCR_LANGUAGE: deu
+      USERMAP_UID: ${RESTORE_UID:-1001}
+      USERMAP_GID: ${RESTORE_GID:-1001}
+    volumes:
+      - ./data:/usr/src/paperless/data
+      - ./media:/usr/src/paperless/media
+      - ./consume:/usr/src/paperless/consume
+      - ./export:/usr/src/paperless/export
+networks:
+  default:
+    internal: true

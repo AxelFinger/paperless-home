@@ -38,4 +38,4 @@ Die Behandlung gleichzeitiger Regelfehler, Selbstbedienungsfreigaben und Rechte 
 
 ## Backup und Wiederherstellung
 
-Ein Backup und dessen Wiederherstellung sind noch nicht abgenommen. [Paperless-Sicherung](../../docs/05-backup-und-restore.md) und [Backup-Übersicht](../../backup/README.md) beschreiben den geplanten Weg; `scripts/backup.sh` und `scripts/restore.sh` sind nicht freigegebene Prototypen. Beim Entfernen der Testinstallation Volumes nicht pauschal mit `down -v` löschen. Echte Dokumente erst nach erfolgreicher Rechte-, Backup- und Restore-Grundabnahme importieren.
+Ein lokales verschlüsseltes Backup und ein isolierter Restore wurden mit synthetischen Daten geprüft; unabhängige Kopie, vollständiger Host-Neuaufbau und weitere Abnahmen bleiben offen. [Paperless-Sicherung](../../docs/05-backup-und-restore.md) und [Backup-Übersicht](../../backup/README.md) beschreiben Betrieb, Testergebnisse und Grenzen. Beim Entfernen der Testinstallation Volumes nicht pauschal mit `down -v` löschen. Echte Dokumente erst nach erfolgreicher Rechte-, Backup- und Restore-Grundabnahme importieren.
