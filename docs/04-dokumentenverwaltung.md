@@ -2,11 +2,13 @@
 
 > **Einordnung:** Dieses Dokument beschreibt das Paperless-Fachmodul. Das übergeordnete Zielkonzept und die verbindlichen Anmelde- und Sicherheitsanforderungen stehen in der [Gesamtarchitektur](00-plattformarchitektur.md).
 
-Zwei persönliche Paperless-Konten für Benutzer A (`benutzer-a`) und Benutzer B (`benutzer-b`); tatsächliche Login-Zuordnung zu den Tailscale-Identitäten lokal konfigurieren und prüfen. Beide sind normale Benutzer und erhalten die erforderlichen Modellrechte für Dokumente, Tags, Absender, Dokumententypen sowie Upload. Für Wartung gibt es ein separates technisches Administratorkonto (nur bei Bedarf nutzen; Superuser können fremde Dokumente sehen).
+Zwei persönliche Paperless-Konten für Benutzer A (`benutzer-a`) und Benutzer B (`benutzer-b`); tatsächliche Login-Zuordnung zu den Tailscale-Identitäten lokal konfigurieren und prüfen. Beide sind als normale Benutzer mit Dokument-Modellrechten vorbereitet, jedoch ohne verwendbare Passwörter. Die benötigten Rechte für Tags, Absender und Dokumententypen sind noch bedarfsbezogen zu prüfen. Für Wartung gibt es ein separates technisches Administratorkonto (nur bei Bedarf nutzen; Superuser können fremde Dokumente sehen).
 
 ## Importregeln
 
 In der Administration zwei Workflows mit Trigger „Verarbeitung gestartet“ (Consumption Started) konfigurieren. Quelle: Importordner. Filter: Dateipfad des jeweiligen Unterordners (z. B. Glob `*/benutzer-a/*` bzw. `*/benutzer-b/*`, anhand der tatsächlichen Pfade testen). Aktion: Eigentümer auf das jeweilige Konto setzen, Tag Posteingang vergeben. Keine pauschalen Dokumentenfreigaben. Unzugeordnete Eingänge durch das Administratorkonto kontrollieren; bei Uploads den jeweiligen Eigentümer prüfen.
+
+Derzeit ist nur eine Auffangregel aktiv, die Ordnerimporte zunächst dem technischen Administratorkonto zuordnet. Ein eigentümerloses Dokument wäre für normale Benutzer mit allgemeinem Leserecht sichtbar. Die benutzerspezifischen Workflows und ihre Reihenfolge gegenüber der Auffangregel sind noch nicht eingerichtet oder abgenommen; Scanner und echte Dokumente sind bis dahin nicht freigegeben.
 
 Steuerunterlagen, Kontoauszüge und sonstige persönliche Dokumente werden strikt dem jeweiligen Eigentümer zugeordnet. Gemeinsame Dokumente werden nur in Ausnahmefällen über Objektberechtigungen gezielt an das andere Konto freigegeben. Keine automatische gemeinsame Freigabe. Die beiden Scannerprofile sind eine Zuordnungshilfe, keine Authentifizierung am Scanner.
 
