@@ -1,0 +1,16 @@
+services:
+  samba-password:
+    build: .
+    image: paperless-home-samba-password:local
+    network_mode: host
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,nodev,size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      SMB_ALLOWED_USERS: ${SMB_ALLOWED_USERS:?lokal konfigurieren}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?lokal konfigurieren}
