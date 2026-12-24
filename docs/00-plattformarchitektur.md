@@ -56,7 +56,7 @@ Erst nach erfolgreicher Version 1.0 neu entscheiden:
 4. Issue #4: Sicherung, Fehlerfälle, Wiederherstellung und unabhängige Kopie; technische Grundabnahme vor echten Daten.
 5. Issue #5: Pilotbestand, Alltag beider Konten, VPN und Notfallzugang abnehmen, getestete Referenzanleitung fertigstellen. Repository erst nach Datenschutz- und Historienprüfung öffentlich schalten.
 
-Erste Headless- und Netzwerktests mit Bookworm 6.12.119 sowie SSD-Datenmount und Neustart mit und ohne SSD erfolgreich ([Issue #1](https://github.com/AxelFinger/paperless-home/issues/1)); Docker-Grundtest erfolgreich, Tailscale angemeldet und online. Weitere Ausfall-, Last- und Langzeittests sowie weitere Abnahmen sind offen. Details stehen in [Host](../core/host/README.md) und [Docker](../core/docker/README.md). Vorhandene Testentwürfe klar kennzeichnen. Keine privaten Daten oder Secrets in Git.
+Erste Headless- und Netzwerktests mit Bookworm 6.12.119 sowie SSD-Datenmount und Neustart mit und ohne SSD erfolgreich ([Issue #1](https://github.com/AxelFinger/paperless-home/issues/1)); Docker-Grundtest erfolgreich, Tailscale angemeldet und online. Paperless, PostgreSQL und Broker laufen mit synthetischen Testdokumenten; privates HTTPS und native technische Anmeldung sind geprüft. Die zweite Identität, endgültige Rechte, Backup/Restore und weitere Abnahmen bleiben offen. Details stehen in [Host](../core/host/README.md), [Docker](../core/docker/README.md) und [Paperless](../modules/paperless/README.md). Keine privaten Daten oder Secrets in Git.
 
 ## Referenzen
 

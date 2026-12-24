@@ -14,7 +14,7 @@ Ein privates, papierarmes Büro für zwei Personen. Keine NAS, keine Cloud-Dokum
 | microSD | Starter-Kit, 128 GB laut Produktbeschreibung (Lieferumfang prüfen); Systemdatenträger |
 | Anwendungs- und Archivspeicher | Externe USB-SSD, 1 TB (Zielkonfiguration); Docker, Datenbank, Import, Archiv und Export |
 | System | Raspberry Pi OS (Legacy) Lite 64 Bit (Debian 12 Bookworm, Kernelserie 6.12) auf microSD |
-| Scanner | Epson WorkForce ES-590W per WLAN |
+| Scanner | Epson WorkForce DS-790WN |
 | Netz | Heimnetz mit beliebigem geeigneten Router (z. B. FRITZ!Box oder Starlink); Pi möglichst per Ethernet, alternativ WLAN |
 | Software | Paperless-ngx, PostgreSQL, Redis-kompatibles Valkey, Docker Compose |
 | Fernzugriff | Tailscale-Systemdienst auf demselben Pi; privates HTTPS und selektives Subnet Routing |

@@ -1,8 +1,8 @@
 # Anmeldung und Rechte – Version 1.0
 
-**Status:** Machbarkeitstest offen (Issue #7). Kein separater Identitätsdienst.
+**Status:** Native Paperless-Anmeldung mit separatem technischem Administratorkonto getestet. Remote-User-Machbarkeit und zweite Identität bleiben offen (Issue #7); kein separater Identitätsdienst.
 
-Tailscale authentifiziert zwei persönliche Identitäten mit MFA beim Identitätsanbieter. Serve liefert den Login des Aufrufers an das lokale Backend. Paperless unterstützt Remote-User-Authentifizierung mit konfigurierbarem Header.
+Ziel sind zwei persönliche Tailscale-Identitäten mit MFA beim Identitätsanbieter; derzeit ist nur eine eingerichtet. Serve kann den Login des Aufrufers an das lokale Backend liefern. Paperless unterstützt Remote-User-Authentifizierung mit konfigurierbarem Header; diese Funktion ist derzeit deaktiviert. Ein nicht angemeldeter API-Aufruf mit manipuliertem Identitätsheader erhielt über Serve und über Loopback jeweils HTTP 401. Dies prüft die sichere native Ausgangslage, nicht die Sicherheit einer später aktivierten Header-Anmeldung.
 
 ## Testplan
 

@@ -38,6 +38,7 @@ services:
       PAPERLESS_DBUSER: paperless
       PAPERLESS_DBPASS: ${POSTGRES_PASSWORD:?Passwort setzen}
       PAPERLESS_SECRET_KEY: ${PAPERLESS_SECRET_KEY:?Secret setzen}
+      PAPERLESS_URL: ${PAPERLESS_URL:?Private HTTPS-Adresse setzen}
       PAPERLESS_TIME_ZONE: Europe/Berlin
       PAPERLESS_OCR_LANGUAGE: deu
       PAPERLESS_OCR_LANGUAGES: deu

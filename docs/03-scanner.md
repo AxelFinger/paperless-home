@@ -1,4 +1,4 @@
-# Scanner: Epson WorkForce ES-590W
+# Scanner: Epson WorkForce DS-790WN
 
 > **Einordnung:** Dieses Dokument beschreibt das Paperless-Fachmodul. Das übergeordnete Zielkonzept und die verbindlichen Anmelde- und Sicherheitsanforderungen stehen in der [Gesamtarchitektur](00-plattformarchitektur.md).
 
@@ -38,4 +38,4 @@ Falls Namensauflösung nicht funktioniert, die stabile lokale IP statt home-serv
 
 Startprofil: PDF, Duplex, 300 dpi, Farbe oder automatische Farbauswahl, Leerseiten überspringen, Doppeleinzugserkennung aktiv. Mehrseitige zusammengehörende Dokumente als eine Datei scannen; getrennte Dokumente separat erfassen. OCR übernimmt Paperless. Test: je ein mehrseitiges PDF in beide Ziele scannen und Eigentümer sowie Volltext prüfen.
 
-Quelle: [Epson SMB-Ziele](https://download4.epson.biz/sec_pubs/es-590w/useg/de/GUID-55C5993A-63B2-45C9-B3C9-9C6D6801CDF0.htm).
+Quelle zur Modellbezeichnung und Netzwerkfunktion: [Epson DS-790WN](https://www.epson.eu/en_EU/products/scanners/document-scanner/workforce-ds-790wn/p/32136). Die konkrete Einrichtung mit diesem Modell ist noch nicht praktisch geprüft.

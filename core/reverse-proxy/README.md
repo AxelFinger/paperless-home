@@ -1,6 +1,8 @@
 # Privater HTTPS-Einstieg
 
-**Status:** Tailscale Serve als Vorzugslösung, Integration noch nicht getestet.
+**Status:** Tailscale Serve mit Paperless über privates HTTPS und ausschließlich Loopback-Backend praktisch geprüft. Funnel wurde nicht aktiviert. Die HTTPS-Aktivierung erfolgte nach ausdrücklicher Freigabe der dauerhaften Veröffentlichung des Geräte- und Tailnet-DNS-Namens in Zertifikatstransparenz-Logs.
+
+HTTPS und native Administratoranmeldung funktionierten vom berechtigten Laptop. Port 8000 war über LAN sowie Tailnet-IPv4 und -IPv6 nicht direkt erreichbar. Bei gestopptem Tailscale gelang über einen lokalen SSH-Tunnel die Anmeldung mit einem temporären technischen Testadministratorkonto und ein authentifizierter API-Abruf; das Testkonto wurde entfernt. CSRF bei Uploads, fremde Geräte und die zweite Identität bleiben offen.
 
 - Paperless-Backend nur an Loopback binden und via Serve privat über HTTPS erreichbar machen. Keine öffentliche Freigabe (Funnel), kein direkter LAN-/Tailnet-Backend-Port.
 - URL/CSRF, Proxy-Header, Uploads und Zertifikatsprüfung anhand der installierten Version testen. Erlaubte Benutzer durch Grants einschränken.
