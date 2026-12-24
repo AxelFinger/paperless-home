@@ -31,6 +31,8 @@ Die zwei Profile sind eine Auswahlhilfe, keine Identitätsprüfung. Falsche Prof
 
 Die Beispiel-Freigabe allein genügt nicht: Samba muss auf die tatsächlich benötigte lokale Schnittstelle und Zugriffsmöglichkeit begrenzt werden; Tailscale darf sie nicht freigeben. `smbd` benötigt eine systemd-Abhängigkeit vom SSD-Mount sowie dieselbe UUID-Prüfung wie Docker. Ohne gültigen Mount darf kein Start und kein Schreibzugriff auf die Systemkarte möglich sein. Die Rechte der übergeordneten Verzeichnisse und des für Dateizugriffe vorgesehenen Kontos müssen vorab geprüft werden: Das aktuelle Projektverzeichnis ist root-eigen und nicht für andere Konten durchquerbar. Keine Rechte oder Freigabe unbesehen lockern. Fehlende/deaktivierte Paperless-Regeln müssen vor Freigabe des Scanners erkannt und behandelt werden; eine deaktivierte Auffangregel kann sonst eigentümerlose Dokumente erzeugen.
 
+Bei der erneuten Bestandsaufnahme waren SSD, Docker und Paperless verfügbar; Samba war nicht installiert. Der vorhandene Docker-Schutz verwendet `RequiresMountsFor`, `BindsTo` und eine UUID-Prüfung vor dem Start. Die beiden Profilordner liegen hinter einem nur für root durchquerbaren Projektverzeichnis; ein bloßes `force user` auf das vorhandene Betreiberkonto würde deshalb nicht ausreichen. Dateizugriff und Mountschutz müssen vor der Freigabe gezielt eingerichtet und getestet werden. Die Absicherung der Auffangregel muss einen tatsächlich fehlenden oder deaktivierten Workflow erkennen und behandeln; eine bloß tägliche Kontrolle kann eine zwischenzeitliche Offenlegung nicht verhindern.
+
 ## Epson
 
 Zwei Favoriten am Touchscreen einrichten:
