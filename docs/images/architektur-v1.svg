@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="850" viewBox="0 0 1120 850" role="img" aria-labelledby="title description">
   <title id="title">Heimserver – Architektur Version 1.0</title>
-  <desc id="description">Zwei Benutzer greifen über Tailscale mit MFA auf den Raspberry Pi zu. Tailscale Serve leitet private HTTPS-Anfragen an Paperless weiter. Der lokale Scanner liefert Dokumente über SMB. Ein administrativer Notfallzugang bleibt ohne VPN möglich. Paperless-Exporte werden mit Restic auf separatem lokalem Backup-Medium und unabhängigem Medium gesichert.</desc>
+  <desc id="description">Zwei Benutzer greifen über Tailscale auf den Raspberry Pi zu. MFA ist für die Administration verpflichtend und für das zweite Konto empfohlen. Tailscale Serve leitet private HTTPS-Anfragen an Paperless weiter. Der lokale Scanner liefert Dokumente über SMB. Ein administrativer Notfallzugang bleibt ohne VPN möglich. Paperless-Exporte werden mit Restic auf separatem lokalem Backup-Medium und unabhängigem Medium gesichert.</desc>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
       <path d="M0 0 L8 4 L0 8 Z" fill="#64748b"/>
@@ -44,7 +44,7 @@
     <!-- Hostdienst -->
     <rect x="390" y="210" width="340" height="70" rx="12" fill="#eaf3ff" stroke="#3b82f6" stroke-width="1.8"/>
     <g text-anchor="middle">
-      <text x="560" y="239" font-size="20" font-weight="700" fill="#1d4ed8">Tailscale + MFA</text>
+      <text x="560" y="239" font-size="20" font-weight="700" fill="#1d4ed8">Tailscale</text>
       <text x="560" y="263" font-size="14" fill="#334155">Identität und Netzwerkberechtigungen</text>
     </g>
     <!-- LAN-Ziele -->

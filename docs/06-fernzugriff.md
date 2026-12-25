@@ -1,6 +1,6 @@
 # Sicherer Fernzugriff mit Tailscale
 
-> **Version 1.0:** Tailscale ist der normale Webzugang auch zu Hause, private HTTPS-Bereitstellung mit Serve, getrennte Konten und MFA. Sicherer lokaler administrativer Notfallzugang ohne VPN; Scanner/OCR/Backup bleiben lokal funktionsfähig. Kein zusätzlicher Identitätsserver. [Gesamtarchitektur](00-plattformarchitektur.md).
+> **Version 1.0:** Tailscale ist der normale Webzugang auch zu Hause, mit privatem HTTPS, getrennten Konten und restriktiven Grants. MFA ist für die Administration verbindlich, für das zweite Konto empfohlen. Benutzer und Geräte benötigen administrative Freigabe. Sicherer lokaler administrativer Notfallzugang ohne VPN; Scanner/OCR/Backup bleiben lokal funktionsfähig. Kein zusätzlicher Identitätsserver. [Gesamtarchitektur](00-plattformarchitektur.md).
 
 ## Verbindliches Ziel
 
@@ -44,12 +44,14 @@ Die Liste der konkreten LAN-Ziele, Dienste und Berechtigungen wird bei der Inbet
 
 ## Umsetzung und Sicherheitsanforderungen
 
-1. Nach erfolgreichem microSD-Boot Tailscale für Raspberry Pi OS anhand der offiziellen Paket-Dokumentation installieren, Systemdienst aktivieren und im privaten Tailnet registrieren. Die separate Identität des zweiten Benutzers einladen, beide Endgeräte autorisieren. Mehrfaktor-Authentifizierung beim Identitätsanbieter nutzen; keine Anmeldedaten ins Repository.
+1. Nach erfolgreichem microSD-Boot Tailscale für Raspberry Pi OS anhand der offiziellen Paket-Dokumentation installieren, Systemdienst aktivieren und im privaten Tailnet registrieren. Die separate Identität des zweiten Benutzers als Member ohne Administrationsrechte einladen. Benutzer und Geräte administrativ freigeben. MFA beim Identitätsanbieter ist für das Administrationskonto verpflichtend, für das zweite persönliche Konto empfohlen. Für die drei vorgesehenen Geräte den Geräte-Schlüsselablauf deaktivieren; diese Einstellung und die Gerätefreigabe sind noch nicht als umgesetzt nachgewiesen. Keine Anmeldedaten ins Repository.
 2. Vor Freigabe von Diensten eine restriktive Tailnet-Policy mit getrennten Benutzerrollen und ziel-/portbezogenen Grants erstellen. Eine standardmäßig offene Allow-all-Policy ersetzen. Beispielregeln nur mit neutralen Platzhaltern dokumentieren; reale E-Mail-Adressen, Tailnet-Hostnamen, IP-Adressen und Schlüssel bleiben lokal.
 3. Paperless erst nach lokaler Funktionsprüfung über Tailscale Serve per HTTPS erreichbar machen. Paperless ausschließlich an Loopback binden; keinen zusätzlichen LAN-Bind. URL/CSRF sowie automatische Anmeldung über den von Serve gesetzten Identitätsheader anhand der aktuellen Version prüfen (siehe [Anmeldung](../core/identity/README.md)). Sichere native Anmeldung ist die Rückfalllösung. Lokalen administrativen Notfallzugang via SSH mit Schlüssel und Tunnel testen. Kein Funnel, keine öffentliche Freigabe von Port 8000, SSH, SMB oder Datenbank/Broker.
 4. Subnet Routing mit erforderlichem IP-Forwarding aktivieren. Nur benötigte Zielnetze bzw. Hostrouten bekannt machen und administrativ genehmigen. Zugriff über Grants pro Rolle, Ziel und Port begrenzen. Auswahl der tatsächlich freizugebenden Geräte und Laufwerke erfolgt lokal; keine pauschale Weiterleitung und kein Exit Node im ersten Ausbau.
 5. Netzlaufwerke über die VPN-Verbindung mit den jeweiligen normalen Zugangsdaten einbinden. SMB-Server auf sichere Protokolle und eigene Freigaberechte konfigurieren; keine SMB-Freigabe ins öffentliche Internet. Tailscale-Zugriff auf den Scanner-SMB-Dienst des Pi und den technischen Backup-Bereich nicht freigeben.
 6. Gerätesperre, Entzug von Zugriffen, Aktualisierung des Dienstes und Wiederanmeldung nach Neuinstallation dokumentieren. Lokale Policy und Wiederherstellungshinweise mit angemessenem Schutz sichern, aber keine wiederverwendbaren Tailscale-Schlüssel im Git-Repository speichern. Bei Verlust des Pi den alten Knoten widerrufen und den neuen anmelden.
+
+Ohne MFA steigt das Risiko einer Kontoübernahme bei entwendeten Zugangsdaten. Deaktivierter Geräte-Schlüsselablauf bedeutet, dass ein kompromittiertes oder verlorenes Gerät nicht allein durch den regulären Schlüsselablauf ausscheidet: Die Administration muss es ausdrücklich sperren oder entfernen. Freigaben und Grants ersetzen diesen Entzug nicht.
 
 ## Abnahme (noch ausstehend)
 

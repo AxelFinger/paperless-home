@@ -20,15 +20,15 @@ Diese Anleitung führt dich einmalig durch die Einrichtung auf deinem Windows-Co
 
 1. Öffne den **Einladungslink** oben im Browser. Teile ihn nicht mit anderen Personen. Er kann einmal verwendet werden; unbenutzte Einladungen verfallen nach 30 Tagen.
 2. Wähle auf der Tailscale-Seite einen eigenen Anmeldedienst, zum Beispiel dein vorhandenes Google- oder Microsoft-Konto, falls angeboten. Melde dich dort mit **deinem eigenen** Konto an. Falls du noch keines hast, erstelle zunächst eines. Verwende nicht das Konto einer anderen Person.
-3. Richte beim gewählten Anmeldedienst die **Zwei-Faktor-Authentifizierung** ein, falls sie noch fehlt. Die Bezeichnung kann auch „Bestätigung in zwei Schritten“ heißen. Folge den Anweisungen deines Anmeldedienstes; möglicherweise benötigst du dein Telefon. Wenn du dabei Hilfe brauchst, bitte um Unterstützung, ohne dein Passwort oder deine Codes weiterzugeben.
-4. Folge der Einladung auf dem Bildschirm. Falls eine Freigabe durch die Administration angezeigt wird, sage der Person Bescheid, die dir den Link gegeben hat. Warte auf deren Rückmeldung. **Erfolg:** Die Einladung wurde angenommen und deine Freigabe bestätigt. Bis dahin kann die Verbindung zwar angemeldet aussehen, Dokumente sind aber noch nicht erreichbar.
+3. Wir empfehlen dir, bei deinem Anmeldedienst die **Zwei-Faktor-Authentifizierung** einzurichten. Sie ist für dein Konto freiwillig und kann auch „Bestätigung in zwei Schritten“ heißen. Folge bei Bedarf den Anweisungen deines Anmeldedienstes. Gib niemandem dein Passwort oder deine Bestätigungscodes.
+4. Folge der Einladung auf dem Bildschirm. Sage danach der Person Bescheid, die dir den Link gegeben hat: Deine Mitgliedschaft muss administrativ freigegeben werden. Warte auf deren Rückmeldung. **Erfolg:** Die Einladung wurde angenommen und deine Mitgliedschaft bestätigt. Bis dahin sind die Dokumente noch nicht erreichbar.
 
 ## 2. Tailscale auf dem Windows-Computer verbinden
 
 5. Ist Tailscale schon installiert, öffne das Windows-Startmenü und suche nach **Tailscale**. Andernfalls öffne nach Rücksprache mit der Person, die deinen Computer betreut, [tailscale.com/download/windows](https://tailscale.com/download/windows). Wähle **Download**, öffne die heruntergeladene Datei und folge der Installation. Falls Windows eine Administratorbestätigung verlangt, bitte um Hilfe.
 6. Öffne **Tailscale**. Klicke gegebenenfalls unten rechts neben der Uhr auf den kleinen Pfeil **^**, um weitere Symbole zu sehen. Klicke auf das Tailscale-Symbol und wähle **Log in** beziehungsweise **Anmelden**.
 7. Melde dich im geöffneten Browser mit demselben eigenen Konto wie bei der Einladung an. Bestätige gegebenenfalls die Rückfrage, dass Tailscale geöffnet werden darf. Falls mehrere Netzwerke angeboten werden, wähle das Netzwerk aus deiner Einladung.
-8. Klicke erneut auf das Tailscale-Symbol. Es sollte **Connected** beziehungsweise **Verbunden** anzeigen. **Erfolg:** Tailscale zeigt eine bestehende Verbindung. Falls der Zugang trotz Verbindung noch nicht funktioniert, muss die Administration gegebenenfalls noch deine Mitgliedschaft und deinen Zugriff freigeben.
+8. Sage der betreuenden Person Bescheid, sobald der Computer angemeldet ist: Auch dein Gerät muss administrativ freigegeben werden. Warte auf die Bestätigung. Klicke danach erneut auf das Tailscale-Symbol. Es sollte **Connected** beziehungsweise **Verbunden** anzeigen. **Erfolg:** Tailscale zeigt eine bestehende Verbindung; anschließend muss auch dein Zugriff auf die Dienste freigegeben sein.
 
 ## 3. Paperless öffnen
 
@@ -45,14 +45,14 @@ Diese Anleitung führt dich einmalig durch die Einrichtung auf deinem Windows-Co
 
 ## Drei verschiedene Passwörter
 
-- **Anmeldedienst für Tailscale:** schützt dein persönliches Konto beim gewählten Anbieter; dort wird auch die Zwei-Faktor-Authentifizierung eingerichtet.
+- **Anmeldedienst für Tailscale:** schützt dein persönliches Konto beim gewählten Anbieter; dort kannst du die empfohlene Zwei-Faktor-Authentifizierung einrichten.
 - **Paperless:** öffnet deine Dokumente in der Paperless-Webseite.
 - **Netzlaufwerk:** öffnet deine Dateien im Windows-Datei-Explorer. Die Änderung auf der Netzlaufwerk-Seite ändert die anderen beiden Passwörter nicht.
 
 ## Wenn etwas nicht klappt
 
 - **Seite nicht erreichbar:** Prüfe zuerst deine Internetverbindung. Öffne dann das Tailscale-Symbol unten rechts und wähle, falls angeboten, **Connect** beziehungsweise **Verbinden**. Warte, bis **Connected** beziehungsweise **Verbunden** erscheint, und lade die Seite erneut.
-- **Tailscale verbunden, aber Zugriff verweigert:** Deine Mitgliedschaft oder Berechtigung könnte noch auf die Freigabe warten. Bitte die betreuende Person, dies zu prüfen.
+- **Tailscale verbunden, aber Zugriff verweigert:** Deine Mitgliedschaft, dein Gerät oder deine Berechtigung könnte noch auf die Freigabe warten. Bitte die betreuende Person, dies zu prüfen.
 - **Paperless-Anmeldung fehlgeschlagen:** Kontrolliere Benutzernamen, Groß-/Kleinschreibung und ob du das Paperless-Passwort statt eines anderen Passworts verwendest.
 - **Einladungslink ungültig:** Bitte um einen neuen persönlichen Link; versuche nicht, einen fremden Link zu verwenden.
 

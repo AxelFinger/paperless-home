@@ -16,7 +16,7 @@ Logische Zieldarstellung. Tailscale als Hostdienst; Scanner, OCR, Archivierung u
 
 ## 3. Identität und Berechtigungen
 
-- Zwei getrennte Tailscale-Identitäten, MFA am jeweiligen Identitätsanbieter, autorisierte persönliche Geräte und restriktive Grants. Kein geteiltes Tailscale-Konto.
+- Zwei getrennte Tailscale-Identitäten und restriktive Grants. MFA am Identitätsanbieter ist für die Administration verbindlich und für das zweite persönliche Konto empfohlen, aber nicht verpflichtend. Benutzer und Geräte benötigen administrative Freigabe. Der Geräte-Schlüsselablauf soll für die drei vorgesehenen Geräte deaktiviert werden; Umsetzung und Gerätefreigabe sind noch nicht nachgewiesen. Das zweite Konto bleibt Member ohne Administrationsrechte. Kein geteiltes Tailscale-Konto.
 - Jedes Fachmodul behält eigene Benutzerkonten, Rollen und Objektberechtigungen; zwei normale Paperless-Konten und separate technische Administration. VPN-Zugriff ersetzt keine fachlichen Rechte.
 - Ziel: keine weitere interaktive Anmeldung an freigegebenen Anwendungen, soweit sicher mit deren nativen Verfahren möglich. Für Paperless zuerst Tailscale Serve und Remote-User-Authentifizierung prüfen. Der von Serve gesetzte Login-Header muss eindeutig auf das richtige, autorisierte Anwendungskonto abgebildet werden; keine automatischen administrativen Rechte, unbekannte Identitäten nicht freischalten. Nutzergeräte mit benötigter Benutzeridentität nicht als getaggte Maschinen registrieren.
 - Backend nur über Loopback bzw. ausschließlich über den vertrauenswürdigen Proxy erreichbar. Keine LAN-/Tailnet-Direktfreigabe eines Backends mit Header-Authentifizierung. Prüfen, dass fremde Header nicht zur Anmeldung führen, fehlende/unerwartete Identität keine Rechte erhält und gesperrte Geräte/Konten keinen Zugriff behalten. API-Authentifizierung nicht vorsorglich auf Header umstellen.
@@ -26,6 +26,8 @@ Logische Zieldarstellung. Tailscale als Hostdienst; Scanner, OCR, Archivierung u
 ## 4. Sicherheit und Netzwerk
 
 Vertrauenswürdige Haushaltsmitglieder werden nicht als gegenseitige Angreifer modelliert. Realistische Risiken sind versehentliche Fehlbedienung, kompromittierte Konten/Clients, Geräteverlust, fehlerhafte Konfiguration, unsichere Updates und Ausfall des Pi. Normale Netzwerk- und Anwendungsrechte bleiben wirksam. Kein öffentlich erreichbarer Anwendungsport, Funnel, UPnP-Portfreigaben oder Exit Node. Nur genehmigte Subnetz-Ziele und Ports für beide Benutzer, SSH nur für Administration, SMB-Rechte an jeweiligen Zielsystemen.
+
+Ohne MFA ist die Übernahme des zweiten Kontos bei gestohlenen Zugangsdaten leichter. Ein deaktivierter Geräte-Schlüsselablauf verlängert außerdem die mögliche Nutzbarkeit eines verlorenen oder kompromittierten Geräts, bis es ausdrücklich gesperrt oder entfernt wird. Administrative Freigaben und restriktive Grants begrenzen den Zugang, ersetzen aber weder MFA noch einen rechtzeitigen Geräteentzug.
 
 Host-/Docker-Firewall und Tailscale-Weiterleitung gemeinsam prüfen (IPv4/IPv6, direkte Backend-Zugriffe, Samba-Import nur im benötigten LAN). Minimale Rechte, kontrollierte Updates, Secrets lokal, vertrauenswürdige Images, keine unnötigen privilegierten Container. Keine zusätzliche Firewall-Hardware, VLAN, IDS, SIEM oder Honeypot im Startprofil. Vollständige Host-Kompromittierung bleibt ein Restrisiko. Tailscale ist ein externer Koordinationsdienst, kein Cloud-Dokumentenarchiv. [Fernzugriff](06-fernzugriff.md).
 
