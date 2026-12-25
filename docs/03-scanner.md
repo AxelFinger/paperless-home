@@ -2,7 +2,7 @@
 
 Das [Benutzerhandbuch](https://download4.epson.biz/sec_pubs/es-590w/useg/de/) beschreibt Web Config, Netzwerkordner und Voreinstellungen. Die WLAN-Verbindung bleibt unverändert. Epson Connect zeigte auf dem Referenzgerät „Nicht registriert“; dies belegt keine allgemeine Sperre ausgehender Internetverbindungen.
 
-**Stand:** Samba und ein separates technisches Konto wurden eingerichtet; zwei auf die Profilordner beschränkte Freigaben sind aktiv. Der automatische Start von `smbd` ist mit SSD-Schutz aktiviert; andere Samba-Dienste bleiben maskiert. Beide Geräteprofile und Ziele sind mit synthetischen Scans geprüft. Ein direkt auf USB gescanntes Test-PDF wurde am Computer geöffnet; ein Test bei physisch getrenntem Netzwerk fand nicht statt. Echte Dokumente erst nach ausdrücklicher Freigabe des begrenzten Pilotbetriebs und Bewertung der offenen Risiken importieren.
+**Stand:** Samba und ein separates technisches Konto wurden eingerichtet; zwei auf die Profilordner beschränkte Freigaben sind aktiv. Der automatische Start von `smbd` ist mit SSD-Schutz aktiviert; andere Samba-Dienste bleiben maskiert. Beide Geräteprofile und Ziele sind mit synthetischen Scans geprüft. Ein direkt auf USB gescanntes Test-PDF wurde am Computer geöffnet; ein Test bei physisch getrenntem Netzwerk fand nicht statt. Der Betreiber berichtet, dass der begrenzte Pilotbetrieb mit echten Dokumenten des ersten Kontos läuft; das unabhängige Review bleibt offen.
 
 ## Samba und SSD-Schutz
 
