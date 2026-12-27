@@ -1,0 +1,25 @@
+# Pilotentwurf: Umgebung und bestehende Proxy-Route vor Inbetriebnahme prüfen.
+services:
+  paperless-ki:
+    build: .
+    restart: "no"
+    network_mode: host
+    user: "${PAPERLESS_KI_UID:?UID setzen}:${PAPERLESS_KI_GID:?GID der Austauschgruppe setzen}"
+    environment:
+      PAPERLESS_BASE: http://127.0.0.1:8000
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Private HTTPS-Origin setzen}
+      OLLAMA_BASE: ${OLLAMA_BASE:?Privaten Ollama-Endpunkt setzen}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:8b}
+      ALLOWED_USER_IDS: ${ALLOWED_USER_IDS:?Pilot-Benutzer-ID setzen}
+      INITIAL_ALLOWED_USER_IDS: ${INITIAL_ALLOWED_USER_IDS:-}
+      OLLAMA_LOCAL_VERIFIED: ${OLLAMA_LOCAL_VERIFIED:-0}
+      RESULT_DIR: /results
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - type: bind
+        source: ${RESULT_HOST_PATH:?Bestehenden Austausch-Unterordner setzen}
+        target: /results
+        bind:
+          create_host_path: false

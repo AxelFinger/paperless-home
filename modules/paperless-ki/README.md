@@ -1,0 +1,51 @@
+# Paperless KI
+
+Eine kleine, gesonderte Oberfläche für Analyse, Vorschau und bestätigte Übernahme. Sie verwendet die bestehende Paperless-Sitzung und keine eigene Benutzerverwaltung. Der Pilotentwurf wurde weiterentwickelt; welche Prüfungen bereits auf dem Zielsystem stattgefunden haben, steht im zugehörigen Issue. Die Freigabe zur Verarbeitung echter Dokumente setzt eine erfolgreiche praktische Abnahme voraus.
+
+## Bedienung und Grenzen
+
+- Folgeanalyse verarbeitet ausschließlich eigene Dokumente mit dem vorhandenen Status `System: KI ausstehend`. Die Erstanalyse ist pro Konto separat freizuschalten und für das Pilotkonto zunächst gesperrt: Die frühere Erstanalyse wird nicht wiederholt.
+- Vollständiger OCR-Text wird ohne Aufteilung an das konfigurierte Modell geschickt. Seiten- und Kontextlimit sind einstellbar. Dokumente, die das Seitenlimit oder die konservative Byte-Grenze überschreiten, bleiben unbearbeitet; das ist keine Zusicherung, dass jede Modellimplementierung ihren Kontext korrekt behandelt.
+- Analyseergebnisse werden vor dem Entfernen des KI-Status im Austauschordner gespeichert. `Posteingang` bleibt bis zur bestätigten erfolgreichen Übernahme erhalten. Die Ergebnisdateien können vertrauliche Metadaten enthalten und sind nach Abschluss vom Anwender in den persönlichen Ordner zu verschieben. Nicht während eines aktiven Laufs verschieben. Sie sind nicht automatisch im Paperless-Backup enthalten.
+- Die Importvorschau erlaubt Änderungen und den Ausschluss einzelner Dokumente. Nur bestehende sichtbare Tags und Dokumenttypen sind verwendbar. Neue Korrespondenten werden angezeigt und erst bei bestätigtem Import als persönliche Objekte angelegt. Beim Import wird kein Modell aufgerufen.
+- Die drei vereinbarten Original-Tags werden wiederverwendet; `Original entbehrlich` muss manuell bestätigt werden und ist keine Vernichtungsfreigabe. Bereits gesetzte Original- und Jahres-Tags werden im Vorschlag beibehalten.
+- Die getrennte Funktion für Jahres-Tags benötigt keinen Modellaufruf. Ein vorhandener Jahres-Tag bleibt erhalten. Das gespeicherte Dokumentdatum ist nur ein unverbindlicher Vorschlag; das Ausstellungs- oder Versandjahr muss anhand des Dokuments geprüft und ausdrücklich bestätigt werden. Es werden nur vorhandene Jahres-Tags angeboten und das Paperless-Dokumentdatum wird nicht verändert. Unklare Fälle bleiben unbearbeitet.
+- Der Import ist keine Transaktion. Bereits gespeicherte Dokumente oder neu angelegte Korrespondenten bleiben bei einem Fehler erhalten; `Posteingang` wird erst nach bestätigtem Speichern entfernt. Der Änderungsstand wird vor dem Schreiben geprüft, aber ein gleichzeitiges Bearbeiten zwischen Prüfung und Schreiben kann technisch nicht atomar ausgeschlossen werden. Während des Imports Dokumente nicht parallel bearbeiten.
+- Ein Web-Upload erhält den KI-Status nicht automatisch. Die Anwendung verändert keine Import-Workflows oder Zugriffsrechte. Laufende Sitzungen werden nur vorübergehend im Arbeitsspeicher gehalten; Abmeldung, Sitzungsablauf oder Neustart können einen Lauf unterbrechen.
+
+## Einrichtung auf dem Referenzsystem
+
+Der Dienst setzt die bestehende Paperless- und Docker-Installation, den geprüften SSD-Mount sowie die vorhandene Austauschfreigabe und deren Mountschutz voraus. Der Quellcode liegt im eigens dafür angelegten Austausch-Unterordner `paperless-ki`, die Ergebnisse in dessen Unterordner `results`. Das lokale Verzeichnis `/etc/paperless-ki` ist nur für die Administration lesbar; Konfiguration und Ergebnisse gehören nicht ins Repository.
+
+Die Datei `/etc/paperless-ki/config.env` enthält lokal `PAPERLESS_KI_UID`, `PAPERLESS_KI_GID`, `RESULT_HOST_PATH`, `PUBLIC_ORIGIN`, `OLLAMA_BASE`, `OLLAMA_MODEL`, `ALLOWED_USER_IDS`, `INITIAL_ALLOWED_USER_IDS` und `OLLAMA_LOCAL_VERIFIED`. Die ID-Liste enthält zunächst nur das erste reguläre Paperless-Konto; kein Administratorkonto. `INITIAL_ALLOWED_USER_IDS` bleibt leer. Die UID gehört einem vorhandenen unprivilegierten Systemkonto, die GID der Austauschgruppe. `PUBLIC_ORIGIN` enthält die bestehende private HTTPS-Origin ohne Pfad. `OLLAMA_BASE` ist der numerische private Tailscale-Endpunkt des Laptops. Keine Passwörter oder Paperless-Token in diese Datei eintragen.
+
+Das Image wird ohne zusätzliche Pakete aus dem im Dockerfile gepinnten Python-Basisimage gebaut. Die bereitgestellte `paperless-ki.service` prüft vor jedem Start beide bestehenden Mountschutz-Skripte, bindet den Dienst an den Austausch-Mount und startet den Container ohne Root. Die Docker-Neustartautomatik ist ausgeschaltet, damit sie den Mountschutz nicht umgeht. Der Container lauscht ausschließlich auf `127.0.0.1:8110`; die bestehende private HTTPS-Origin leitet `/ki/` auf diesen Port weiter. Andere Serve-Pfade bleiben erhalten. Die lokale Konfiguration und die Tailscale-Grants müssen vor Änderungen geprüft und lokal gesichert werden.
+
+Nach Anlage des geschützten Ergebnisordners und der lokalen Konfiguration können die vorhandenen Schutzprüfungen, der Build und der Dienst wie folgt ausgeführt werden. Ein bestehendes Zielverzeichnis oder eine bestehende Konfiguration vorher prüfen und nicht überschreiben:
+
+```sh
+sudo /usr/local/libexec/check-home-server-mount
+sudo /usr/local/libexec/check-share-mount exchange
+sudo docker compose --project-directory /srv/shares/austausch/paperless-ki --env-file /etc/paperless-ki/config.env build --pull=false
+sudo install -m 644 /srv/shares/austausch/paperless-ki/paperless-ki.service /etc/systemd/system/paperless-ki.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now paperless-ki.service
+sudo systemctl status paperless-ki.service
+```
+
+Die HTTPS-Route nur ergänzen, nachdem die bestehende Serve-Konfiguration geprüft wurde: `sudo tailscale serve --bg --set-path=/ki/ http://127.0.0.1:8110`. Anschließend alle zuvor vorhandenen Routen und den privaten Status prüfen. Für den geschützten Modellzugang ist auf dem Laptop eine eigene Serve-TCP-Weiterleitung auf Ollamas Loopback-Port sowie ein entsprechend eng begrenzter Tailscale-Grant erforderlich; tatsächliche Gerätekennungen und Adressen bleiben lokal.
+
+Vor echten Dokumenten ist auf dem Ollama-Rechner zu prüfen, dass Cloud-Funktionen dauerhaft deaktiviert sind, der laufende Server dies bestätigt und das konfigurierte Modell lokal vorhanden ist. Die Verbindung vom Pi führt ausschließlich über einen privaten, per Grant auf die beteiligten Geräte und den benötigten TCP-Port beschränkten Tailscale-Serve-Tunnel zum Loopback-Port von Ollama. `OLLAMA_LOCAL_VERIFIED=1` ist eine administrative Freigabe nach diesen Prüfungen, kein automatischer Beweis. Keine öffentlichen Anwendungs- oder Modellports öffnen.
+
+Der bestehende Paperless-Login und CSRF müssen über die tatsächliche HTTPS-Route funktionieren. Aufruf und Import prüfen das angemeldete Konto und den Eigentümer; das zweite Konto bleibt bis zur bewussten Freigabe gesperrt. Die gemeinsamen Ergebnisordner sind von den für die Austauschfreigabe berechtigten Personen lesbar. Nicht autorisierte Benutzer oder Programme auf dem Laptop und kompromittierte Geräte sind durch die Anwendung allein nicht isoliert.
+
+## Betrieb, Tests und Wiederherstellung
+
+```sh
+python -m unittest discover -s tests -v
+node --check static/app.js
+```
+
+Die Tests verwenden synthetische Daten und simulierte Paperless- und Ollama-Endpunkte. Sie ersetzen weder den Browsertest mit echter Sitzung und CSRF noch die gezielte praktische Funktionsprüfung auf dem Zielsystem. Der Anwender startet Analyse und Import getrennt und prüft Vorschläge vor der Übernahme. Keine echten Dokumente zur Fehleranalyse in Protokolle oder das Repository übernehmen.
+
+Zur Wiederherstellung den geprüften Quellcode und die Dienstdatei aus dem Repository bereitstellen, die lokale Konfiguration geschützt neu erstellen oder aus einer gesonderten geschützten Sicherung wiederherstellen und die tatsächlichen Werte sowie die aktuelle private Serve- und Grant-Konfiguration prüfen. **Die Aufnahme der neuen lokalen Konfiguration in das bestehende Backup ist noch nicht geprüft.** Nach erfolgreicher Mountprüfung Image und Dienst erneut einrichten. Eine Wiederherstellung der Ergebnisdateien erfordert deren eigene Sicherung; aus Paperless-Dokumenten allein lassen sich nicht bestätigte Vorschläge nicht rekonstruieren. Bestehende Paperless-Volumes und -Workflows bleiben unverändert.
