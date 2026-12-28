@@ -89,7 +89,34 @@ class Tests(unittest.TestCase):
   f=Fake();f.doc['tags']=[3,6];j={'id':'abcd','user':10,'state':'running','done':0,'skipped':0,'total':0,'current':None,'errors':[]}
   answer={'done':True,'done_reason':'stop','prompt_eval_count':100,'response':'{"title":"Wasser","date":null,"document_type":"Gebührenbescheid","tags":["Wasser"],"correspondent":"Gemeinde"}'}
   with tempfile.TemporaryDirectory() as d,patch.object(app,'OUT',pathlib.Path(d)),patch.object(app,'request_json',return_value=answer) as ollama,patch.object(f,'call',side_effect=core.Problem('Netzwerk')):
-   app.run_job(j,'pending',10,40960,'qwen3:8b',f);self.assertEqual(j['state'],'error');self.assertEqual(ollama.call_count,1);self.assertTrue(list(pathlib.Path(d).rglob('ergebnisse.json')));self.assertIn('Status ungewiss',j['errors'][0]['reason'])
+   app.run_job(j,'pending',10,40960,'qwen3:8b',f);self.assertEqual(j['state'],'error');self.assertEqual(ollama.call_count,1);self.assertTrue(list(pathlib.Path(d).rglob('ergebnisse.json')));self.assertIn('Status-Tag ist noch vorhanden',j['errors'][0]['reason'])
+ def test_status_http_error_after_commit_saves_current_baseline_and_stops(self):
+  f=Fake();f.doc['tags']=[3,6];j={'id':'abcd','user':10,'state':'running','done':0,'skipped':0,'total':0,'current':None,'errors':[]}
+  answer={'done':True,'done_reason':'stop','prompt_eval_count':100,'response':'{"title":"Wasser","date":null,"document_type":"Gebührenbescheid","tags":["Wasser"],"correspondent":"Gemeinde"}'}
+  original=f.call
+  def committed_then_fails(*args,**kwargs):
+   original(*args,**kwargs)
+   raise core.Problem('HTTP 500 bei /api/documents/1/; bitte Rechte und Server prüfen')
+  with tempfile.TemporaryDirectory() as d,patch.object(app,'OUT',pathlib.Path(d)),patch.object(app,'request_json',return_value=answer),patch.object(f,'call',side_effect=committed_then_fails):
+   app.run_job(j,'pending',10,40960,'qwen3:8b',f)
+   result=__import__('json').loads(next(pathlib.Path(d).rglob('ergebnisse.json')).read_text(encoding='utf-8'))
+   log=__import__('json').loads(next(pathlib.Path(d).rglob('protokoll.json')).read_text(encoding='utf-8'))
+   self.assertEqual(j['state'],'error');self.assertEqual(j['saved'],1);self.assertEqual(j['done'],0)
+   self.assertEqual(result['items'][0]['baseline']['modified'],f.doc['modified']);self.assertNotIn(6,f.doc['tags'])
+   self.assertEqual(log['failure']['status'],'entfernt');self.assertEqual(log['failure']['http_status'],500)
+   self.assertIn('HTTP 500',j['errors'][0]['reason']);self.assertNotIn('/api/',str(log))
+ def test_status_http_error_does_not_hide_unrelated_changes(self):
+  f=Fake();f.doc['tags']=[3,6];j={'id':'abcd','user':10,'state':'running','done':0,'skipped':0,'total':0,'current':None,'errors':[]}
+  answer={'done':True,'done_reason':'stop','prompt_eval_count':100,'response':'{"title":"Wasser","date":null,"document_type":"Gebührenbescheid","tags":["Wasser"],"correspondent":"Gemeinde"}'}
+  original=f.call
+  def changes_then_fails(*args,**kwargs):
+   original(*args,**kwargs);f.doc['title']='Andere Änderung'
+   raise core.Problem('HTTP 500 bei /api/documents/1/')
+  with tempfile.TemporaryDirectory() as d,patch.object(app,'OUT',pathlib.Path(d)),patch.object(app,'request_json',return_value=answer),patch.object(f,'call',side_effect=changes_then_fails):
+   app.run_job(j,'pending',10,40960,'qwen3:8b',f)
+   result=__import__('json').loads(next(pathlib.Path(d).rglob('ergebnisse.json')).read_text(encoding='utf-8'))
+   self.assertEqual(result['items'][0]['baseline']['modified'],DOC['modified'])
+   self.assertEqual(j['failure']['baseline'],'erneut_pruefen')
  def test_preview_flags_changed_document(self):
   f=Fake();data={'schema':'paperless-ki/1','owner':10,'items':[{'id':1,'owner':10,'baseline':{'modified':'old'},'proposal':{'issues':[]}}]}
   result=app.make_preview(f,10,data);self.assertIn('seit der Analyse geändert',result['items'][0]['proposal']['issues'][0])
