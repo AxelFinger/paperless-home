@@ -23,17 +23,19 @@ $('analysis-form').addEventListener('submit',async e=>{
  e.preventDefault();if(state.busy)return;
  const mode=$('mode').value;
  if(mode==='initial'&&!confirm('Erstanalyse: Alle eigenen Dokumente werden unabhängig vom KI-Status analysiert. Fortfahren?'))return;
- try { const r=await api('analyze',{mode,model:$('model').value,max_pages:Number($('pages').value),context:Number($('context').value)});state.job=r.job;sessionStorage.setItem('paperless-ki-job',r.job);state.busy=true;$('start').disabled=true;$('progress').hidden=false;poll(); }
+ try { const r=await api('analyze',{mode,model:$('model').value,max_pages:Number($('pages').value),context:Number($('context').value),document_id:$('document-id').value?Number($('document-id').value):null});state.job=r.job;sessionStorage.setItem('paperless-ki-job',r.job);state.busy=true;$('start').disabled=true;$('progress').hidden=false;poll(); }
  catch(err){notice(err.message);}
 });
 async function poll(){
  if(!state.job)return;
- try{const j=await api('jobs/'+state.job);$('progress').hidden=false;const completed=j.done+j.skipped;$('progress-title').textContent=j.state==='running'?'Analyse läuft':j.state==='done'?'Analyse abgeschlossen':'Analyse abgebrochen';$('progress-count').textContent=`${completed} / ${j.total} · ${j.done} erfolgreich`; $('progress-bar').max=Math.max(j.total,1);$('progress-bar').value=completed;
+ try{const j=await api('jobs/'+state.job);$('progress').hidden=false;const completed=j.done+j.skipped;$('progress-title').textContent=j.state==='running'?'Analyse läuft':j.state==='done'?'Analyse abgeschlossen':'Analyse abgebrochen';$('progress-count').textContent=`${completed} / ${j.total} · ${j.done} abgeschlossen · ${j.saved||0} gespeichert · ${j.deferred||0} zurückgestellt · ${j.failed||0} fehlgeschlagen · Wachhalten: ${j.wake||'wird vorbereitet'}`; $('progress-bar').max=Math.max(j.total,1);$('progress-bar').value=completed;
  $('progress-detail').textContent=(j.current?`Dokument-ID ${j.current} wird verarbeitet. `:'')+(j.folder?`Ergebnisordner im Austausch: ${j.folder}`:'');
- const errors=$('errors');errors.replaceChildren();for(const x of j.errors||[])errors.append(el('li',`${x.id?'ID '+x.id+': ':''}${x.reason}`));
+ const errors=$('errors');errors.replaceChildren();for(const x of j.errors||[])errors.append(el('li',`${x.id?'ID '+x.id+': ':''}${x.category?x.category+': ':''}${x.reason}`));
+ $('cancel').hidden=j.state!=='running';$('cancel').disabled=!!j.cancel_requested;
  if(j.state==='running'){state.busy=true;$('start').disabled=true;setTimeout(poll,3000);}else{state.busy=false;$('start').disabled=false;sessionStorage.removeItem('paperless-ki-job');state.job=null;notice(j.state==='done'?`Analyse beendet: ${j.done} erfolgreich, ${j.skipped} zurückgestellt oder fehlgeschlagen.`:'Analyse abgebrochen. Bereits gespeicherte Ergebnisse prüfen.',j.state==='done');}}
  catch(err){state.busy=false;$('start').disabled=false;notice('Laufstatus nicht erreichbar: '+err.message+'. Bereits gespeicherte Ergebnisse bleiben im Austauschordner.');}
 }
+$('cancel').addEventListener('click',async()=>{if(!state.job)return;try{await api('jobs/'+state.job+'/cancel',{});$('cancel').disabled=true;notice('Anhalten angefordert. Die laufende Modellanfrage wird zunächst beendet; gespeicherte Ergebnisse bleiben erhalten.');}catch(err){notice(err.message);}});
 $('file').addEventListener('change',async e=>{
  const file=e.target.files[0];if(!file)return;
  try{if(file.size>8*1024*1024)throw Error('Datei ist größer als 8 MiB');const data=JSON.parse(await file.text());state.preview=await api('preview',data);renderRecords();notice(`${state.preview.items.length} Dokumente geladen. Änderungen können vor dem Import bearbeitet werden.`,true);}
@@ -70,8 +72,8 @@ $('review').addEventListener('click',()=>{
 $('back-edit').addEventListener('click',()=>{$('summary').hidden=true;$('preview-actions').hidden=false;});
 $('confirm-import').addEventListener('click',async()=>{
  const button=$('confirm-import');button.disabled=true;
-  try{const result=await api('import',{items:state.confirmedItems});if(result.partial){notice(`Import gestoppt bei ID ${result.failed_id}: ${result.error}. Bereits übernommen: ${result.imported.join(', ')||'keine'}. Das aktuelle Dokument oder ein neuer Korrespondent kann bereits geändert sein; bitte prüfen.`);}else{notice(`${result.imported.length} Dokumente übernommen und überprüft.`,true);$('summary').hidden=true;$('records').replaceChildren();$('preview-actions').hidden=true;state.edits=[];}}
- catch(err){notice('Import fehlgeschlagen: '+err.message+'. Bereits übernommene Dokumente können bestehen bleiben.');}finally{button.disabled=false;}
+  try{const result=await api('import',{items:state.confirmedItems});if(result.partial){notice(`Import gestoppt bei ID ${result.failed_id}: ${result.error}. Bereits übernommen: ${result.imported.join(', ')||'keine'}. Aktuelles Dokument und neue Korrespondenten prüfen; Datei erneut laden und bereits übernommene Dokumente ausschließen.`);$('summary').hidden=true;$('records').replaceChildren();$('preview-actions').hidden=true;$('file').value='';state.edits=[];}else{notice(`${result.imported.length} Dokumente übernommen und überprüft.`,true);$('summary').hidden=true;$('records').replaceChildren();$('preview-actions').hidden=true;state.edits=[];}}
+ catch(err){notice('Importantwort fehlt: '+err.message+'. Bereits übernommene Dokumente prüfen; Datei erneut laden und diese ausschließen.');$('summary').hidden=true;$('records').replaceChildren();$('preview-actions').hidden=true;$('file').value='';state.edits=[];}finally{button.disabled=false;}
 });
 $('load-years').addEventListener('click',async()=>{
  try{const data=await api('year-preview',{});state.yearEdits=[];const root=$('year-records');root.replaceChildren();$('year-summary').hidden=true;

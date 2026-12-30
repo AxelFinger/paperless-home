@@ -25,6 +25,14 @@ def unique_by_name(items, name):
 def by_id(items):
     return {x['id']: x for x in items}
 
+def proposal_match(items, name, issues, label):
+    """Never choose between same-named visible objects automatically."""
+    matches=[x for x in items if x.get('name','').casefold()==name.casefold()]
+    if len(matches)>1:
+        issues.append(label+' ist mehrfach vorhanden; manuell auswählen')
+        return None, True
+    return (matches[0] if matches else None), False
+
 def year_from_ocr(value, content):
     """Return a year only for one unambiguous numeric date matching the proposal."""
     if not value or not isinstance(content, str): return None
@@ -47,18 +55,18 @@ def model_result(raw, tags, types, correspondents, content='', current_tags=()):
     need(isinstance(raw_tags, list) and all(isinstance(t, str) for t in raw_tags), 'KI-Tags ungültig')
     need(len(raw_tags) <= 3, 'Mehr als drei KI-Tags')
     available_tags = [t for t in tags if t['name'] != INBOX and not t['name'].startswith(SPECIAL_PREFIX) and not YEAR.fullmatch(t['name']) and t['name'] != ORIGINALS[2]]
-    chosen = []
+    chosen = []; matched = []
     issues = []
     for tag in raw_tags:
-        hit = unique_by_name(available_tags, tag.strip())
+        hit, ambiguous = proposal_match(available_tags, tag.strip(), issues, 'Tag')
         if hit and hit['id'] not in chosen:
-            chosen.append(hit['id'])
-        elif not hit:
+            chosen.append(hit['id']); matched.append(hit['id'])
+        elif not hit and not ambiguous:
             issues.append('Unbekannter Tag: ' + tag[:128])
     dtype = raw.get('document_type')
     need(dtype is None or isinstance(dtype, str), 'Dokumenttyp ungültig')
-    hit = unique_by_name(types, dtype.strip()) if dtype else None
-    if dtype and not hit:
+    hit, type_ambiguous = proposal_match(types, dtype.strip(), issues, 'Dokumenttyp') if dtype else (None,False)
+    if dtype and not hit and not type_ambiguous:
         issues.append('Unbekannter Dokumenttyp: ' + dtype[:128])
     if not dtype:
         issues.append('Dokumenttyp nicht erkannt')
@@ -66,7 +74,7 @@ def model_result(raw, tags, types, correspondents, content='', current_tags=()):
     need(corr is None or isinstance(corr, str), 'Korrespondent ungültig')
     corr = corr.strip() if corr else ''
     need(len(corr) <= 128, 'Korrespondent zu lang')
-    corr_hit = unique_by_name(correspondents, corr) if corr else None
+    corr_hit, corr_ambiguous = proposal_match(correspondents, corr, issues, 'Korrespondent') if corr else (None,False)
     created = raw.get('date')
     if created:
         try: date.fromisoformat(created)
@@ -80,7 +88,7 @@ def model_result(raw, tags, types, correspondents, content='', current_tags=()):
     if existing_original:
         chosen.extend(t['id'] for t in existing_original if t['id'] not in chosen)
     else:
-        proposed_ids=raw_ids(raw_tags, available_tags)
+        proposed_ids=matched
         suggested=[t for t in available_tags if t['name'] in ORIGINALS[:2] and t['id'] in proposed_ids]
         if len(suggested)==1: chosen.append(suggested[0]['id'])
         elif len(suggested)>1: issues.append('Mehrere Original-Tags vorgeschlagen')
@@ -89,20 +97,13 @@ def model_result(raw, tags, types, correspondents, content='', current_tags=()):
     else:
         year=year_from_ocr(created,content)
         if year:
-            tag=unique_by_name(tags,year)
+            tag, year_ambiguous=proposal_match(tags,year,issues,'Jahres-Tag')
             if tag: chosen.append(tag['id']); issues.append('Ausstellungsdatum und Jahres-Tag manuell prüfen')
-            else: issues.append('Passender Jahres-Tag nicht vorhanden')
+            elif not year_ambiguous: issues.append('Passender Jahres-Tag nicht vorhanden')
         else: issues.append('Ausstellungsjahr nicht eindeutig')
     return {'title': title.strip(), 'date': created, 'document_type': hit['id'] if hit else None,
             'tags': chosen, 'correspondent': corr_hit['id'] if corr_hit else None,
-            'new_correspondent': corr if corr and not corr_hit else '', 'issues': issues}
-
-def raw_ids(names, available):
-    result=[]
-    for name in names:
-        hit=unique_by_name(available,name.strip())
-        if hit: result.append(hit['id'])
-    return result
+            'new_correspondent': corr if corr and not corr_hit and not corr_ambiguous else '', 'issues': issues}
 
 def validate_item(doc, edited, catalog, owner):
     need(doc.get('owner') == owner and doc.get('id') == edited.get('id'), 'Fremdes oder ungültiges Dokument')

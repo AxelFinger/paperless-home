@@ -21,9 +21,17 @@ class Fake:
   raise AssertionError(path)
 
 class Tests(unittest.TestCase):
+ def setUp(self):
+  self.wake=patch('app.WakeGuard'); self.wake.start(); self.addCleanup(self.wake.stop)
  def test_model_only_existing(self):
   p=core.model_result({'title':'Wasser','date':'2021-02-01','document_type':'Gebührenbescheid','tags':['Wasser','Unsinn'],'correspondent':'Neue Gemeinde'},CAT['tags'],CAT['types'],CAT['correspondents'])
   self.assertEqual(p['tags'],[5]);self.assertEqual(p['document_type'],9);self.assertEqual(p['new_correspondent'],'Neue Gemeinde');self.assertTrue(p['issues'])
+ def test_ambiguous_metadata_is_not_automatically_selected_or_created(self):
+  tags=copy.deepcopy(CAT['tags'])+[{'id':99,'name':'2021'},{'id':98,'name':'Wasser'}]
+  corr=copy.deepcopy(CAT['correspondents'])+[{'id':97,'name':'Gemeinde'}]
+  p=core.model_result({'title':'Test','date':'2021-02-01','document_type':'Gebührenbescheid','tags':['Wasser'],'correspondent':'Gemeinde'},tags,CAT['types'],corr,'01.02.2021',[])
+  self.assertNotIn(5,p['tags']);self.assertNotIn(98,p['tags']);self.assertNotIn(31,p['tags']);self.assertNotIn(99,p['tags'])
+  self.assertIsNone(p['correspondent']);self.assertEqual(p['new_correspondent'],'');self.assertGreaterEqual(len(p['issues']),3)
  def test_year_suggestion_requires_unambiguous_evidenced_date(self):
   raw={'title':'Wasser','date':'2022-01-02','document_type':'Gebührenbescheid','tags':['Wasser','Original prüfen'],'correspondent':'Gemeinde'}
   p=core.model_result(raw,CAT['tags'],CAT['types'],CAT['correspondents'],'Datum 02.01.2022',[])
@@ -81,6 +89,38 @@ class Tests(unittest.TestCase):
   answer={'done':True,'done_reason':'stop','prompt_eval_count':100,'response':'{"title":"Wasser","date":"2021-02-01","document_type":"Gebührenbescheid","tags":["Wasser"],"correspondent":"Gemeinde"}'}
   with tempfile.TemporaryDirectory() as d,patch.object(app,'OUT',pathlib.Path(d)),patch.object(app,'request_json',return_value=answer) as ollama:
    app.run_job(j,'pending',10,40960,'qwen3:8b',f);self.assertEqual(j['done'],1);self.assertEqual(ollama.call_count,1);self.assertEqual(f.doc['tags'],[3]);self.assertTrue(list(pathlib.Path(d).rglob('ergebnisse.json')))
+ def test_wake_loss_after_model_saves_without_removing_pending(self):
+  f=Fake();f.doc['tags']=[3,6];j={'id':'abcd','user':10,'state':'running','done':0,'skipped':0,'total':0,'current':None,'errors':[]}
+  answer={'done':True,'done_reason':'stop','prompt_eval_count':100,'response':'{"title":"Wasser","date":null,"document_type":"Gebührenbescheid","tags":["Wasser"],"correspondent":"Gemeinde"}'}
+  app.WakeGuard.return_value.ensure.side_effect=[None,None,app.WakeError('Wachhalten verloren')]
+  with tempfile.TemporaryDirectory() as d,patch.object(app,'OUT',pathlib.Path(d)),patch.object(app,'request_json',return_value=answer):
+   app.run_job(j,'pending',10,40960,'qwen3:8b',f)
+   self.assertEqual(j['state'],'error');self.assertEqual(j['saved'],1);self.assertIn(6,f.doc['tags']);self.assertTrue(list(pathlib.Path(d).rglob('ergebnisse.json')))
+ def test_wake_loss_during_invalid_answer_cannot_be_reported_as_done(self):
+  f=Fake();f.doc['tags']=[3,6];j={'id':'abcd','user':10,'state':'running','done':0,'skipped':0,'total':0,'current':None,'errors':[]}
+  answer={'done':True,'done_reason':'stop','prompt_eval_count':100,'response':'{"title":"","tags":[]}'}
+  app.WakeGuard.return_value.ensure.side_effect=[None,None,app.WakeError('Wachhalten verloren')]
+  with tempfile.TemporaryDirectory() as d,patch.object(app,'OUT',pathlib.Path(d)),patch.object(app,'request_json',return_value=answer):
+   app.run_job(j,'pending',10,40960,'qwen3:8b',f);self.assertEqual(j['state'],'error');self.assertIn(6,f.doc['tags']);self.assertEqual(j['failed'],1)
+ def test_cancel_before_model_preserves_pending(self):
+  f=Fake();f.doc['tags']=[3,6];j={'id':'abcd','user':10,'state':'running','done':0,'skipped':0,'total':0,'current':None,'errors':[],'cancel_requested':True}
+  with tempfile.TemporaryDirectory() as d,patch.object(app,'OUT',pathlib.Path(d)),patch.object(app,'request_json') as ollama:
+   app.run_job(j,'pending',10,40960,'qwen3:8b',f);self.assertEqual(j['state'],'error');self.assertIn(6,f.doc['tags']);ollama.assert_not_called()
+ def test_selected_id_never_processes_other_pending_documents(self):
+  f=Fake();f.doc['tags']=[3,6];j={'id':'abcd','user':10,'state':'running','done':0,'skipped':0,'total':0,'current':None,'errors':[],'only_id':2}
+  with tempfile.TemporaryDirectory() as d,patch.object(app,'OUT',pathlib.Path(d)),patch.object(app,'request_json') as ollama:
+   app.run_job(j,'pending',10,40960,'qwen3:8b',f);self.assertEqual(j['state'],'error');self.assertIn(6,f.doc['tags']);ollama.assert_not_called()
+ def test_model_connection_failure_stops_without_changing_status(self):
+  f=Fake();f.doc['tags']=[3,6];j={'id':'abcd','user':10,'state':'running','done':0,'skipped':0,'total':0,'current':None,'errors':[]}
+  with tempfile.TemporaryDirectory() as d,patch.object(app,'OUT',pathlib.Path(d)),patch.object(app,'request_json',side_effect=core.Problem('Verbindung fehlgeschlagen')):
+   app.run_job(j,'pending',10,40960,'qwen3:8b',f);self.assertEqual(j['state'],'error');self.assertIn(6,f.doc['tags']);self.assertEqual(f.calls,[])
+ def test_existing_result_is_deferred_without_model_or_status_write(self):
+  f=Fake();f.doc['tags']=[3,6];j={'id':'abcd','user':10,'state':'running','done':0,'skipped':0,'total':0,'current':None,'errors':[]}
+  with tempfile.TemporaryDirectory() as d,patch.object(app,'OUT',pathlib.Path(d)),patch.object(app,'request_json') as ollama:
+   old=pathlib.Path(d)/'10'/'old'/'ergebnisse.json';old.parent.mkdir(parents=True)
+   old.write_text(__import__('json').dumps({'schema':'paperless-ki/1','owner':10,'items':[{'id':1,'owner':10}]}))
+   before=old.read_bytes();app.run_job(j,'pending',10,40960,'qwen3:8b',f)
+   self.assertEqual(j['deferred'],1);self.assertIn(6,f.doc['tags']);self.assertEqual(f.calls,[]);self.assertEqual(old.read_bytes(),before);ollama.assert_not_called()
  def test_cloud_model_and_public_endpoint_rejected(self):
   with self.assertRaises(core.Problem):app.add_job({'id':10},'pending',10,40960,'example:cloud',Fake())
   with tempfile.TemporaryDirectory() as d,patch.object(app,'PAPERLESS','http://127.0.0.1:8000'),patch.object(app,'ORIGIN','https://example.test'),patch.object(app,'OLLAMA','https://8.8.8.8:11434'),patch.object(app,'ALLOWED',{10}),patch.object(app,'OUT',pathlib.Path(d)):
@@ -124,5 +164,5 @@ class Tests(unittest.TestCase):
   for changes in ({'page_count':11},{'content':''}):
    f=Fake();f.doc.update(changes);f.doc['tags']=[3,6];j={'id':'abc','user':10,'state':'running','done':0,'skipped':0,'total':0,'current':None,'errors':[]}
    with tempfile.TemporaryDirectory() as d,patch.object(app,'OUT',pathlib.Path(d)),patch.object(app,'request_json') as ollama:
-    app.run_job(j,'pending',10,40960,'qwen3:8b',f);self.assertEqual(j['skipped'],1);self.assertEqual(f.doc['tags'],[3,6]);ollama.assert_not_called()
+    app.run_job(j,'pending',10,40960,'qwen3:8b',f);self.assertEqual(j['skipped'],1);self.assertEqual(j['deferred'],1);self.assertEqual(f.doc['tags'],[3,6]);ollama.assert_not_called()
 if __name__=='__main__':unittest.main()
