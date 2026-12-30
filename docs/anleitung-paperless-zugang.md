@@ -1,59 +1,73 @@
-# So öffnest du deine Dokumente
+# Dokumente und Netzlaufwerke im Alltag
 
-Diese Anleitung führt dich einmalig durch die Einrichtung auf deinem Windows-Computer. Wenn du nicht weiterkommst, bitte die Person um Hilfe, die dir diese Anleitung gegeben hat. Gib ihr keine Passwörter oder Bestätigungscodes.
+Diese Anleitung gilt für beide persönlichen Konten. Wenn etwas nicht klappt, hilft die Person, die den Server betreut. **Passwörter und Bestätigungscodes niemals weitergeben.**
 
-**Deine persönlichen Angaben erhältst du getrennt von dieser allgemeinen Anleitung:**
+Du erhältst deine eigenen Angaben getrennt von dieser Anleitung: die Paperless-Adresse, deinen Paperless-Benutzernamen, die Adresse der Netzlaufwerk-Passwortseite sowie die Namen oder Adressen deines persönlichen Laufwerks und des Austauschs. Frage bei Bedarf auch nach deinem Scannerprofil. Die Angaben gehören nicht in dieses öffentliche Beispiel.
 
-- Dein einmaliger Einladungslink: <EINLADUNGSLINK>
-- Deine Paperless-Adresse: <PAPERLESS_ADRESSE>
-- Dein Paperless-Benutzername: `PAPERLESS_BENUTZER`
-- Adresse zum Ändern des Netzlaufwerk-Passworts: <NETZLAUFWERK_ADRESSE>
+Es gibt drei verschiedene Zugänge: das Konto deines **Tailscale-Anmeldedienstes**, dein **Paperless-Konto** und dein **Netzlaufwerk-Konto**. Eine Passwortänderung bei einem davon ändert die anderen Passwörter nicht.
 
-## Der Weg zu deinen Dokumenten
+## 1. Tailscale verbinden
 
-```text
-[Tailscale verbinden]  →  [Paperless im Browser öffnen]  →  [bei Paperless anmelden]
-       Schutz                 Webseite                    eigene Dokumente
-```
+1. Öffne auf deinem Computer **Tailscale**. Unter Windows findest du das Symbol rechts unten neben der Uhr, gegebenenfalls hinter dem Pfeil **^**.
+2. Wähle bei Bedarf **Log in** oder **Anmelden** und melde dich mit deinem eigenen Tailscale-Konto an. Wähle das Netzwerk aus deiner Einladung.
+3. Wähle, falls angezeigt, **Connect** oder **Verbinden**. **Connected** oder **Verbunden** zeigt, dass die Verbindung steht. Die betreuende Person muss Mitgliedschaft, Gerät und benötigte Zugriffe freigeben.
 
-## 1. Einladung öffnen und eigenes Konto verwenden
+Wenn du noch keine Einladung oder kein freigegebenes Gerät hast, bitte die betreuende Person um Hilfe. Tailscale kann auf Windows nach Rücksprache von der [offiziellen Downloadseite](https://tailscale.com/download/windows) installiert werden; eventuell ist eine Administratorbestätigung erforderlich. Die zusätzliche Zwei-Faktor-Bestätigung beim eigenen Anmeldedienst wird empfohlen.
 
-1. Öffne den **Einladungslink** oben im Browser. Teile ihn nicht mit anderen Personen. Er kann einmal verwendet werden; unbenutzte Einladungen verfallen nach 30 Tagen.
-2. Wähle auf der Tailscale-Seite einen eigenen Anmeldedienst, zum Beispiel dein vorhandenes Google- oder Microsoft-Konto, falls angeboten. Melde dich dort mit **deinem eigenen** Konto an. Falls du noch keines hast, erstelle zunächst eines. Verwende nicht das Konto einer anderen Person.
-3. Wir empfehlen dir, bei deinem Anmeldedienst die **Zwei-Faktor-Authentifizierung** einzurichten. Sie ist für dein Konto freiwillig und kann auch „Bestätigung in zwei Schritten“ heißen. Folge bei Bedarf den Anweisungen deines Anmeldedienstes. Gib niemandem dein Passwort oder deine Bestätigungscodes.
-4. Folge der Einladung auf dem Bildschirm. Sage danach der Person Bescheid, die dir den Link gegeben hat: Deine Mitgliedschaft muss administrativ freigegeben werden. Warte auf deren Rückmeldung. **Erfolg:** Die Einladung wurde angenommen und deine Mitgliedschaft bestätigt. Bis dahin sind die Dokumente noch nicht erreichbar.
+## 2. Paperless öffnen
 
-## 2. Tailscale auf dem Windows-Computer verbinden
+1. Öffne bei verbundenem Tailscale deine **Paperless-Adresse** im Browser.
+2. Gib deinen persönlichen Paperless-Benutzernamen und dein Paperless-Passwort ein und klicke **Anmelden**. Die Startseite erscheint.
+3. Speichere die Seite bei Bedarf mit **Strg + D** als Lesezeichen. Öffne sie später über dieses Lesezeichen.
+4. Für eine Passwortänderung öffne oben rechts dein Benutzermenü und **Mein Profil** beziehungsweise **Profil**. Wähle die Passwortänderung und speichere sie. Bezeichnungen können je nach Spracheinstellung leicht abweichen.
 
-5. Ist Tailscale schon installiert, öffne das Windows-Startmenü und suche nach **Tailscale**. Andernfalls öffne nach Rücksprache mit der Person, die deinen Computer betreut, [tailscale.com/download/windows](https://tailscale.com/download/windows). Wähle **Download**, öffne die heruntergeladene Datei und folge der Installation. Falls Windows eine Administratorbestätigung verlangt, bitte um Hilfe.
-6. Öffne **Tailscale**. Klicke gegebenenfalls unten rechts neben der Uhr auf den kleinen Pfeil **^**, um weitere Symbole zu sehen. Klicke auf das Tailscale-Symbol und wähle **Log in** beziehungsweise **Anmelden**.
-7. Melde dich im geöffneten Browser mit demselben eigenen Konto wie bei der Einladung an. Bestätige gegebenenfalls die Rückfrage, dass Tailscale geöffnet werden darf. Falls mehrere Netzwerke angeboten werden, wähle das Netzwerk aus deiner Einladung.
-8. Sage der betreuenden Person Bescheid, sobald der Computer angemeldet ist: Auch dein Gerät muss administrativ freigegeben werden. Warte auf die Bestätigung. Klicke danach erneut auf das Tailscale-Symbol. Es sollte **Connected** beziehungsweise **Verbunden** anzeigen. **Erfolg:** Tailscale zeigt eine bestehende Verbindung; anschließend muss auch dein Zugriff auf die Dienste freigegeben sein.
+## 3. Dokument einscannen
 
-## 3. Paperless öffnen
+1. Lege das Papier in den Scanner ein.
+2. Wähle auf dem Startbildschirm **dein eigenes Scannerprofil**. Der Scan startet bei eingerichtetem Schnellversand unmittelbar.
+3. Warte die Erfolgsmeldung ab und öffne anschließend Paperless. Die Verarbeitung und Texterkennung können etwas dauern; prüfe den Posteingang.
+4. Kontrolliere, ob das Dokument lesbar ist und zu deinem Konto gehört. Bewahre das Papieroriginal auf, bis du selbst über seine Aufbewahrung entschieden hast. Ein Hinweis oder Tag ist keine automatische Erlaubnis zur Vernichtung.
 
-9. Öffne im Browser deine **Paperless-Adresse** von oben. Es erscheint die Paperless-Anmeldeseite.
-10. Gib deinen **Paperless-Benutzernamen** und dein bestehendes **Paperless-Passwort** ein. Klicke auf **Anmelden**. **Erfolg:** Du siehst deine Paperless-Startseite. Deine vorhandenen Dokumente erscheinen dort, sobald welche für dich hinterlegt sind.
-11. Möchtest du dein Paperless-Passwort ändern, öffne oben rechts das Benutzermenü und wähle **Mein Profil** beziehungsweise **Profil**. Wähle dort die Passwortänderung, gib das bisherige und das neue Passwort ein und speichere. Die genaue Bezeichnung kann je nach Spracheinstellung leicht abweichen.
-12. Speichere Paperless als Lesezeichen: Drücke auf der geöffneten Paperless-Seite **Strg + D**, bestätige gegebenenfalls den Namen und klicke **Fertig**. Beim nächsten Mal kannst du das Lesezeichen auswählen.
+Die Profilauswahl ordnet den Scan einem Konto zu; sie prüft nicht, wer vor dem Gerät steht. Falls der Scan nicht erscheint, bitte die Administration um Hilfe. Bei Ausfall des Servers kann am Scanner über **Speichergerät** ein PDF auf einen eingesteckten USB-Stick gescannt werden. Später meldest du dich bei Paperless an, lädst die Datei bewusst selbst hoch und prüfst das Ergebnis.
 
-## 4. Passwort für das Netzlaufwerk ändern
+## 4. Dokumente finden und bearbeiten
 
-13. Öffne bei verbundenem Tailscale die **Adresse zum Ändern des Netzlaufwerk-Passworts** von oben.
-14. Wähle dein eigenes Konto. Gib dein **bisheriges Netzlaufwerk-Passwort** ein und danach zweimal dein neues Passwort. Es muss mindestens 15 Zeichen lang sein; Zeilenumbrüche sind nicht erlaubt. Klicke **Passwort ändern**. **Erfolg:** Die Seite bestätigt die Änderung. Probiere das neue Passwort beim nächsten Zugriff auf dein Netzlaufwerk aus.
-15. Wird angezeigt, dass das Ergebnis unklar ist, probiere erst das bisherige und anschließend das neue Passwort. Bitte andernfalls um Hilfe, ohne Passwörter weiterzugeben.
+1. Gib einen Suchbegriff in die Suche von Paperless ein und starte die Suche. Du kannst auch die Dokumentenliste und ihre Filter verwenden.
+2. Wähle ein Dokument, um es zu öffnen. Prüfe bei Bedarf Datum, Titel, Korrespondent, Dokumenttyp und Tags; ändere deine eigenen Angaben und speichere sie.
+3. Wenn du das Dokument geprüft hast, kannst du den Tag **Posteingang** entfernen. Bei unklaren Angaben lasse es zur späteren Prüfung dort.
+4. Dokumente des anderen Kontos erscheinen nur, wenn sie gezielt für dich freigegeben wurden. Wird ein erwartetes Dokument nicht angezeigt, frage die betreuende Person nach der Freigabe.
 
-## Drei verschiedene Passwörter
+Für eine gespeicherte Ansicht stelle Suche und Filter in der Dokumentenliste ein. Wähle die Funktion zum **Speichern der Ansicht**, vergib einen Namen und bestätige. Danach kannst du die Ansicht erneut auswählen. Die genaue Schaltflächenbezeichnung kann je nach Spracheinstellung abweichen.
 
-- **Anmeldedienst für Tailscale:** schützt dein persönliches Konto beim gewählten Anbieter; dort kannst du die empfohlene Zwei-Faktor-Authentifizierung einrichten.
-- **Paperless:** öffnet deine Dokumente in der Paperless-Webseite.
-- **Netzlaufwerk:** öffnet deine Dateien im Windows-Datei-Explorer. Die Änderung auf der Netzlaufwerk-Seite ändert die anderen beiden Passwörter nicht.
+## 5. Persönliches Netzlaufwerk und Austausch öffnen
+
+1. Öffne im eigenen Netzwerk den Windows-**Datei-Explorer**.
+2. Gib die von der Administration mitgeteilte Adresse deines persönlichen Laufwerks oben in die Adressleiste ein und bestätige. Für gemeinsame Dateien öffne stattdessen die Adresse des **Austauschs**.
+3. Falls Windows fragt, gib deinen persönlichen Netzlaufwerk-Benutzernamen und das zugehörige Passwort ein. Dein persönliches Laufwerk ist für dein Konto; im Austausch können beide Personen Dateien lesen und ändern.
+4. Wenn gewünscht, wähle unter **Dieser PC → Netzlaufwerk verbinden** einen Laufwerksbuchstaben und trage die mitgeteilte Adresse ein.
+
+Die Freigaben sind im lokalen Netz eingerichtet. Für einen Zugriff von außerhalb ist zusätzlich ein tatsächlich eingerichteter und freigegebener Zugangsweg nötig; eine verbundene Tailscale-App allein garantiert keinen Laufwerkszugriff. Frage im Zweifel die Administration. Die allgemeinen Laufwerke werden vom Paperless-Backup **nicht** gesichert.
+
+## 6. Netzlaufwerk-Passwort ändern
+
+1. Öffne bei verbundenem Tailscale die von der Administration mitgeteilte **Passwortseite**.
+2. Wähle dein eigenes Konto. Gib das bisherige Netzlaufwerk-Passwort und zweimal das neue Passwort ein. Das neue Passwort benötigt mindestens 15 Zeichen; Zeilenumbrüche sind nicht erlaubt.
+3. Klicke **Passwort ändern** und warte auf die Bestätigung. Verwende beim nächsten Zugriff das neue Netzlaufwerk-Passwort.
+4. Wird das Ergebnis als unklar angezeigt, probiere zunächst das bisherige und anschließend das neue Passwort. Bitte andernfalls um Hilfe, ohne Passwörter mitzuteilen.
+
+## 7. Versehentlich gelöschtes Dokument
+
+1. Öffne in Paperless den **Papierkorb**. Falls er nicht sofort sichtbar ist, öffne das Navigationsmenü; die genaue Position kann von der Darstellung abhängen.
+2. Suche dein Dokument, wähle es aus und klicke **Wiederherstellen**. Prüfe anschließend, ob es wieder in deiner Dokumentenliste erscheint.
+3. Der Papierkorb ist auf 90 Tage eingestellt. Ist das Dokument dort nicht mehr vorhanden oder wurde es endgültig gelöscht, bitte die Administration um Wiederherstellung aus einer geeigneten Sicherung. Ein Backup enthält nur den Stand zum jeweiligen Sicherungszeitpunkt.
 
 ## Wenn etwas nicht klappt
 
-- **Seite nicht erreichbar:** Prüfe zuerst deine Internetverbindung. Öffne dann das Tailscale-Symbol unten rechts und wähle, falls angeboten, **Connect** beziehungsweise **Verbinden**. Warte, bis **Connected** beziehungsweise **Verbunden** erscheint, und lade die Seite erneut.
-- **Tailscale verbunden, aber Zugriff verweigert:** Deine Mitgliedschaft, dein Gerät oder deine Berechtigung könnte noch auf die Freigabe warten. Bitte die betreuende Person, dies zu prüfen.
-- **Paperless-Anmeldung fehlgeschlagen:** Kontrolliere Benutzernamen, Groß-/Kleinschreibung und ob du das Paperless-Passwort statt eines anderen Passworts verwendest.
-- **Einladungslink ungültig:** Bitte um einen neuen persönlichen Link; versuche nicht, einen fremden Link zu verwenden.
+- **Paperless oder Passwortseite nicht erreichbar:** Internetverbindung und anschließend Tailscale-Symbol prüfen. Bei Bedarf **Verbinden** wählen und die Seite erneut laden.
+- **Tailscale verbunden, Zugriff trotzdem verweigert:** Mitgliedschaft, Gerät oder Dienstfreigabe können fehlen. Die Administration prüfen lassen.
+- **Anmeldung scheitert:** Benutzername und Groß-/Kleinschreibung prüfen. Das passende Passwort für Paperless beziehungsweise das Netzlaufwerk verwenden.
+- **Dokument oder Scan fehlt:** richtiges Konto und Scannerprofil prüfen, etwas warten und den Posteingang ansehen. Keine wiederholten Scans erzeugen, bevor die Administration nachgesehen hat.
+- **Netzlaufwerk nicht erreichbar:** Netzwerkverbindung und mitgeteilte Adresse prüfen. Eine veränderte Serveradresse oder ein fehlendes Laufwerk muss die Administration beheben.
+- **Einladung ungültig:** eine neue persönliche Einladung anfordern; keinen fremden Link verwenden.
 
-Tailscale muss verbunden sein, solange du Paperless oder die Passwortseite verwendest. Melde dich gegebenenfalls erneut an, wenn Tailscale dich dazu auffordert.
+Tailscale muss für Paperless und die Passwortseite verbunden sein. Die [Administration](07-administration.md) kümmert sich um Rechte, Dienste, Sicherungen und technische Störungen; du musst dafür keine Befehle eingeben.

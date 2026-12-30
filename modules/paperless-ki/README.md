@@ -2,6 +2,23 @@
 
 Eine kleine, gesonderte Oberfläche für Analyse, Vorschau und bestätigte Übernahme. Sie verwendet die bestehende Paperless-Sitzung und keine eigene Benutzerverwaltung. **Status:** Der Dienst ist als Pilot auf dem Referenzsystem vorhanden. Folgeanalyse, Import und automatisches Wachhalten des Modellrechners werden in V1.1 fertiggestellt (Issue #10) und sind keine V1.0-Abschlussvoraussetzung. Eine synthetische Analyse und ein bestätigter Import wurden auf dem Zielsystem geprüft; das ist keine vollständige Abnahme aller Pilotfunktionen.
 
+## Bedienung des vorhandenen Piloten
+
+1. Mit dem dafür freigeschalteten persönlichen Konto über privates HTTPS bei Paperless anmelden und die lokal mitgeteilte KI-Adresse öffnen. Das zweite Konto bleibt bis zur bewussten Freigabe gesperrt. Der Modellrechner muss eingeschaltet, erreichbar und für die nachstehend beschriebene lokale Verarbeitung vorbereitet sein. **Automatisches Wachhalten ist nicht als umgesetzt nachgewiesen.**
+2. Unter **Analyse** ist **Folgeanalyse · KI ausstehend** auswählbar. Seiten- und Kontextgrenze beachten und **Analyse starten** wählen. Nur eigene Dokumente mit dem Status-Tag werden berücksichtigt; die frühere Erstanalyse nicht erneut starten. Längere oder unklare Dokumente können zurückgestellt werden. Fortschritt und technische Fehler zeigt die Oberfläche an.
+3. Nach Ende des Laufs die angezeigte Ergebnisablage im Austausch öffnen. Sie liegt unter `paperless-ki/results` in einem konto- und laufbezogenen Unterordner; die Ergebnisdatei heißt `ergebnisse.json`. Während eines laufenden Vorgangs nichts verschieben. Die Ablage ist für beide Austauschberechtigten lesbar und enthält möglicherweise vertrauliche Vorschläge.
+4. Unter **Import → Ergebnisdatei auswählen** die gespeicherte Datei laden. Pro Dokument Vorschlag prüfen und bei Bedarf bearbeiten oder ausschließen. **Änderungen überprüfen** zeigt die Zusammenfassung; erst **Jetzt übernehmen** ändert Paperless. Dabei erfolgt kein erneuter Modellaufruf. Neue Korrespondenten vor Bestätigung prüfen, gleichzeitiges Bearbeiten derselben Dokumente vermeiden.
+5. Nach erfolgreicher Übernahme den Posteingang und das Ergebnis kontrollieren. Die Vorschlagsdateien danach bewusst in den persönlichen Ordner verschieben; sie sind dort ebenfalls nicht automatisch gesichert. Eine Empfehlung zur Originalaufbewahrung ist keine Vernichtungsfreigabe.
+
+Die getrennte Funktion **Jahres-Tags** zeigt nur vorhandene Tags zur bestätigten Auswahl; das Dokumentdatum ist ein Hinweis und wird nicht verändert. Diese Schritte beschreiben die vorhandene Oberfläche, keine vollständige Abnahme ihrer Folgeanalyse oder ihres Imports. [Administration](../../docs/07-administration.md) · [Sicherungsumfang](../../docs/05-backup-und-restore.md#sicherungsumfang-auf-einen-blick).
+
+### Wenn ein Lauf oder Import abbricht
+
+- Bei Seitenlimit, unbekannter Seitenzahl oder konservativer Kontextgrenze bleibt das betreffende Dokument zurückgestellt. Keine automatische Kürzung oder Zerlegung; Grenzen nur nach Prüfung von Modell und verfügbarem Speicher ändern.
+- Bei fehlender Verbindung den Modellrechner, dessen lokale Ollama-Verarbeitung, die private Verbindung und die eigene Paperless-Sitzung prüfen lassen. Eine abgelaufene Sitzung kann einen Lauf unterbrechen; gespeicherte Ergebnisse erhalten und zunächst prüfen.
+- Meldet die Oberfläche ein gespeichertes Ergebnis bei ungewissem Status, das vorhandene Ergebnis und den aktuellen Status in Paperless prüfen. Nicht allein aus einer Fehlermeldung folgern, dass keine Änderung erfolgt ist.
+- Ein unterbrochener Import kann bereits einzelne Dokumente oder neue Korrespondenten geändert haben. Die gemeldeten Teilergebnisse und betroffenen Dokumente prüfen, bevor erneut bestätigt wird. Keine vertraulichen Dateiinhalte oder Protokolle veröffentlichen.
+
 ## Bedienung und Grenzen
 
 - Folgeanalyse verarbeitet ausschließlich eigene Dokumente mit dem vorhandenen Status `System: KI ausstehend`. Die Erstanalyse ist pro Konto separat freizuschalten und für das Pilotkonto zunächst gesperrt: Die frühere Erstanalyse wird nicht wiederholt.

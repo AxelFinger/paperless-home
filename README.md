@@ -17,9 +17,10 @@ Die Referenz verwendet Raspberry Pi OS auf Debian 12 Bookworm, Kernelserie 6.12,
 ## Einstieg
 
 1. **[Nachbauanleitung](docs/02-installation.md):** Voraussetzungen, headless System, Speicher und Mountschutz, Docker, Tailscale, Paperless, Scanner, Netzlaufwerke und Backup in einer Reihenfolge.
-2. **[Paperless-Zugang für Benutzer](docs/anleitung-paperless-zugang.md):** Anmeldung, Lesezeichen und Passwortseite in Alltagssprache.
-3. **[Dokumente und Rechte](docs/04-dokumentenverwaltung.md):** persönliche Konten, Importregeln, Metadaten und verbleibende Grenzen.
-4. **[Backup und Wiederherstellung](docs/05-backup-und-restore.md):** Sicherungsumfang, manueller Sicherungslauf, Überwachung und isolierter Restore.
+2. **[Benutzeranleitung](docs/anleitung-paperless-zugang.md):** Verbindung, Scannen, Dokumente, Netzlaufwerke und Papierkorb in Alltagssprache.
+3. **[Administration](docs/07-administration.md):** Status, Sicherung, Updates, Rechte und erste Schritte bei Störungen.
+4. **[Backup und Wiederherstellung](docs/05-backup-und-restore.md):** Sicherungsumfang und Wiederherstellungsfälle mit ihrem jeweiligen Teststand.
+5. **[Dokumente und Rechte](docs/04-dokumentenverwaltung.md):** persönliche Konten, Importregeln, Metadaten und verbleibende Grenzen.
 
 Weitere Einzelheiten: [Host und Docker](core/README.md), [Scanner](docs/03-scanner.md), [Fernzugriff](docs/06-fernzugriff.md), [Samba-Passwortseite](modules/samba-password/README.md) und [verbindliche Architektur](docs/00-plattformarchitektur.md).
 

@@ -2,6 +2,56 @@
 
 > **Version 1.0:** Vorhandenes lokales Paperless-Backup und dokumentierte Wiederherstellung. Eine unabhängige Kopie, Sicherung der allgemeinen Netzlaufwerke, ein vollständiger Host-Neuaufbau und ein gesonderter Backup-Nachweis für KI-Ergebnisse sind keine V1.0-Voraussetzungen. [Gesamtarchitektur](00-plattformarchitektur.md#6-backuprestore).
 
+[Benutzeranleitung](anleitung-paperless-zugang.md) · [Administration](07-administration.md) · [Nachbau](02-installation.md)
+
+## Sicherungsumfang auf einen Blick
+
+| Was? | Tatsächlicher Umfang und Umgang |
+| --- | --- |
+| Gesichert | Paperless-Export mit Dokumenten, Metadaten, Konten, Eigentümern, Objektberechtigungen und Workflows; ausgewählte Host-, Compose- und Samba-Konfiguration einschließlich der lokalen Passwortseiten-Konfiguration. Der noch nicht importierte Verbrauchsordner ist kein gesicherter Paperless-Bestand. |
+| Ziel | Verschlüsseltes Restic-Repository auf der Backup-Partition des zusätzlichen lokalen Laufwerks. Der Export-Arbeitsordner auf der Daten-SSD ist selbst kein unabhängiges Backup. |
+| Rhythmus und Aufbewahrung | Wöchentlich und zusätzlich manuell nach größeren Scan-Sitzungen oder vor Updates. Regulär die letzten zwei sowie acht wöchentliche und sechs monatliche Stände; bis zu drei markierte Vor-Update-Stände. Ein Snapshot kann mehrere Aufbewahrungskriterien erfüllen. |
+| Wiederherstellungsschlüssel | Nicht im Snapshot enthalten. Lokal root-geschützt und vom Betreiber zusätzlich unabhängig von den produktiven Datenträgern offline aufbewahrt; ohne Schlüssel kein Zugriff auf das verschlüsselte Backup. |
+| Allgemeine Netzlaufwerke | Persönliche Laufwerke und Austausch sind **nicht** enthalten. Sie liegen mit dem Backup auf demselben physischen Laufwerk und teilen dessen Ausfallrisiko. |
+| Temporäre KI-Ergebnisse | Nicht importierte Vorschläge im Austausch sind nicht im Paperless-Backup. Vertrauliche Dateien nach Ende des Laufs bewusst in den persönlichen Ordner verschieben; auch dieser ist nicht automatisch gesichert. Ohne eigene verfügbare Kopie können unübernommene Vorschläge verloren gehen. |
+
+Eine unabhängige Backup-Kopie ist nicht eingerichtet und keine V1.0-Voraussetzung. Das lokale Backup schützt nicht zuverlässig gegen gemeinsamen Verlust, Diebstahl oder Kompromittierung von Server und Sicherungsmedium. Eine erfolgreiche Sicherung erfasst nur bis zu ihrem Zeitpunkt vorliegende Änderungen.
+
+## Wiederherstellung nach Anwendungsfall
+
+### Dokument im Papierkorb
+
+1. Mit dem persönlichen Konto in Paperless anmelden und den **Papierkorb** öffnen.
+2. Das eigene Dokument auswählen und **Wiederherstellen** wählen; anschließend in der Dokumentenliste kontrollieren. Die Frist ist auf 90 Tage eingestellt; endgültig gelöschte oder abgelaufene Dokumente sind dort nicht mehr verfügbar.
+3. Ist das Dokument nicht im Papierkorb, die Administration um die nachfolgende Prüfung einer geeigneten Sicherung bitten.
+
+**Nachweis:** Für beide Konten wurde ein eigenes synthetisches Dokument im Papierkorb wiederhergestellt und der Zugriff des jeweils anderen Kontos verwehrt. Der tatsächliche automatische Ablauf nach 90 Tagen wurde nicht abgewartet. [Testergebnis](../modules/paperless/README.md#synthetische-tests-und-offene-rechte).
+
+### Endgültig gelöschtes Dokument aus einer Sicherung
+
+1. Administration: Den Zeitpunkt ermitteln, zu dem das Dokument noch vorhanden war, und ein passendes älteres Snapshot auswählen. Nach dem Snapshot entstandene Dokumente oder Änderungen können darin fehlen; Snapshots und Dateilisten enthalten sensible Angaben und bleiben lokal.
+2. Backup-Medium, Schlüssel und Daten-SSD-Mount prüfen. `sudo /usr/local/sbin/paperless-restore <SNAPSHOT-ID>` stellt ausschließlich in ein neu angelegtes, root-geschütztes Verzeichnis auf der Daten-SSD wieder her; `latest` ist nur geeignet, wenn der neueste Stand das Dokument noch enthält. Die eigene Snapshot-ID statt des Platzhalters einsetzen. Bei defekter Daten-SSD erst eine sichere alternative Umgebung vorbereiten; das Skript setzt den geprüften SSD-Mount voraus.
+3. Den Export in einer **leeren, getrennten Paperless-Testinstanz gleicher Version** wie [unten beschrieben](#wiederherstellung-und-erneute-abnahme) importieren. Dort Original und Metadaten gezielt prüfen und das benötigte Dokument anschließend bewusst in das richtige produktive Konto übernehmen. Eigentümer, Metadaten und gegebenenfalls einzelne Objektfreigaben kontrollieren und nötigenfalls gezielt wiederherstellen.
+4. Die produktive Datenbank nicht auf einen alten Stand zurücksetzen und keine produktiven Volumes überschreiben. Das isolierte Restore enthält vertrauliche Daten; nur geschützte Zugriffe erlauben und nach Abschluss sachgerecht entfernen.
+
+**Nachweis und Grenze:** Je ein synthetisches Original beider Konten wurde aus einem Snapshot extrahiert und in eine Testinstanz importiert. Ausgewählte Metadaten und eine Testfreigabe wurden dort separat übertragen. Eine allgemeine automatische Einzelwiederherstellung aller Metadaten und Rechte oder ein produktiver Einzelrestore ist damit nicht nachgewiesen.
+
+### Vollständiger Paperless-Restore in eine getrennte Umgebung
+
+1. Eine **leere und isolierte** Testinstanz derselben Paperless-Version mit eigener Datenbank, eigenen Volumes und ausreichend Platz vorbereiten. Niemals produktive Volumes oder Ports wiederverwenden. Den passenden Snapshot mit dem Restore-Skript in ein neues geschütztes Verzeichnis auspacken.
+2. Den gesicherten Paperless-Export gemäß der [technischen Schrittfolge](#wiederherstellung-und-erneute-abnahme) in die Testinstanz importieren. Die Host-Konfiguration nur separat prüfen; sie nicht pauschal über das laufende System entpacken.
+3. Beide Konten, Eigentümer, Metadaten, Workflows, Dokumente, OCR-Suche und gezielte Freigaben kontrollieren. API-Tokens sind nicht im Paperless-Export und müssen bei Bedarf neu angelegt werden. Eine Rückkehr in den produktiven Betrieb benötigt eine eigene, bewusst geplante Entscheidung.
+
+**Nachweis:** Ein isolierter Vollrestore mit synthetischen Dokumenten in eine leere Testinstanz wurde für die damals vorhandenen Konten, Workflows und getesteten Rechte erfolgreich durchgeführt. Später hinzugefügte Berechtigungen und die gesondert gesicherte Samba-Passwortseite waren nicht Teil dieser Vollabnahme.
+
+### Ausfall von Systemkarte, Daten-SSD oder Server
+
+1. Ausfall eingrenzen und keine Datenträger formatieren oder vorhandene Volumes löschen. Das Backupmedium und den unabhängig aufbewahrten Schlüssel schützen.
+2. **Systemkarte:** Ist die Daten-SSD intakt, zunächst eine neue Systeminstallation vorbereiten und vorhandene SSD und Backup eindeutig identifizieren. **Daten-SSD:** Ein Ersatzmedium und eine getrennte Umgebung vorbereiten; nicht auf ein vermeintliches leeres Verzeichnis der Systemkarte ausweichen. **Server:** Ersatzgerät und Netzwerkzugang vorbereiten; beide Datenträger getrennt prüfen.
+3. Die [Nachbauanleitung](02-installation.md) und die unten beschriebene gesicherte Host-Konfiguration als Orientierung verwenden. Tailscale-Zugang und Gerätefreigaben kontrolliert wiederherstellen; anschließend den geeigneten Paperless-Snapshot zunächst getrennt prüfen. Neuere Änderungen als der gewählte Snapshot fehlen.
+
+**Nachweis und Grenze:** SSD-Abwesenheit und Wiederanlauf wurden am Referenzsystem getestet; ein vollständiger Host-Neuaufbau nach Ausfall von Karte, SSD oder Server wurde nicht durchgeführt und ist keine V1.0-Voraussetzung.
+
 ## Verbindliches Ziel
 
 Die microSD-Karte des Raspberry Pi enthält das Betriebssystem. Docker-Daten, Datenbank, Import, produktives Archiv und Export liegen auf der USB-SSD. Ein zusätzliches lokales Backup-Medium ist eingerichtet. Eine unabhängige Kopie ist nicht eingerichtet und keine V1.0-Voraussetzung. Gemeinsamer Hardwareausfall, Diebstahl und Kompromittierung bleiben mit einer lokalen Sicherung allein unzureichend abgesichert.
@@ -27,11 +77,11 @@ Der Betreiber hat entschieden, dass eine unabhängige zweite Sicherungskopie, di
 6. Erst nach erfolgreichem Snapshot und Prüfung den letzten Sicherungsstand fortschreiben. Bei Fehlern den letzten gültigen Stand erhalten, Fehler lokal protokollieren und sichtbar machen. Parallelstarts verhindern.
 7. Kapazität und Integrität regelmäßig prüfen. Alte Stände erst nach erfolgreicher neuer Sicherung gemäß Aufbewahrungsregeln entfernen; keine Löschung bei fehlgeschlagenem Backup. Originale während der Erstdigitalisierung erst nach kontrolliertem Scan, verifizierter Sicherung und unabhängig wiederherstellbarer Kopie zur Entsorgung freigeben, sofern sie nicht ohnehin aufzubewahren sind.
 
-Als bevorzugte Implementierungsoption ist [Restic](https://restic.net/) vorgesehen: deduplizierte, verschlüsselte Snapshots statt vollständiger Kopien pro Woche. Die Auswahl und Einrichtung werden im Praxistest bestätigt. Der Wiederherstellungsschlüssel darf nicht ausschließlich auf einem produktiven Datenträger liegen; er muss dem Administrator auch bei deren Ausfall verfügbar sein. Keine Zugangsdaten ins Repository.
+[Restic](https://restic.net/) ist für deduplizierte, verschlüsselte Snapshots eingerichtet. Der Wiederherstellungsschlüssel darf nicht ausschließlich auf einem produktiven Datenträger liegen; er muss der Administration auch bei deren Ausfall verfügbar sein. Keine Zugangsdaten ins Repository.
 
 ### Aufbewahrung
 
-Startvorschlag, abhängig vom tatsächlichen Speicherbedarf: bis zu 8 wöchentliche und 6 monatliche Sicherungsstände sowie bis zu 3 besonders gekennzeichnete Vor-Update-Sicherungen. Ein monatlicher Stand kann ein bereits vorhandener Snapshot sein; unveränderte Daten erfordern keine zusätzliche Kopie. Kapazität überwachen und Regeln im Praxistest festlegen. Bei wöchentlichem Normalbetrieb ist ein Verlust von bis zu sieben Tagen Änderungen möglich, bei einem ausgefallenen Sicherungslauf auch länger.
+Die eingerichteten Regeln behalten für reguläre Läufe die letzten zwei sowie acht wöchentliche und sechs monatliche Stände und bis zu drei besonders gekennzeichnete Vor-Update-Sicherungen. Ein monatlicher Stand kann ein bereits vorhandener Snapshot sein; unveränderte Nutzdaten werden dedupliziert. Kapazität überwachen. Bei wöchentlichem Normalbetrieb ist ein Verlust von bis zu sieben Tagen Änderungen möglich, bei einem ausgefallenen Sicherungslauf auch länger.
 
 ## Restore
 
@@ -57,21 +107,20 @@ Vor dem gezielten Zurückkopieren vorhandene Dateien und Mounts kontrollieren; d
 | --- | --- |
 | Versehentlich gelöschtes eigenes Dokument | Benutzerbezogene Wiederherstellung über den Paperless-Papierkorb (90 Tage) |
 | Geänderte Metadaten | Änderungshistorie zur Prüfung nutzen; nötigenfalls gezielte Korrektur oder Restore |
-| Endgültig gelöschtes eigenes Dokument | Administrator stellt den gewählten Snapshot in einer isolierten Testinstanz wieder her und übernimmt gezielt das betreffende Dokument mit Metadaten und korrektem Eigentümer in die Produktivinstanz |
-| SSD- oder Systemausfall | Administrator baut das System neu auf, stellt den vollständigen Snapshot wieder her und importiert den Export für beide Benutzer |
+| Endgültig gelöschtes eigenes Dokument | Administration prüft einen geeigneten Snapshot getrennt und übernimmt das Dokument gezielt; Metadaten und Eigentümer einzeln kontrollieren |
+| SSD- oder Systemausfall | Ersatz vorbereiten und vorhandenen Snapshot getrennt prüfen; vollständiger Host-Neuaufbau bisher nicht praktisch durchgeführt |
 
 Keine Rücksetzung der gemeinsamen Produktivdatenbank für die Wiederherstellung eines einzelnen Dokuments. Ein Restore darf keine neueren Dokumente oder Änderungen des anderen Kontos überschreiben. Zugriff auf Gesamt-Backups ist ausschließlich administrativ.
 
-Für den Vollrestore eine leere Instanz mit identischer Paperless-Version und passend rekonstruierter Konfiguration verwenden; keine produktiven Volumes löschen. API-Tokens sind nicht Teil des Paperless-Exports und bei Bedarf neu anzulegen. Tailscale separat wieder installieren, den alten Knoten widerrufen, den neuen autorisieren und die lokal dokumentierten Routen und Zugriffsregeln kontrollieren; Fernzugriff und die Zuordnung der Tailscale-Identitäten zu den Paperless-Konten für beide Rollen erneut testen. Keine unkontrollierte Wiederverwendung des VPN-Geräteschlüssels. Anmeldung, Dokumentanzahl, Originaldateien, Suche, Metadaten und private sowie gezielt freigegebene Zugriffsrechte für beide Benutzer kontrollieren.
+Für den Vollrestore eine leere Instanz mit identischer Paperless-Version und passend rekonstruierter Konfiguration verwenden; keine produktiven Volumes löschen. API-Tokens sind nicht Teil des Paperless-Exports und bei Bedarf neu anzulegen. Nur wenn der tatsächliche Server ersetzt oder Tailscale neu eingerichtet wird, den alten Knoten gegebenenfalls widerrufen, den neuen autorisieren und die lokal dokumentierten Routen und Zugriffsregeln kontrollieren; ein isolierter Test erfordert keine Änderung am produktiven Tailnet. Keine unkontrollierte Wiederverwendung des VPN-Geräteschlüssels. Anmeldung, Dokumentanzahl, Originaldateien, Suche, Metadaten und private sowie gezielt freigegebene Zugriffsrechte für beide Benutzer kontrollieren.
 
 ## Dokumentierte und weitere Prüfungen
 
-- Unveränderte Woche: kein neuer Snapshot, soweit mit vorhandenen Funktionen zuverlässig möglich; Änderungen an Dokumenten und Metadaten (einschließlich Löschung und Berechtigungen) erzeugen einen neuen Sicherungsstand.
-- Inkrementeller Export aktualisiert den Bestand; früherer Snapshot bleibt wiederherstellbar. Unveränderte Nutzdaten werden nicht als vollständige Kopie erneut auf das lokale Backup-Medium geschrieben.
-- Fehlendes oder falsches Backup-Medium, voller Datenträger und unterbrochener Export oder Snapshot führen zu einem kontrollierten Fehler; letzter gültiger Stand bleibt erhalten.
-- Wiederherstellung eines gelöschten Dokuments pro Benutzer testen. Bei Einzelrestore bleibt der neuere Bestand des anderen Benutzers unverändert.
+- Ein unveränderter Testlauf erzeugte mit der eingesetzten Restic-Version einen weiteren deduplizierten Snapshot. Der inkrementelle Export und ein früherer wiederherstellbarer Snapshot wurden geprüft.
+- Fehlendes oder falsches Medium und ein kontrollierter Abbruch beim Wartungsbeginn wurden simuliert; der letzte Snapshot blieb erhalten. Ein tatsächlich voller Datenträger und ein Abbruch während `prune` wurden nicht praktisch getestet.
+- Zwei synthetische Dokumente wurden einzeln extrahiert und in die Testinstanz übernommen; die allgemeine produktive Einzelwiederherstellung aller Metadaten und Rechte ist nicht nachgewiesen.
 - Eine unabhängige verschlüsselte Kopie ist nicht eingerichtet und für V1.0 nicht vorausgesetzt; der Betreiber bestätigte die separate Aufbewahrung und den Abgleich des Wiederherstellungsschlüssels.
-- Vollrestore aus einer früheren Sicherung in eine leere Testinstanz einschließlich Dokumenten, Metadaten, Benutzerkonten und Berechtigungen durchführen.
+- Ein isolierter Vollrestore mit synthetischen Dokumenten, Konten, ausgewählten Rechten und Workflows wurde durchgeführt; der vollständige Host-Neuaufbau nicht.
 
 ## Implementierungsstatus
 
@@ -111,7 +160,7 @@ Die root-geschützte lokale Datei `/etc/paperless-backup/mounts.conf` enthält d
 
 Auf einem Windows-Gerät mit dem persönlichen SMB-Konto den Explorer öffnen und in der Adressleiste `\\<SERVER-IP>\<PERSOENLICHE-FREIGABE>` beziehungsweise `\\<SERVER-IP>\<AUSTAUSCH-FREIGABE>` eingeben. Über „Dieser PC → Netzlaufwerk verbinden“ kann jeweils ein Laufwerksbuchstabe gewählt werden. „Verbindung mit anderen Anmeldeinformationen herstellen“ auswählen und den lokal zugeordneten persönlichen SMB-Anmeldenamen mit dem bestehenden Passwort eingeben; Passwörter nicht in Befehle oder Dokumentation schreiben. Die tatsächlichen Freigabenamen stehen lokal in der Samba-Konfiguration. Windows erlaubt innerhalb einer Sitzung unter Umständen keine gleichzeitigen Verbindungen zu demselben Server mit unterschiedlichen Konten; bestehende Verbindungen dann zuvor trennen.
 
-Mit synthetischen Dateien wurden Lesen, Schreiben, Umbenennen und Löschen in den persönlichen Freigaben und der Austausch beider Konten getestet. Zusätzlich wurde für beide persönlichen Freigaben eine neu erzeugte Datei über SMB überschrieben, zurückgelesen und gelöscht; die geänderten Inhalte wurden verglichen. Gegenseitiger Zugriff und Scannerzugriff auf alle drei neuen Freigaben wurden abgewiesen. Der Betreiber bestätigte die Windows-Explorer-Abnahme für Anlegen, Ändern und Löschen vor der Umstellung der Anmeldenamen. Die neuen Namen wurden danach über SMB mit bestehenden Passwörtern und den unprivilegierten Eigentümern getestet; ein erneuter Explorer-Test mit den neuen Namen steht noch aus. Die Ausblendung wurde für alle drei Freigaben in der Samba-Konfiguration und für eine Freigabe anhand des gesetzten Hidden-Attributs geprüft. Wer die Anzeige versteckter Dateien aktiviert, kann den Namen weiterhin sehen; die unveränderten Dateisystemrechte schützen den Ordner. Fehlendes beziehungsweise falsches Medium wurde isoliert simuliert; ein physischer Toshiba-Ausfall ist noch offen.
+Mit synthetischen Dateien wurden Lesen, Schreiben, Umbenennen und Löschen in den persönlichen Freigaben und der Austausch beider Konten getestet. Zusätzlich wurde für beide persönlichen Freigaben eine neu erzeugte Datei über SMB überschrieben, zurückgelesen und gelöscht; die geänderten Inhalte wurden verglichen. Gegenseitiger Zugriff und Scannerzugriff auf alle drei neuen Freigaben wurden abgewiesen. Der Betreiber bestätigte die Windows-Explorer-Abnahme für Anlegen, Ändern und Löschen vor der Umstellung der Anmeldenamen. Die neuen Namen wurden danach über SMB mit bestehenden Passwörtern und den unprivilegierten Eigentümern getestet; ein erneuter Explorer-Test mit den neuen Namen steht noch aus. Die Ausblendung wurde für alle drei Freigaben in der Samba-Konfiguration und für eine Freigabe anhand des gesetzten Hidden-Attributs geprüft. Wer die Anzeige versteckter Dateien aktiviert, kann den Namen weiterhin sehen; die unveränderten Dateisystemrechte schützen den Ordner. Fehlendes beziehungsweise falsches Medium wurde isoliert simuliert; ein physischer Ausfall des zusätzlichen Laufwerks ist noch offen.
 
 Eine erste Vorprüfung des zusätzlichen Tests wurde abgebrochen, weil `smbclient allinfo` auch bei einer fehlenden Datei den Exitstatus 0 lieferte. Dessen Bereinigung versuchte, zwei feste synthetische Testdateinamen zu löschen; die Administration bestätigte, dass sie keine Dateien mit diesen Namen angelegt oder kopiert hatte. Der korrigierte Test verwendete zufällige, vorher auf Nichtvorhandensein geprüfte Namen und verglich die Dateiinhalte direkt; seine temporären Dateien und Zugangsdaten wurden entfernt.
 
@@ -155,7 +204,7 @@ Das [Restore-Skript](../modules/paperless/scripts/restore.sh) entpackt einen gew
 
 Für einen Vollrestore in eine Testinstanz die [isolierte Compose-Vorlage](../modules/paperless/restore-test/compose.yml) in ein **neues leeres** Arbeitsverzeichnis auf der SSD kopieren. Dort getrennte leere Verzeichnisse `pg`, `broker`, `data`, `media`, `consume` und `export` anlegen; PostgreSQL muss `pg` durchqueren können, die Paperless-Verzeichnisse müssen der für die Testinstanz gewählten UID/GID gehören. Den Inhalt von `current` ausschließlich in das neue Test-`export` kopieren. In einer root-geschützten lokalen `.env` frische Testwerte `RESTORE_DB_PASSWORD` und `RESTORE_SECRET_KEY` erzeugen; keine Produktions-Volumes oder Zugangsdaten verwenden. Die Vorlage veröffentlicht keinen Port und verwendet ein internes Docker-Netz. Mit einem eigenen Compose-Projektnamen starten, Datenbankmigrationen abwarten, die vier Paperless-Dienste der **Testinstanz** stoppen und `document_importer --no-progress-bar /usr/src/paperless/export` im Test-Webcontainer ausführen. Anschließend die Testdienste starten und Eigentümer, Benutzer, Berechtigungen, Workflows und Suche prüfen. Nach dem Test nur die eindeutig identifizierten Testcontainer und Testdateien entfernen.
 
-Beispiel für einen erneuten Test auf dem Referenzsystem: `RESTOREDIR` auf das vom Restore-Skript ausgegebene neue Verzeichnis und `TEMPLATE` auf die Compose-Vorlage einer geprüften Projektkopie setzen. Die folgenden Befehle setzen die beim Test verwendete Paperless-UID/GID `1001:1001` voraus; bei einer anderen Installation die Werte und Eigentümer vorher anpassen. Sie erzeugen frische Testpasswörter ausschließlich im neuen root-geschützten Arbeitsverzeichnis:
+Beispiel für einen erneuten Test: `RESTOREDIR` auf das vom Restore-Skript ausgegebene neue Verzeichnis und `TEMPLATE` auf die Compose-Vorlage einer geprüften Projektkopie setzen. `RESTORE_UID` und `RESTORE_GID` auf eigene, nicht privilegierte numerische Kennungen setzen; diese werden sowohl in der Testumgebung als auch für die Testverzeichnisse verwendet. Die Kennungen und Pfade vor Ausführung prüfen. Die Befehle erzeugen frische Testpasswörter ausschließlich im neuen root-geschützten Arbeitsverzeichnis. Diese angepasste Befehlsfolge wurde nicht erneut vollständig ausgeführt:
 
 ```bash
 set -eu
@@ -170,19 +219,19 @@ sudo install -d -m 700 "$WORK" "$WORK/pg" "$WORK/broker" "$WORK/data" "$WORK/med
 sudo chmod 755 "$WORK/pg"
 sudo cp -- "$TEMPLATE" "$WORK/compose.yml"
 sudo cp -a -- "$RESTOREDIR/current/." "$WORK/export/"
-sudo chown -R 1001:1001 "$WORK/data" "$WORK/media" "$WORK/consume" "$WORK/export"
-sudo sh -c 'umask 077; printf "RESTORE_DB_PASSWORD=%s\nRESTORE_SECRET_KEY=%s\n" "$(openssl rand -hex 24)" "$(openssl rand -hex 32)" > "$1/.env"' sh "$WORK"
+sudo chown -R "$RESTORE_UID:$RESTORE_GID" "$WORK/data" "$WORK/media" "$WORK/consume" "$WORK/export"
+sudo sh -c 'umask 077; printf "RESTORE_DB_PASSWORD=%s\nRESTORE_SECRET_KEY=%s\nRESTORE_UID=%s\nRESTORE_GID=%s\n" "$(openssl rand -hex 24)" "$(openssl rand -hex 32)" "$2" "$3" > "$1/.env"' sh "$WORK" "$RESTORE_UID" "$RESTORE_GID"
 sudo docker compose --env-file "$WORK/.env" -p issue4restore -f "$WORK/compose.yml" up -d
 ```
 
 Nach erfolgreichem Start und Migrationen das Ziel nochmals als **leere Testinstanz** prüfen. Nur die Testcontainer mit dem eigenen Projektnamen verwenden:
 
 ```bash
-sudo docker exec issue4restore-web-1 python manage.py shell -c 'from documents.models import Document; print(Document.objects.count())'
+sudo docker exec --user paperless issue4restore-web-1 python manage.py shell -c 'from documents.models import Document; print(Document.objects.count())'
 # Nur bei Ausgabe 0 fortfahren.
 sudo docker exec issue4restore-web-1 s6-svc -d /run/service/svc-consumer /run/service/svc-webserver /run/service/svc-scheduler /run/service/svc-worker
 sudo docker exec issue4restore-web-1 s6-svwait -d -a -t 120000 /run/service/svc-consumer /run/service/svc-webserver /run/service/svc-scheduler /run/service/svc-worker
-sudo docker exec issue4restore-web-1 document_importer --no-progress-bar /usr/src/paperless/export
+sudo docker exec --user paperless issue4restore-web-1 document_importer --no-progress-bar /usr/src/paperless/export
 sudo docker exec issue4restore-web-1 s6-svc -u /run/service/svc-consumer /run/service/svc-webserver /run/service/svc-scheduler /run/service/svc-worker
 ```
 
