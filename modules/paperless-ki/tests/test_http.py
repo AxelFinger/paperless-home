@@ -28,12 +28,13 @@ class Mock(BaseHTTPRequestHandler):
 class HTTPTest(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
+  cls.wake=patch('app.WakeGuard');cls.wake.start()
   cls.local=patch.dict(app.os.environ,{'OLLAMA_LOCAL_VERIFIED':'1'});cls.local.start()
   cls.tmp=tempfile.TemporaryDirectory();app.OUT=pathlib.Path(cls.tmp.name);app.ORIGIN='https://example.test';app.ALLOWED={10};Mock.state={'doc':copy.deepcopy(DOC),'patches':[],'ollama':0};Mock.state['doc']['tags']=[3,6]
   cls.mock=ThreadingHTTPServer(('127.0.0.1',0),Mock);threading.Thread(target=cls.mock.serve_forever,daemon=True).start();app.PAPERLESS=f'http://127.0.0.1:{cls.mock.server_port}';app.OLLAMA=app.PAPERLESS
   cls.server=ThreadingHTTPServer(('127.0.0.1',0),app.Handler);threading.Thread(target=cls.server.serve_forever,daemon=True).start();cls.base=f'http://127.0.0.1:{cls.server.server_port}'
  @classmethod
- def tearDownClass(cls):cls.mock.shutdown();cls.server.shutdown();cls.tmp.cleanup();cls.local.stop()
+ def tearDownClass(cls):cls.mock.shutdown();cls.server.shutdown();cls.tmp.cleanup();cls.local.stop();cls.wake.stop()
  def send(self,path,body=None,cookie='sessionid=pilot; csrftoken=test',origin='https://example.test',csrf='test'):
   data=None if body is None else json.dumps(body).encode();h={'Cookie':cookie,'Origin':origin,'X-CSRFToken':csrf,'Content-Type':'application/json'}
   try:
@@ -54,4 +55,12 @@ class HTTPTest(unittest.TestCase):
   f=list(pathlib.Path(self.tmp.name).rglob('ergebnisse.json'))[0];data=json.loads(f.read_text());code,preview=self.send('/ki/api/preview',data);self.assertEqual(code,200,preview)
   row=preview['items'][0];p=row['proposal'];edit={'id':row['id'],'title':p['title'],'date':p['date'],'document_type':p['document_type'],'tags':p['tags'],'correspondent':p['correspondent'],'new_correspondent':'','expected_modified':row['current']['modified']}
   code,r=self.send('/ki/api/import',{'items':[edit]});self.assertEqual(code,200,r);self.assertEqual(r['imported'],[1]);self.assertEqual(Mock.state['ollama'],1);self.assertEqual(Mock.state['doc']['tags'],[5,21])
+ def test_cancel_requires_session_owner_and_csrf(self):
+  app.jobs['synthetic']={'id':'synthetic','user':10,'state':'running'}
+  try:
+   code,_=self.send('/ki/api/jobs/synthetic/cancel',{},csrf='falsch');self.assertEqual(code,400)
+   self.assertNotIn('cancel_requested',app.jobs['synthetic'])
+   code,_=self.send('/ki/api/jobs/synthetic/cancel',{},cookie='sessionid=zweites-konto; csrftoken=test');self.assertEqual(code,400)
+   code,result=self.send('/ki/api/jobs/synthetic/cancel',{});self.assertEqual(code,200);self.assertTrue(result['cancel_requested'])
+  finally:app.jobs.pop('synthetic',None)
 if __name__=='__main__':unittest.main()

@@ -1,6 +1,6 @@
 # Paperless-ngx
 
-**Status:** Paperless ist eingerichtet und wird laut Betreiber genutzt. Die technische Rechte-, Backup- und Restore-Grundprüfung wurde zuvor mit synthetischen Dokumenten durchgeführt; das unabhängige Review bleibt offen. Der Betreiber bestätigt auch den eingerichteten Zugang des zweiten persönlichen Kontos. Frühere Aussagen über einen leeren Bestand beziehen sich ausschließlich auf die Zeit vor dem Pilotbetrieb. Historische Backups enthalten frühere synthetische Dokumente.
+**Status:** Paperless ist eingerichtet und wird laut Betreiber genutzt. Die technische Rechte-, Backup- und Restore-Grundprüfung wurde zuvor mit synthetischen Dokumenten durchgeführt; der Betreiber hat das unabhängige V1.0-Abschlussreview durchgeführt. Der Betreiber bestätigt auch den eingerichteten Zugang des zweiten persönlichen Kontos. Frühere Aussagen über einen leeren Bestand beziehen sich ausschließlich auf die Zeit vor dem Pilotbetrieb. Historische Backups enthalten frühere synthetische Dokumente.
 
 Verbindliches Zielkonzept: [Gesamtarchitektur](../../docs/00-plattformarchitektur.md). Umgesetzt wurden Paperless-ngx 3.6.2, PostgreSQL 18.7 und Valkey 9.2.2 mit Docker Compose. Auf dem Referenzsystem liegt das Projektverzeichnis unter `/srv/home-server/paperless`; `.env`, Import und Export liegen dort, Docker-Volumes und Containerd-Daten auf der SSD. Die Mountprüfung des Hosts verhindert den Start von Docker und containerd ohne die richtige SSD. Es wurden keine Ports für PostgreSQL oder Valkey veröffentlicht; Paperless ist nur an `127.0.0.1:8000` gebunden.
 

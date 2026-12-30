@@ -66,6 +66,19 @@ Fernzugriffstests zu Hause und über Mobilfunk gehören zu V1.1 (Issue #10), nic
 
 Host und privates Paperless-HTTPS sind eingerichtet und in früheren Tests teilweise praktisch geprüft (Issues #1 und #2). Der Betreiber bestätigt den zweiten Zugang und die ausgewählten Ziele; deren konkrete Policy und Gerätedetails wurden beim letzten lesenden Abgleich nicht unabhängig eingesehen.
 
+### V1.1: gezielte praktische Prüfung
+
+Die folgende Tabelle unterscheidet die bestätigte Einzelprüfung von den noch offenen Tests; eine Betreiberbestätigung der Einrichtung ersetzt keine vollständige Testserie. Die jeweiligen Zugangsdaten geben die Personen selbst ein. Für Schreibtests nur eindeutig gekennzeichnete synthetische Dateien im eigenen Testordner verwenden und anschließend entfernen; keine bestehende Datei überschreiben. Tatsächliche Adressen, Gerätenamen, Dateien und Dokumentinhalte bleiben lokal.
+
+| Prüfung | Persönliches Konto A | Persönliches Konto B |
+| --- | --- | --- |
+| Zu Hause: privates HTTPS und native Paperless-Anmeldung | Offen | Offen |
+| Über Mobilfunk: privates HTTPS und native Paperless-Anmeldung | Vom Betreiber auf dem eigenen Handy als erfolgreich bestätigt | Offen |
+| Jeweils freigegebene Heimgeräte und persönliche Laufwerke einschließlich Austausch auf den dafür vorgesehenen Geräten | Offen; am getesteten Handy laut Betreiber nicht benötigt | Offen |
+| Nicht freigegebene Ziele und administrative Zugänge auf nicht berechtigten Geräten | Offen | Offen |
+
+Für jeden Netzwechsel Tailscale auf dem jeweils eigenen Gerät verbinden und die bereitgestellten privaten Ziele aufrufen. Das Mobilfunkgerät beziehungsweise der Hotspot muss tatsächlich das Heim-WLAN verlassen; nur das Abschalten einer sichtbaren WLAN-Verbindung allein beweist den verwendeten Netzweg nicht. Für die administrative SSH-Prüfung nur das dafür ausdrücklich berechtigte Gerät und Konto verwenden; der andere Zugang soll abgewiesen werden. Ein nicht erreichbares Ziel belegt für sich genommen keine bestimmte Firewall- oder Grant-Regel. Bei Abweichungen Zugangsweg und Fehlermeldung lokal prüfen; keine Freigaben zur bloßen Erleichterung des Tests erweitern.
+
 ## Quellen
 
 - [Starlink: IP-Adressen](https://starlink.com/de/support/article/1192f3ef-2a17-31d9-261a-a59d215629f4)

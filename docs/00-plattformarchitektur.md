@@ -1,6 +1,6 @@
 # Gesamtarchitektur und verbindliche Anforderungen
 
-Stand: 30.12.2026 – V1.0-Umfang nach Betreiberentscheidung abgegrenzt; Dokumentations- und unabhängige Abschlussprüfung ausstehend.
+V1.0 ist dokumentiert; der Betreiber hat das unabhängige Abschlussreview durchgeführt. Issue #10 behandelt die V1.1-Erweiterung.
 
 ## 1. Ziel und verbindlicher Umfang
 
@@ -58,7 +58,7 @@ Erst nach erfolgreicher Version 1.0 neu entscheiden:
 2. Issues #2/#7: Paperless mit synthetischen Daten und sicherem Anmeldeweg (Serve bevorzugt) einrichten. Kein SSO-Zwang für zukünftige Module.
 3. Issue #3: eingerichtete Scannerprofile und dokumentierte synthetische Tests beschreiben; Scanner- und Alltagstests im Betrieb fortführen.
 4. Issue #4: vorhandene lokale Sicherung, dokumentierte Fehlerfälle und Wiederherstellung nachvollziehbar beschreiben.
-5. Issue #5: Referenzanleitung und unabhängige Abschlussprüfung fertigstellen. Repository erst nach Datenschutz- und Referenzprüfung öffentlich schalten.
+5. Issue #5: Referenzanleitung dokumentiert; der Betreiber hat das unabhängige Abschlussreview durchgeführt. Das Repository bleibt bis zu einer gesonderten Freigabe privat.
 6. Issue #10: KI-Pilot und Fernzugriffstests in V1.1; keine V1.0-Sperre.
 
 Headless-Boot, SSD-Datenmount und Neustart mit und ohne SSD wurden geprüft. Paperless, Datenbank, Broker und privates HTTPS sind eingerichtet; frühere synthetische Rechte-, Scanner- und Restoretests sind dokumentiert. Das System wird mit realen Dokumenten betrieben. Der zweite persönliche Tailscale-Zugang und die ausgewählten Ziele sind vom Betreiber als eingerichtet bestätigt; ein eigenständiger Policy-Abgleich war bei der Bestandsaufnahme nicht möglich. Details stehen in [Host](../core/host/README.md), [Docker](../core/docker/README.md) und [Paperless](../modules/paperless/README.md).
