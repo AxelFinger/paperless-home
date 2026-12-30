@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="850" viewBox="0 0 1120 850" role="img" aria-labelledby="title description">
   <title id="title">Heimserver – Architektur Version 1.0</title>
-  <desc id="description">Zwei Benutzer greifen über Tailscale auf den Raspberry Pi zu. MFA ist für die Administration verpflichtend und für das zweite Konto empfohlen. Tailscale Serve leitet private HTTPS-Anfragen an Paperless weiter. Der lokale Scanner liefert Dokumente über SMB. Ein administrativer Notfallzugang bleibt ohne VPN möglich. Paperless-Exporte werden mit Restic auf separatem lokalem Backup-Medium und unabhängigem Medium gesichert.</desc>
+  <desc id="description">Zwei Benutzer greifen über Tailscale auf den Raspberry Pi zu. MFA ist für die Administration verpflichtend und für das zweite Konto empfohlen. Tailscale Serve leitet private HTTPS-Anfragen an Paperless mit nativer Anmeldung weiter. Der lokale Scanner liefert Dokumente über SMB. Ein administrativer Notfallzugang bleibt ohne VPN möglich. Paperless-Exporte werden mit Restic auf einem separaten lokalen Backup-Medium gesichert; eine unabhängige Kopie ist nicht eingerichtet.</desc>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
       <path d="M0 0 L8 4 L0 8 Z" fill="#64748b"/>
@@ -38,7 +38,6 @@
       <path d="M380 492 H410"/>
       <path d="M560 547 V602"/>
       <path d="M560 668 V689 H370 V711"/>
-      <path d="M710 635 H920"/>
     </g>
     <path d="M205 343 H325 V418 H445 V453" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#local-arrow)"/>
     <!-- Hostdienst -->
@@ -52,13 +51,13 @@
     <g text-anchor="middle">
       <text x="1010" y="235" font-size="16" font-weight="700">Heimnetzgeräte</text>
       <text x="1010" y="257" font-size="15">und Laufwerke</text>
-      <text x="1010" y="278" font-size="12" fill="#475569">Selektives Subnet Routing</text>
+      <text x="1010" y="278" font-size="12" fill="#475569">Zugang laut Betreiber</text>
     </g>
     <!-- Serve -->
     <rect x="410" y="320" width="300" height="75" rx="12" fill="#eaf3ff" stroke="#3b82f6" stroke-width="1.8"/>
     <g text-anchor="middle">
       <text x="560" y="350" font-size="20" font-weight="700" fill="#1d4ed8">Tailscale Serve</text>
-      <text x="560" y="374" font-size="14" fill="#334155">Privates HTTPS · Identitätsheader</text>
+      <text x="560" y="374" font-size="14" fill="#334155">Privates HTTPS · native Anmeldung</text>
       <text x="637" y="423" font-size="12" fill="#475569">Loopback</text>
     </g>
     <!-- Notfall -->
@@ -97,13 +96,7 @@
       <text x="370" y="734" font-size="16" font-weight="700" fill="#92400e">Separates Backup</text>
       <text x="370" y="754" font-size="13" fill="#475569">Lokales Sicherungsmedium</text>
     </g>
-    <rect x="920" y="594" width="180" height="82" rx="12" fill="#fff5e3" stroke="#d97706" stroke-width="1.5"/>
-    <g text-anchor="middle">
-      <text x="1010" y="620" font-size="16" font-weight="700" fill="#92400e">Unabhängige</text>
-      <text x="1010" y="641" font-size="16" font-weight="700" fill="#92400e">Sicherung</text>
-      <text x="1010" y="661" font-size="12" fill="#475569">Getrennt aufbewahrt</text>
-    </g>
     <!-- Legende -->
-    <text x="560" y="820" text-anchor="middle" font-size="13" fill="#475569">Zielarchitektur · Automatische Anmeldung und Wiederherstellung sind noch praktisch zu prüfen.</text>
+    <text x="560" y="820" text-anchor="middle" font-size="13" fill="#475569">Referenzinstallation · lokales Backup · Wiederherstellung synthetisch geprüft</text>
   </g>
 </svg>

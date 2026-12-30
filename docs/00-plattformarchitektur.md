@@ -1,12 +1,12 @@
 # Gesamtarchitektur und verbindliche Anforderungen
 
-Stand: 23.12.2026 – Speicherarchitektur nach Hardware-Zwischenabnahme angepasst; vollständige Abnahme ausstehend.
+Stand: 30.12.2026 – V1.0-Umfang nach Betreiberentscheidung abgegrenzt; Dokumentations- und unabhängige Abschlussprüfung ausstehend.
 
 ## 1. Ziel und verbindlicher Umfang
 
 Ein privater Heimserver für zwei Personen, zunächst als zuverlässiges Dokumentenarchiv. Raspberry Pi 5 (8 GB), aktiv gekühlt, Raspberry Pi OS (Legacy) Lite 64 Bit (Debian 12 Bookworm, Kernelserie 6.12) auf microSD, USB-SSD (1 TB Ziel) für Docker und sämtliche persistenten Anwendungs-/Arbeitsdaten, kein zweiter Pi und keine NAS als Startvoraussetzung. Bestehende Standardsoftware statt Eigenentwicklung; reproduzierbare Referenzinstallation statt universeller Plattform.
 
-Version 1.0 umfasst ausschließlich Host, Docker Compose, Paperless-ngx (PostgreSQL und Broker), Scanner, Tailscale, Zugriffsschutz, Backup/Restore und notwendige Fehlerüberwachung. Nach Abnahme und Nutzung erst über weitere Fachmodule entscheiden. Keine zusätzlichen Pflichtdienste für hypothetische Anforderungen.
+Version 1.0 dokumentiert Host, Docker Compose, Paperless-ngx (PostgreSQL und Broker), Scanner, Tailscale, persönliche Netzlaufwerke und Austausch, Zugriffsschutz, lokales Paperless-Backup mit dokumentierter Wiederherstellung sowie notwendige Fehlerüberwachung. Die vorhandene KI-Weboberfläche ist ein Pilot; ihre Fertigstellung gehört zu V1.1. Nach Abnahme und Nutzung erst über weitere Fachmodule entscheiden.
 
 ## 2. Aufbau
 
@@ -16,12 +16,12 @@ Logische Zieldarstellung. Tailscale als Hostdienst; Scanner, OCR, Archivierung u
 
 ## 3. Identität und Berechtigungen
 
-- Zwei getrennte Tailscale-Identitäten und restriktive Grants. MFA am Identitätsanbieter ist für die Administration verbindlich und für das zweite persönliche Konto empfohlen, aber nicht verpflichtend. Benutzer und Geräte benötigen administrative Freigabe. Der Geräte-Schlüsselablauf soll für die drei vorgesehenen Geräte deaktiviert werden; Umsetzung und Gerätefreigabe sind noch nicht nachgewiesen. Das zweite Konto bleibt Member ohne Administrationsrechte. Kein geteiltes Tailscale-Konto.
+- Zwei getrennte Tailscale-Identitäten und restriktive Grants. Der Betreiber bestätigt den eingerichteten Zugang beider Personen einschließlich Freigaben und ausgewählter Ziele; Policy und Gerätefreigaben wurden beim letzten lesenden Abgleich nicht unabhängig eingesehen. MFA ist für die Administration verbindlich und für das zweite persönliche Konto empfohlen, aber nicht verpflichtend. Benutzer und Geräte benötigen administrative Freigabe. Der Geräte-Schlüsselablauf soll für die drei vorgesehenen Geräte deaktiviert werden; sein tatsächlicher Stand wurde beim Abgleich nicht geprüft. Das zweite Konto bleibt Member ohne Administrationsrechte.
 - Jedes Fachmodul behält eigene Benutzerkonten, Rollen und Objektberechtigungen; zwei normale Paperless-Konten und separate technische Administration. VPN-Zugriff ersetzt keine fachlichen Rechte.
-- Ziel: keine weitere interaktive Anmeldung an freigegebenen Anwendungen, soweit sicher mit deren nativen Verfahren möglich. Für Paperless zuerst Tailscale Serve und Remote-User-Authentifizierung prüfen. Der von Serve gesetzte Login-Header muss eindeutig auf das richtige, autorisierte Anwendungskonto abgebildet werden; keine automatischen administrativen Rechte, unbekannte Identitäten nicht freischalten. Nutzergeräte mit benötigter Benutzeridentität nicht als getaggte Maschinen registrieren.
+- Die native Paperless-Anmeldung nach der Tailscale-Anmeldung ist für V1.0 akzeptiert. Automatisches SSO ist keine Voraussetzung. Die untersuchte Remote-User-Funktion bleibt deaktiviert; keine automatische Anlage unbekannter Konten oder zusätzlichen administrativen Rechte.
 - Backend nur über Loopback bzw. ausschließlich über den vertrauenswürdigen Proxy erreichbar. Keine LAN-/Tailnet-Direktfreigabe eines Backends mit Header-Authentifizierung. Prüfen, dass fremde Header nicht zur Anmeldung führen, fehlende/unerwartete Identität keine Rechte erhält und gesperrte Geräte/Konten keinen Zugriff behalten. API-Authentifizierung nicht vorsorglich auf Header umstellen.
 - Separate Benutzerkonten für SMB, native Clients und andere Dienste bleiben, wo technisch nötig. Wenn sichere automatische Anmeldung nicht unterstützt wird, einfache native Anmeldung akzeptieren; keine Passwortspeicher oder eigenen Authentifizierungssysteme entwickeln. Kein Keycloak, Authentik, Authelia oder weiterer IdP als Pflichtkern.
-- Browser-Anmeldung, Kontenzuordnung, Logout/Sitzungen, Zugriff nach Gerätewiderruf und Notfallzugang praktisch testen. Die Anmeldung über Tailscale und die Anwendungen sind getrennte Berechtigungsebenen. [Details](../core/identity/README.md).
+- Frühere Anmelde- und Notfallzugangstests sind in [Details](../core/identity/README.md) dokumentiert. Weitere Fernzugriffstests zu Hause und über Mobilfunk gehören zu V1.1; Scanner- und Alltagstests erfolgen im laufenden Betrieb. Tailscale und Anwendung bleiben getrennte Berechtigungsebenen.
 
 ## 4. Sicherheit und Netzwerk
 
@@ -41,7 +41,7 @@ Die gemeinsame Grundstruktur wird später aus dem ersten realen Dokumentbestand 
 
 Paperless Document Exporter inkrementell in dauerhaftem Arbeitsordner, Restic verschlüsselt, dedupliziert und versioniert; wöchentlich sowie nach größeren Scan-Sitzungen und vor Updates. Vorhandene Funktionen zur Erkennung unveränderter Stände nutzen und auf tatsächliche Änderungen inklusive Löschungen, Metadaten, Konten und Rechte testen. Keine eigene semantische Erkennungslogik ohne belegten Bedarf.
 
-Separates lokales Backup-Medium (nicht die System-microSD oder produktive SSD), UUID/Mount/Kapazität prüfen. Ein lokal angeschlossenes Medium allein schützt nicht vor Geräteverlust, Brand oder kompromittiertem Host. Unabhängige, räumlich getrennte, verschlüsselte und nicht dauerhaft beschreibbare Kopie (z. B. getrennt aufbewahrtes USB-Medium) vor dauerhafter Nutzung wichtiger Daten organisieren; Medium und Intervalle bei Inbetriebnahme entscheiden. Schlüssel unabhängig sichern. Für den begrenzten Pilot wurden die unabhängige Kopie und der vollständige Host-Neuaufbau vorläufig zurückgestellt; isolierte Restore-Grundtests mit synthetischen Daten wurden durchgeführt. Eine unabhängige Kopie vor Entsorgung wichtiger Originale verifizieren. [Backup-Details](05-backup-und-restore.md).
+Separates lokales Backup-Medium (nicht die System-microSD oder produktive SSD), UUID/Mount/Kapazität prüfen. Das vorhandene verschlüsselte Backup umfasst den Paperless-Export und ausgewählte Host- und Samba-Konfiguration, nicht die allgemeinen Netzlaufwerke oder KI-Ergebnisse. Eine zusätzliche unabhängige Kopie, Sicherung der allgemeinen Netzlaufwerke, ein vollständiger Host-Neuaufbau und ein gesonderter Backup-Nachweis für KI-Ergebnisse sind keine V1.0-Voraussetzungen. Das lokale Medium allein schützt nicht vor gemeinsamem Verlust, Brand oder kompromittiertem Host; die allgemeinen Laufwerke teilen sich sein physisches Ausfallrisiko. Schlüssel unabhängig aufbewahren. Isolierte Restore-Grundtests mit synthetischen Daten sind dokumentiert. [Backup-Details](05-backup-und-restore.md).
 
 ## 7. Spätere Optionen (nicht beauftragt)
 
@@ -56,11 +56,12 @@ Erst nach erfolgreicher Version 1.0 neu entscheiden:
 
 1. Issue #1: Hardware/microSD-Boot, SSD-Datenmount, OS, Sicherheit, Docker und Tailscale prüfen.
 2. Issues #2/#7: Paperless mit synthetischen Daten und sicherem Anmeldeweg (Serve bevorzugt) einrichten. Kein SSO-Zwang für zukünftige Module.
-3. Issue #3: Scannerprofile, OCR, Rechte und Standardklassifizierung testen.
-4. Issue #4: Sicherung, Fehlerfälle, Wiederherstellung und unabhängige Kopie; technische Grundabnahme vor echten Daten.
-5. Issue #5: Pilotbestand, Alltag beider Konten, VPN und Notfallzugang abnehmen, getestete Referenzanleitung fertigstellen. Repository erst nach Datenschutz- und Historienprüfung öffentlich schalten.
+3. Issue #3: eingerichtete Scannerprofile und dokumentierte synthetische Tests beschreiben; Scanner- und Alltagstests im Betrieb fortführen.
+4. Issue #4: vorhandene lokale Sicherung, dokumentierte Fehlerfälle und Wiederherstellung nachvollziehbar beschreiben.
+5. Issue #5: Referenzanleitung und unabhängige Abschlussprüfung fertigstellen. Repository erst nach Datenschutz- und Referenzprüfung öffentlich schalten.
+6. Issue #10: KI-Pilot und Fernzugriffstests in V1.1; keine V1.0-Sperre.
 
-Erste Headless- und Netzwerktests mit Bookworm 6.12.119 sowie SSD-Datenmount und Neustart mit und ohne SSD erfolgreich ([Issue #1](https://github.com/AxelFinger/paperless-home/issues/1)); Docker-Grundtest erfolgreich, Tailscale angemeldet und online. Paperless, PostgreSQL und Broker laufen mit synthetischen Testdokumenten; privates HTTPS und native technische Anmeldung sind geprüft. Die zweite Identität, endgültige Rechte, Backup/Restore und weitere Abnahmen bleiben offen. Details stehen in [Host](../core/host/README.md), [Docker](../core/docker/README.md) und [Paperless](../modules/paperless/README.md). Keine privaten Daten oder Secrets in Git.
+Headless-Boot, SSD-Datenmount und Neustart mit und ohne SSD wurden geprüft. Paperless, Datenbank, Broker und privates HTTPS sind eingerichtet; frühere synthetische Rechte-, Scanner- und Restoretests sind dokumentiert. Das System wird mit realen Dokumenten betrieben. Der zweite persönliche Tailscale-Zugang und die ausgewählten Ziele sind vom Betreiber als eingerichtet bestätigt; ein eigenständiger Policy-Abgleich war bei der Bestandsaufnahme nicht möglich. Details stehen in [Host](../core/host/README.md), [Docker](../core/docker/README.md) und [Paperless](../modules/paperless/README.md).
 
 ## Referenzen
 

@@ -1,6 +1,6 @@
 # Paperless KI
 
-Eine kleine, gesonderte Oberfläche für Analyse, Vorschau und bestätigte Übernahme. Sie verwendet die bestehende Paperless-Sitzung und keine eigene Benutzerverwaltung. Der Pilotentwurf wurde weiterentwickelt; welche Prüfungen bereits auf dem Zielsystem stattgefunden haben, steht im zugehörigen Issue. Die Freigabe zur Verarbeitung echter Dokumente setzt eine erfolgreiche praktische Abnahme voraus.
+Eine kleine, gesonderte Oberfläche für Analyse, Vorschau und bestätigte Übernahme. Sie verwendet die bestehende Paperless-Sitzung und keine eigene Benutzerverwaltung. **Status:** Der Dienst ist als Pilot auf dem Referenzsystem vorhanden. Folgeanalyse, Import und automatisches Wachhalten des Modellrechners werden in V1.1 fertiggestellt (Issue #10) und sind keine V1.0-Abschlussvoraussetzung. Eine synthetische Analyse und ein bestätigter Import wurden auf dem Zielsystem geprüft; das ist keine vollständige Abnahme aller Pilotfunktionen.
 
 ## Bedienung und Grenzen
 
@@ -47,7 +47,7 @@ python -m unittest discover -s tests -v
 node --check static/app.js
 ```
 
-Die Tests verwenden synthetische Daten und simulierte Paperless- und Ollama-Endpunkte. Sie ersetzen weder den Browsertest mit echter Sitzung und CSRF noch die gezielte praktische Funktionsprüfung auf dem Zielsystem. Der Anwender startet Analyse und Import getrennt und prüft Vorschläge vor der Übernahme. Keine echten Dokumente zur Fehleranalyse in Protokolle oder das Repository übernehmen.
+Die automatisierten Tests verwenden synthetische Daten und simulierte Paperless- und Ollama-Endpunkte. Zusätzlich wurden echte Sitzung, CSRF, privates Routing sowie Analyse und Import eines synthetischen Dokuments auf dem Zielsystem geprüft. Für diesen Einzeltest wurde die Auswahl vorübergehend auf das Testdokument beschränkt, damit keine produktiven Dokumente verarbeitet werden; der ursprüngliche Dienststand wurde danach wiederhergestellt. Die vollständige Abnahme von Folgeanalyse und Import bleibt V1.1. Der Anwender startet Analyse und Import getrennt und prüft Vorschläge vor der Übernahme. Keine echten Dokumente zur Fehleranalyse in Protokolle oder das Repository übernehmen.
 
 Verwaltungsbefehle, die Paperless-Dokumente oder den Suchindex verändern, müssen unter der konfigurierten Paperless-Dienstkennung ausgeführt werden. Ein als Root ausgeführter Verwaltungsprozess kann sonst root-eigene Indexdateien erzeugen und spätere reguläre Schreibzugriffe blockieren. Bei einem entsprechenden Fehler den Mount und die Eigentümer des Suchindex gezielt prüfen und nur die betroffenen Rechte korrigieren; Dokumentdateien und bestehende Ergebnisse unangetastet lassen.
 

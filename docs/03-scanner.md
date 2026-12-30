@@ -2,7 +2,7 @@
 
 Das [Benutzerhandbuch](https://download4.epson.biz/sec_pubs/es-590w/useg/de/) beschreibt Web Config, Netzwerkordner und Voreinstellungen. Die WLAN-Verbindung bleibt unverändert. Epson Connect zeigte auf dem Referenzgerät „Nicht registriert“; dies belegt keine allgemeine Sperre ausgehender Internetverbindungen.
 
-**Stand:** Samba und ein separates technisches Konto wurden eingerichtet; zwei auf die Profilordner beschränkte Freigaben sind aktiv. Der automatische Start von `smbd` ist mit SSD-Schutz aktiviert; andere Samba-Dienste bleiben maskiert. Beide Geräteprofile und Ziele sind mit synthetischen Scans geprüft. Ein direkt auf USB gescanntes Test-PDF wurde am Computer geöffnet; ein Test bei physisch getrenntem Netzwerk fand nicht statt. Der Betreiber berichtet, dass der begrenzte Pilotbetrieb mit echten Dokumenten des ersten Kontos läuft; das unabhängige Review bleibt offen.
+**Stand:** Samba und ein separates technisches Konto wurden eingerichtet; zwei auf die Profilordner beschränkte Freigaben sind aktiv. Der automatische Start von `smbd` ist mit SSD-Schutz aktiviert; andere Samba-Dienste bleiben maskiert. Beide Geräteprofile und Ziele sind mit synthetischen Scans geprüft. Ein direkt auf USB gescanntes Test-PDF wurde am Computer geöffnet; ein Test bei physisch getrenntem Netzwerk fand nicht statt. Der Betreiber bestätigt die Nutzung im laufenden Betrieb. Scanner- und Alltagstests laufen weiter, blockieren V1.0 aber nicht; das unabhängige Review bleibt offen.
 
 ## Samba und SSD-Schutz
 
@@ -95,7 +95,7 @@ sudo ss -lntp
 
 Nach erfolgreichem Test ermöglicht `sudo systemctl enable smbd.service` den Start beim Booten. Authentifizierten Zugang, Gastablehnung und SMB1-Ablehnung sowie die IPv4-Bindung praktisch testen. Auf dem Referenzsystem waren beide Freigaben mit dem Scannerkonto erreichbar; Gastzugriff und die alte gemeinsame Freigabe wurden abgewiesen. Ein SMB1-Verbindungsversuch scheiterte bei der Protokollaushandlung. Die IPv6- und Tailscale-Schnittstellen hatten keine SMB-Listener. Die UUID-Prüfung und Mountabhängigkeit sind konfiguriert; ein erneuter physischer Ausfalltest wurde für Samba nicht durchgeführt.
 
-Die zwei getrennten administrativen Auffangregeln und die Profilregeln sind in [Dokumente und Benutzer](04-dokumentenverwaltung.md) beschrieben. Beim Ausfall jeweils einer Auffangregel und beim simulierten Löschen der ersten blieb eine unerwartete Testdatei in einer zurückgerollten Simulation administrativ zugeordnet; fallen beide gleichzeitig aus und greift keine Profilregel, kann ein Dokument eigentümerlos werden. Die Betriebsfreigabe erfordert einen bewussten Umgang mit dieser verbleibenden Grenze.
+Die zwei getrennten administrativen Auffangregeln und die Profilregeln sind in [Dokumente und Benutzer](04-dokumentenverwaltung.md) beschrieben. Beim Ausfall jeweils einer Auffangregel und beim simulierten Löschen der ersten blieb eine unerwartete Testdatei in einer zurückgerollten Simulation administrativ zugeordnet; fallen beide gleichzeitig aus und greift keine Profilregel, kann ein Dokument eigentümerlos werden. Diese verbleibende Grenze ist im Betrieb zu berücksichtigen.
 
 ## Scanner einrichten und testen
 

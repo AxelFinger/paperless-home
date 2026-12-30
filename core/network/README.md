@@ -1,6 +1,6 @@
 # Netzwerk
 
-**Status:** Einrichtungsentwurf; lokale Tests offen.
+**Status:** Das Referenzsystem verwendet Ethernet mit DHCP; frühere lokale Netzwerk- und Notfallzugangstests sind dokumentiert. Fernzugriffstests zu Hause und über Mobilfunk gehören zu V1.1.
 
 Am Referenzgerät verwendet Ethernet IPv4 per DHCP. Beim eingesetzten Starlink-Router ist nach Betreiberangabe keine DHCP-Reservierung verfügbar; die empfangenen Lease-Daten weisen keinen zuverlässig nutzbaren Vergabebereich aus. Deshalb wurde keine statische Adresse gesetzt und keine Routerkonfiguration verändert. Ein wiederholter gleicher DHCP-Lease ist kein Nachweis dauerhafter Stabilität; diese Anforderung bleibt offen.
 

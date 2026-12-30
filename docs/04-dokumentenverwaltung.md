@@ -47,7 +47,7 @@ Bei einem Wiederaufbau die Modellrechte für beide Konten vergeben und den Poste
 
 Beide Konten konnten in einem zurückgerollten synthetischen Test die Zuordnungsregeln ihrer eigenen Tags, Korrespondenten und Dokumenttypen über die native API bearbeiten. Die native Zuordnung prüft für Dokumente mit Eigentümer die für dieses Konto sichtbaren Tags, Korrespondenten und Dokumenttypen. Isolierte synthetische Regeln bestätigten, dass private Metadaten des anderen Kontos nicht zugeordnet werden und freigegebene gemeinsame Metadaten berücksichtigt werden. Fehlt der Dokumenteneigentümer, durchsucht die native Zuordnung dagegen Metadaten beider Konten. Der gleichzeitige Ausfall beider administrativen Auffangregeln bleibt deshalb auch für die Klassifizierung relevant. Diese Tests prüften die Zuordnungsfunktionen isoliert, nicht die gesamte Importkette mit neuen Regeln.
 
-Der native automatische Klassifikator verwendet laut geprüftem Quellcode ein gemeinsames Trainingsmodell für Dokumente außerhalb des Posteingangs; eine getrennte Trainingsbasis je Eigentümer ist damit nicht nachgewiesen. Seine Ergebniszuordnung wird für Dokumente mit Eigentümer auf sichtbare Metadaten eingeschränkt. Manuelle Korrekturen können künftig zum Training beitragen; die konkrete Qualität und das Zusammenspiel bei echten Dokumenten sind noch offen. Keine globalen Klassifizierungsregeln wurden für diese Änderung aktiviert. Automatisches Entfernen des Posteingangstags ist noch nicht eingerichtet. Persönliche und gemeinsame Kategorien entstehen erst bei tatsächlichem Bedarf; es wurde keine Struktur vorweggenommen.
+Der native automatische Klassifikator verwendet laut geprüftem Quellcode ein gemeinsames Trainingsmodell für Dokumente außerhalb des Posteingangs; eine getrennte Trainingsbasis je Eigentümer ist damit nicht nachgewiesen. Seine Ergebniszuordnung wird für Dokumente mit Eigentümer auf sichtbare Metadaten eingeschränkt. Manuelle Korrekturen können künftig zum Training beitragen; die konkrete Qualität und das Zusammenspiel bei echten Dokumenten sind noch offen. Keine globalen Klassifizierungsregeln wurden für diese Änderung aktiviert. Eine native automatische Abarbeitung des Posteingangs ist nicht eingerichtet; der vorhandene KI-Pilot entfernt den Posteingangstag erst nach einer bestätigten erfolgreichen Übernahme. Seine Fertigstellung gehört zu V1.1. Persönliche und gemeinsame Kategorien werden bei tatsächlichem Bedarf ergänzt.
 
 Eine gezielte Einzelfreigabe wurde durch die technische Administration an synthetischen Dokumenten getestet und anschließend entfernt. Administrative Einzelfreigaben sind vorläufig akzeptiert. Als spätere Lösung sind die Gruppe „Gemeinsam“ und native Paperless-Workflows vorgesehen; deren Einrichtung und sichere Wirkung sind noch nicht abgenommen. Das allgemeine Benutzer-Leserecht wurde inzwischen nach ausdrücklicher Zustimmung erteilt; selbstständiges Freigeben durch normale Konten ist damit noch nicht praktisch abgenommen. Ebenfalls nach ausdrücklicher Zustimmung besitzen beide Konten `documents.view_paperlesstask` und `documents.change_paperlesstask`. Paperless 3.6.2 zeigt ihnen damit eigene und nicht zugeordnete Aufgaben; letztere können Dateinamen von Scanner- oder Systemvorgängen enthalten und von beiden quittiert werden. Aufgaben des jeweils anderen Eigentümers bleiben gefiltert und können nicht quittiert werden. Das manuelle Starten administrativer Aufgaben blieb gesperrt. Dies wurde mit zurückgerollten synthetischen Aufgaben geprüft.
 
@@ -57,7 +57,7 @@ Steuerunterlagen, Kontoauszüge und sonstige persönliche Dokumente werden strik
 
 ## Schlanker Start
 
-Der Betreiber berichtet, dass der begrenzte Pilot läuft. Dafür nur das erste persönliche Konto verwenden, keine automatische gemeinsame Freigabe einrichten, sämtliche Papieroriginale behalten und nach größeren Scan-Sitzungen zusätzlich ein manuelles Backup auslösen. Keine Übertragung echter Dokumente an externe KI-Dienste oder externe Speicher. Die zweite Tailscale-Identität und ihre Zugriffstests, SSO, eine unabhängige Sicherungskopie und der vollständige Host-Neuaufbau bleiben zurückgestellt. Das unabhängige Review ist weiterhin offen.
+Der Betreiber berichtet, dass das System im Alltag genutzt wird und der zweite persönliche Tailscale- und Paperless-Zugang sowie ausgewählte Ziele eingerichtet sind. Eine erneute unabhängige Policyprüfung fand beim letzten Abgleich nicht statt. Keine automatische gemeinsame Dokumentfreigabe einrichten; nach größeren Scan-Sitzungen zusätzlich ein manuelles Backup auslösen. Keine Übertragung echter Dokumente an externe KI-Dienste oder externe Speicher. SSO, eine unabhängige Sicherungskopie, die Sicherung allgemeiner Netzlaufwerke und der vollständige Host-Neuaufbau sind keine V1.0-Voraussetzungen. Fernzugriffstests gehören zu V1.1; Scanner- und Alltagstests laufen im Betrieb. Das unabhängige Review ist weiterhin offen.
 
 - Typen: Rechnung, Vertrag, Bescheid, Kontoauszug, Gehaltsabrechnung, sonstiger Schriftverkehr.
 - Tags: Posteingang, Steuern, Finanzen, Immobilie, Versicherungen, Beruf, Gesundheit, Steuerrelevant.
@@ -65,6 +65,8 @@ Der Betreiber berichtet, dass der begrenzte Pilot läuft. Dafür nur das erste p
 - Neue Dokumente prüfen, insbesondere Eigentümer, Datum, Typ und OCR. Danach Posteingang entfernen.
 
 ## Initiale Klassifizierung
+
+Die folgenden Schritte beschreiben die frühere Vorgehensweise und sind keine erneut auszuführende V1.0-Checkliste. Laut Betreiber sind Erstanalyse und einmalige Übernahme inzwischen erfolgt; spätere Korrekturen bleiben Aufgabe der jeweiligen Benutzer.
 
 Die Struktur entsteht aus einem umfangreichen, vielfältigen, zunächst eingescannten Dokumentenbestand eines Pilotkontos. Kein vorhandener digitaler Bestand wird vorausgesetzt. Das zweite Konto liefert keine Dokumente für die initiale Analyse. Technische Tests erfolgen vorher ausschließlich mit synthetischen Testdokumenten; echte Pilotdaten erst nach erfolgreichem Berechtigungs- und Backup-/Restore-Grundtest.
 
@@ -74,7 +76,7 @@ Die Struktur entsteht aus einem umfangreichen, vielfältigen, zunächst eingesca
 4. Paperless mit den geprüften Zuordnungen trainieren. Weitere, nicht zur Strukturentwicklung verwendete Dokumente als unabhängigen Testsatz zurückhalten.
 5. Bewährte allgemeine Taxonomie für das zweite Konto verfügbar machen, ohne Dokumente oder private Metadaten freizugeben. Rechte für Kategorien/Typen und persönliche Absender gesondert prüfen. Beide Konten erhalten dieselbe Funktionalität.
 
-Die konkrete Analyse- und Freigabeumgebung wird gemeinsam festgelegt. Im begrenzten Pilotbetrieb werden keine echten Dokumente an externe KI-Dienste oder externe Speicher übertragen. Kein Export persönlicher Inhalte in Git.
+Die frühere Erstanalyse und eine einmalige Übernahme sind laut Betreiber erfolgt. Die vorhandene KI-Weboberfläche ist ein Pilot; Folgeanalyse und Import werden in V1.1 fertiggestellt. Keine echten Dokumente an externe KI-Dienste oder externe Speicher übertragen. Kein Export persönlicher Inhalte in Git.
 
 ## Klassifizierung und Qualitätskontrolle im laufenden Betrieb
 
@@ -103,7 +105,7 @@ Die Eigentümerzuordnung und Rechte ergeben sich ausschließlich aus dem Eingang
 
 ## Vorschlag: Papieroriginale
 
-Für die gemeinsame Struktur sind die drei Tags **Original aufbewahren**, **Original prüfen** und **Original entbehrlich** vorgesehen. Diese Vorschläge ändern zunächst keine Paperless-Daten. Standard bei Unsicherheit ist **Original prüfen**. Ein Tag ist keine Rechtsauskunft und keine Freigabe zur Vernichtung: Papieroriginale bleiben im Pilot erhalten. Insbesondere darf keine automatische Regel **Original entbehrlich** vergeben oder eine Entsorgung auslösen. Vor einer späteren Einzelentscheidung müssen Vollständigkeit und Lesbarkeit, eine verifizierte unabhängige Sicherung und der konkrete Aufbewahrungs- und Beweisbedarf geklärt sein.
+Für die gemeinsame Struktur sind die drei Tags **Original aufbewahren**, **Original prüfen** und **Original entbehrlich** eingerichtet. Standard bei Unsicherheit ist **Original prüfen**. Ein Tag ist keine Rechtsauskunft und keine Freigabe zur Vernichtung. Insbesondere darf keine automatische Regel **Original entbehrlich** vergeben oder eine Entsorgung auslösen. Vor einer späteren Einzelentscheidung Vollständigkeit, Lesbarkeit, Sicherungsrisiko sowie den konkreten Aufbewahrungs- und Beweisbedarf prüfen; eine unabhängige Kopie ist derzeit nicht eingerichtet und keine V1.0-Voraussetzung.
 
 | Unterlagen | Konservativer Vorschlag | Einordnung |
 | --- | --- | --- |

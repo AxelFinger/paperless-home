@@ -1,6 +1,6 @@
 # Host – Raspberry Pi OS
 
-**Status:** Headless-Boot von microSD, SSD-Datenmount und Neustart mit und ohne SSD am 23.12.2026 geprüft. Lastabnahme und weitere Einrichtung offen.
+**Status:** Headless-Boot von microSD, SSD-Datenmount und Neustart mit und ohne SSD sowie ein zehnminütiger kombinierter Lasttest wurden geprüft. Ein vollständiger Host-Neuaufbau ist nicht durchgeführt und keine V1.0-Voraussetzung.
 
 Verbindliches Zielkonzept: [Gesamtarchitektur](../../docs/00-plattformarchitektur.md).
 
