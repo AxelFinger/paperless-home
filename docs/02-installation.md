@@ -22,7 +22,7 @@ Für die nachfolgenden Befehle wird auf dem Pi eine **eigene geprüfte Projektko
 
 ```sh
 sudo apt update
-sudo apt install -y git openssl acl
+sudo apt install -y git openssl acl parted e2fsprogs
 git clone <REPOSITORY-URL> "$HOME/paperless-home"
 cd "$HOME/paperless-home"
 ```
@@ -105,7 +105,17 @@ Vor dem ersten Einhängen die Mountpunkte anlegen. Die vier leeren Verzeichnisse
 /srv/shares/austausch        Austausch
 ```
 
-Nur auf einem neuen System, wenn alle vier Verzeichnisse noch nicht existieren und keines davon ein Mountpoint ist, können sie mit folgendem Block angelegt und geschützt werden. Der Block bricht bei einem vorhandenen Verzeichnis oder Mount ab:
+Den Mountpunkt der Daten-SSD auf einem neuen System ebenfalls anlegen; bei bereits vorhandenem Mount oder Verzeichnis zunächst dessen Inhalt und Zuordnung prüfen und nichts überschreiben:
+
+```sh
+if findmnt -rn -M /srv/home-server >/dev/null || sudo test -e /srv/home-server; then
+  echo 'Daten-Mountpunkt vorhanden: manuell prüfen.'
+else
+  sudo install -d -m 755 /srv/home-server
+fi
+```
+
+Nur auf einem neuen System, wenn alle vier Verzeichnisse des zusätzlichen Laufwerks noch nicht existieren und keines davon ein Mountpoint ist, können sie mit folgendem Block angelegt und geschützt werden. Der Block bricht bei einem vorhandenen Verzeichnis oder Mount ab:
 
 ```sh
 (
@@ -134,7 +144,7 @@ Nach sorgfältiger Prüfung `sudo systemctl daemon-reload` und gezielt `sudo mou
 
 **Ziel:** Docker und speicherabhängige Dienste starten nur mit der erwarteten Daten-SSD; Dateifreigaben prüfen zusätzlich ihre eigene Partition.
 
-1. Den UUID-Prüfhelfer `/usr/local/libexec/check-home-server-mount` nach dem konkreten [Beispiel in der Docker-Anleitung](../core/docker/README.md#betrieb-und-prüfung) anlegen; darin `UUID-DER-SSD` durch die lokal verifizierte UUID ersetzen. Root-eigen und ausführbar machen. Die dort beschriebenen `RequiresMountsFor`, `BindsTo`, `After` und `ExecStartPre`-Drop-ins für Docker **und** Containerd einrichten.
+1. Falls noch nicht vorhanden, das root-eigene Verzeichnis für lokale Prüfhelfer mit `sudo install -d -m 755 /usr/local/libexec` anlegen. Den UUID-Prüfhelfer `/usr/local/libexec/check-home-server-mount` nach dem konkreten [Beispiel in der Docker-Anleitung](../core/docker/README.md#betrieb-und-prüfung) anlegen; darin `UUID-DER-SSD` durch die lokal verifizierte UUID ersetzen. Root-eigen und ausführbar machen. Die dort beschriebenen `RequiresMountsFor`, `BindsTo`, `After` und `ExecStartPre`-Drop-ins für Docker **und** Containerd einrichten.
 2. Vor der Docker-Paketinstallation Dienste maskieren. Docker Engine, Containerd und Compose anhand der [offiziellen Debian-Anleitung](https://docs.docker.com/engine/install/debian/) installieren. Getestete Referenz: Docker 29.10.2, Compose 5.8.1 und Containerd 2.4.3; Paketstände können abweichen. Docker-Datenwurzel auf `/srv/home-server/docker` und Containerd-Root auf `/srv/home-server/containerd` setzen, wie in der Modulbeschreibung angegeben. Eine bestehende Konfiguration vorher sichern und nicht ungeprüft überschreiben.
 3. Die vier zusätzlichen UUIDs und Pfade in der root-geschützten Datei `/etc/paperless-backup/mounts.conf` hinterlegen und den vorhandenen Prüfhelfer installieren. Auf einem neuen System zunächst mit `sudo test ! -e /etc/paperless-backup` prüfen, dass der Konfigurationsordner noch nicht existiert; nur dann `sudo install -d -m 700 /etc/paperless-backup` ausführen. Die Datei mit `sudoedit /etc/paperless-backup/mounts.conf` erstellen und anschließend `sudo chmod 600 /etc/paperless-backup/mounts.conf` ausführen. Bestehende Dateien vorher prüfen und nicht überschreiben. Für die oben genannten Beispielpfade lautet der Inhalt nach Einsetzen der **eigenen** Werte:
 

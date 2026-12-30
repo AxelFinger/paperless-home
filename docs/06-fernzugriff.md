@@ -4,7 +4,7 @@
 
 ## Verbindliches Ziel
 
-Paperless Home ist auch von außerhalb des Heimnetzes erreichbar. Tailscale läuft als Systemdienst direkt auf demselben Raspberry Pi 5 (8 GB RAM) wie Paperless-ngx, nicht in dessen Docker-Compose-Stack. Ein zweiter Server ist nicht erforderlich. Der Fernzugriff bleibt bei einem Neustart der Paperless-Container erreichbar, fällt jedoch bei einem Ausfall des Pi oder des Internetzugangs aus.
+Paperless Home ist für privaten Zugriff auch von außerhalb des Heimnetzes vorgesehen; gesonderte Fernzugriffstests über Mobilfunk gehören zu V1.1. Tailscale läuft als Systemdienst direkt auf demselben Raspberry Pi 5 (8 GB RAM) wie Paperless-ngx, nicht in dessen Docker-Compose-Stack. Ein zweiter Server ist nicht erforderlich. Der Tailscale-Dienst ist vom Neustart der Paperless-Container unabhängig; die Anwendung selbst ist während ihres Neustarts vorübergehend nicht erreichbar. Bei einem Ausfall des Pi oder des Internetzugangs fällt auch der Fernzugriff aus.
 
 Starlink ist ein Anwendungsbeispiel für einen Internetanschluss mit CGNAT: Bei Standard-IPv4 sind eingehende Verbindungen nicht ohne Weiteres möglich, und der Starlink-Router bietet keine Portweiterleitung. Tailscale stellt verschlüsselte Verbindungen zwischen zugelassenen Endgeräten her und kann bei Bedarf verschlüsselte Relays verwenden. Keine öffentliche IPv4-Adresse, kein DynDNS und keine Portfreigabe erforderlich. Das Konzept ist ausdrücklich nicht auf Starlink beschränkt.
 
