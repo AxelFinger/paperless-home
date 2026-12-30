@@ -1,31 +1,36 @@
-# Home Server – private Plattform für selbst gehostete Dienste
+# Paperless Home
 
-Ziel ist ein zuverlässiger, wartbarer Heimserver für zwei Personen. Erste produktive Version: privates Dokumentenarchiv mit Paperless-ngx, Scanner, sicherem Fernzugriff und getesteter Wiederherstellung.
+Paperless Home dokumentiert einen privaten, vollständig headless betriebenen Heimserver für zwei Personen. Papierdokumente werden per Netzwerk beim richtigen persönlichen Konto importiert, lokal per OCR durchsuchbar gemacht und mit Paperless-ngx verwaltet. Der Zugriff erfolgt über getrennte Tailscale-Identitäten und anschließend über die native Paperless-Anmeldung. Für Wartung gibt es eine separate Administration und einen lokalen SSH-Notfallzugang.
 
-**Status:** Die Referenzinstallation ist eingerichtet und wird genutzt. Host, Speicher, Paperless, Scanner, Netzlaufwerke und lokales Backup wurden in Teilen praktisch geprüft; die Dokumentations- und unabhängige Abschlussprüfung für V1.0 stehen noch aus. Details und Nachweisart stehen in der [Architektur](docs/00-plattformarchitektur.md).
+## Referenzinstallation V1.0
 
-## Aktiver Umfang (Version 1.0)
+- **System und Daten:** Raspberry Pi 5 mit 8 GB RAM; Raspberry Pi OS (Legacy) Lite 64 Bit auf microSD; USB-Daten-SSD für Docker und Paperless.
+- **Dokumente:** Paperless-ngx mit PostgreSQL und Valkey, zwei persönlichen Konten, separater Administration, OCR, Posteingang und gezielten Objektfreigaben.
+- **Scanner:** zwei lokale SMB-Importprofile und native Paperless-Workflows. Referenzmodell laut Betreiber und Typenschild: Epson WorkForce ES-590W.
+- **Zugriff und Dateien:** privates HTTPS über Tailscale Serve; zwei persönliche SMB-Laufwerke und ein gemeinsamer Austausch. Keine öffentliche Anwendungsfreigabe.
+- **Sicherung:** inkrementeller Paperless-Export und verschlüsselte Restic-Snapshots auf einem zusätzlichen lokalen Laufwerk; einfache lokale Überwachung und dokumentierte Wiederherstellung.
 
-- Raspberry Pi 5 (8 GB), Raspberry Pi OS (Legacy) Lite 64 Bit (Debian 12 Bookworm, Kernelserie 6.12) auf microSD; USB-SSD (1 TB Ziel) für Docker, Anwendungsdaten und Arbeitsverzeichnisse; Docker Compose.
-- Paperless-ngx mit zwei getrennten persönlichen Konten und separater Administration, Scanner/OCR und vorhandenen Klassifizierungsfunktionen.
-- Tailscale auf demselben Pi mit getrennten Identitäten und privatem HTTPS per Serve. Der Betreiber bestätigt den eingerichteten Zugang beider Benutzer zu den jeweils ausgewählten Zielen; die konkrete Policy wurde beim letzten Dokumentationsabgleich nicht unabhängig eingesehen. Keine öffentliche Portfreigabe.
-- Native Paperless-Anmeldung nach Tailscale; ein automatisches SSO ist für V1.0 nicht erforderlich. Separate Anwendungsrechte bleiben erhalten.
-- Inkrementeller Paperless-Export, verschlüsselte deduplizierte Restic-Snapshots auf einem separaten lokalen Medium, dokumentierte synthetische Restore-Grundtests und lokale Überwachung. Allgemeine Netzlaufwerke und KI-Ergebnisse sind nicht Bestandteil dieses Backups; eine unabhängige Kopie ist nicht eingerichtet und keine V1.0-Voraussetzung.
+![Referenzarchitektur: zwei persönliche Zugriffsgeräte, Tailscale, Raspberry Pi, Scanner, Daten-SSD und separates Laufwerk mit Backup und Netzfreigaben](docs/images/architektur-v1.svg)
 
-## Umsetzung
+Die Referenz verwendet Raspberry Pi OS auf Debian 12 Bookworm, Kernelserie 6.12, Paperless-ngx 3.6.2, PostgreSQL 18.7, Valkey 9.2.2, Docker 29.10.2, Compose 5.8.1, Tailscale 1.106.6, Samba 4.17.12 und Restic 0.14.0. Die Compose-Datei legt Paperless auf die genannte Version, PostgreSQL und Valkey aber nur auf ihre Hauptversion fest. Andere Hardware, Router, Betriebssystemversionen und Scanner sind Varianten und für den vollständigen Nachbau nicht abgenommen.
 
-1. [Host, Netzwerk, Docker, Tailscale](core/README.md) – Issue #1.
-2. [Paperless installieren](modules/paperless/README.md) – Issue #2; [Anmeldung](core/identity/README.md) – Issue #7.
-3. [Scanner und Klassifizierung](docs/03-scanner.md) – Issue #3; Scanner- und Alltagstests laufen im Betrieb.
-4. [Backup und Restore](docs/05-backup-und-restore.md) – Issue #4; Rechte und Grundrestore vor echten Daten.
-5. [Abnahme](tests/README.md) – Issue #5; Veröffentlichung erst nach Datenschutz- und Referenzprüfung.
+## Einstieg
 
-[Verbindliche Architektur und Abgrenzung](docs/00-plattformarchitektur.md) · [Installationsübersicht](docs/02-installation.md)
+1. **[Nachbauanleitung](docs/02-installation.md):** Voraussetzungen, headless System, Speicher und Mountschutz, Docker, Tailscale, Paperless, Scanner, Netzlaufwerke und Backup in einer Reihenfolge.
+2. **[Paperless-Zugang für Benutzer](docs/anleitung-paperless-zugang.md):** Anmeldung, Lesezeichen und Passwortseite in Alltagssprache.
+3. **[Dokumente und Rechte](docs/04-dokumentenverwaltung.md):** persönliche Konten, Importregeln, Metadaten und verbleibende Grenzen.
+4. **[Backup und Wiederherstellung](docs/05-backup-und-restore.md):** Sicherungsumfang, manueller Sicherungslauf, Überwachung und isolierter Restore.
 
-## Später – keine Voraussetzungen für Version 1.0
+Weitere Einzelheiten: [Host und Docker](core/README.md), [Scanner](docs/03-scanner.md), [Fernzugriff](docs/06-fernzugriff.md), [Samba-Passwortseite](modules/samba-password/README.md) und [verbindliche Architektur](docs/00-plattformarchitektur.md).
 
-Der vorhandene [KI-Pilot](modules/paperless-ki/README.md) wird für Folgeanalyse, Import und Wachhalten des Modellrechners in V1.1 fertiggestellt; auch Fernzugriffstests zu Hause und über Mobilfunk gehören zu [Issue #10](https://github.com/AxelFinger/paperless-home/issues/10). Scanner- und Alltagstests erfolgen im laufenden Betrieb. Eine unabhängige Sicherungskopie, die Sicherung allgemeiner Netzlaufwerke, ein vollständiger Host-Neuaufbau und ein gesonderter Backup-Nachweis für KI-Ergebnisse sind keine V1.0-Voraussetzungen; ihr Fehlen bleibt transparent.
+## Sicherungsumfang und Grenzen
 
-Nextcloud (#6), Jellyfin (#9) und ein einfacher Dienstestart bzw. ein vorhandenes Dashboard (#8) bleiben zurückgestellt. Keine vorsorgliche Implementierung oder generische Modulverwaltung.
+Das lokale Backup enthält den Paperless-Export und ausgewählte Host- und Samba-Konfiguration. Die drei allgemeinen Netzlaufwerke und KI-Ergebnisse sind **nicht** darin enthalten. Das lokale Backup und die Netzlaufwerke liegen auf demselben physischen Laufwerk; ein gemeinsamer Defekt, Diebstahl oder eine Kompromittierung kann sie gleichzeitig betreffen. Eine unabhängige Kopie ist nicht eingerichtet und keine V1.0-Voraussetzung. Der Wiederherstellungsschlüssel muss unabhängig von den produktiven Datenträgern verfügbar bleiben.
 
-Das Repository bleibt bis zur erfolgreichen Prüfung der aktuellen Dateien und historischen Git-Referenzen privat (Issue #5). Keine individuellen Daten oder Zugangsdaten in Git. [Projektregeln](AGENTS.md).
+Die Referenzinstallation ist eingerichtet und wird laut Betreiber genutzt. Frühere Tests umfassen unter anderem den SSD-Ausfall und Wiederanlauf, synthetische Scannerimporte und Zugriffstrennung sowie einen isolierten Paperless-Restore. Der Betreiber bestätigt den eingerichteten Zugang beider Personen zu den ausgewählten Zielen; die vollständige aktuelle Tailnet-Policy wurde beim letzten lesenden Abgleich nicht unabhängig eingesehen. **Ein vollständiger Neuaufbau nach der Anleitung wurde nicht durchgeführt.** Das unabhängige Review des erreichten Stands ist offen. Die [Testübersicht](tests/README.md) unterscheidet durchgeführte Prüfungen und Grenzen.
+
+## V1.1 und spätere Module
+
+Die vorhandene [KI-Weboberfläche](modules/paperless-ki/README.md) ist ein Pilot. Folgeanalyse, editierbarer Import und automatisches Wachhalten des Modellrechners werden in V1.1 fertiggestellt; auch Fernzugriffstests zu Hause und über Mobilfunk gehören zu [Issue #10](https://github.com/AxelFinger/paperless-home/issues/10). Scanner- und Alltagstests laufen im Betrieb. Eine unabhängige Backup-Kopie, Sicherung der allgemeinen Netzlaufwerke, ein vollständiger Host-Neuaufbau und ein gesonderter Backup-Nachweis für KI-Ergebnisse sind keine V1.0-Voraussetzungen.
+
+Nextcloud, Jellyfin und ein Portal bleiben zurückgestellt. Das Repository bleibt bis zur erfolgreichen Datenschutz- und Referenzprüfung privat; es werden keine individuellen Konfigurationen, Zugangsdaten oder Dokumentinhalte veröffentlicht. [Projektregeln](AGENTS.md).
