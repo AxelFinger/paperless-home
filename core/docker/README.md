@@ -1,6 +1,6 @@
 # Docker Engine und Compose
 
-**Status:** ARM64-Installation, Containertest, Mountschutz und frühere physische SSD-Ausfalltests sind dokumentiert. Weitere Fernzugriffstests gehören zu V1.1; ein vollständiger Host-Neuaufbau ist keine V1.0-Voraussetzung.
+**Status:** ARM64-Installation, Containertest, Mountschutz und frühere physische SSD-Ausfalltests sind dokumentiert. Weitere Der Betreiber bestätigte die Fernzugriffstests für V1.1; ein vollständiger Host-Neuaufbau ist keine V1.0-Voraussetzung.
 
 Verbindliches Zielkonzept: [Gesamtarchitektur](../../docs/00-plattformarchitektur.md).
 

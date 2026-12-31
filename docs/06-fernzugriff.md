@@ -4,7 +4,7 @@
 
 ## Verbindliches Ziel
 
-Paperless Home ist für privaten Zugriff auch von außerhalb des Heimnetzes vorgesehen; gesonderte Fernzugriffstests über Mobilfunk gehören zu V1.1. Tailscale läuft als Systemdienst direkt auf demselben Raspberry Pi 5 (8 GB RAM) wie Paperless-ngx, nicht in dessen Docker-Compose-Stack. Ein zweiter Server ist nicht erforderlich. Der Tailscale-Dienst ist vom Neustart der Paperless-Container unabhängig; die Anwendung selbst ist während ihres Neustarts vorübergehend nicht erreichbar. Bei einem Ausfall des Pi oder des Internetzugangs fällt auch der Fernzugriff aus.
+Paperless Home ist für privaten Zugriff auch von außerhalb des Heimnetzes vorgesehen; der Betreiber bestätigte die Fernzugriffstests für V1.1. Tailscale läuft als Systemdienst direkt auf demselben Raspberry Pi 5 (8 GB RAM) wie Paperless-ngx, nicht in dessen Docker-Compose-Stack. Ein zweiter Server ist nicht erforderlich. Der Tailscale-Dienst ist vom Neustart der Paperless-Container unabhängig; die Anwendung selbst ist während ihres Neustarts vorübergehend nicht erreichbar. Bei einem Ausfall des Pi oder des Internetzugangs fällt auch der Fernzugriff aus.
 
 Starlink ist ein Anwendungsbeispiel für einen Internetanschluss mit CGNAT: Bei Standard-IPv4 sind eingehende Verbindungen nicht ohne Weiteres möglich, und der Starlink-Router bietet keine Portweiterleitung. Tailscale stellt verschlüsselte Verbindungen zwischen zugelassenen Endgeräten her und kann bei Bedarf verschlüsselte Relays verwenden. Keine öffentliche IPv4-Adresse, kein DynDNS und keine Portfreigabe erforderlich. Das Konzept ist ausdrücklich nicht auf Starlink beschränkt.
 
@@ -55,7 +55,7 @@ Ohne MFA steigt das Risiko einer Kontoübernahme bei entwendeten Zugangsdaten. D
 
 ## Weitere Prüfungen und Betrieb
 
-Fernzugriffstests zu Hause und über Mobilfunk gehören zu V1.1 (Issue #10), nicht zur V1.0-Abnahme. Die folgenden Punkte beschreiben weitere Prüfungen und Betriebsfälle; bereits dokumentierte Tests bleiben gültig.
+Der Betreiber bestätigte die Fernzugriffstests zu Hause und über Mobilfunk für V1.1 (Issue #10); sie waren keine V1.0-Voraussetzung. Die folgenden Punkte beschreiben weitere Prüfungen und Betriebsfälle; bereits dokumentierte Tests bleiben gültig.
 
 - Beide Benutzer melden sich von außerhalb des WLANs (z. B. Mobilfunk) über ihre eigenen VPN-Konten an und erreichen Paperless über HTTPS; eigene Dokumente und gezielte Freigaben funktionieren, fremde private Dokumente sind nicht sichtbar.
 - Benutzer A erreicht die Administrationsschnittstelle per SSH, Benutzer B nicht.
@@ -68,14 +68,14 @@ Host und privates Paperless-HTTPS sind eingerichtet und in früheren Tests teilw
 
 ### V1.1: gezielte praktische Prüfung
 
-Die folgende Tabelle unterscheidet die bestätigte Einzelprüfung von den noch offenen Tests; eine Betreiberbestätigung der Einrichtung ersetzt keine vollständige Testserie. Die jeweiligen Zugangsdaten geben die Personen selbst ein. Für Schreibtests nur eindeutig gekennzeichnete synthetische Dateien im eigenen Testordner verwenden und anschließend entfernen; keine bestehende Datei überschreiben. Tatsächliche Adressen, Gerätenamen, Dateien und Dokumentinhalte bleiben lokal.
+Die folgende Tabelle bewahrt den Stand der früheren Einzelprüfungen. Anschließend bestätigte der Betreiber die Fernzugriffsprüfungen als positiv; einzelne zusätzliche Ergebnisse wurden nicht gesondert dokumentiert. Die jeweiligen Zugangsdaten geben die Personen selbst ein. Für Schreibtests nur eindeutig gekennzeichnete synthetische Dateien im eigenen Testordner verwenden und anschließend entfernen; keine bestehende Datei überschreiben. Tatsächliche Adressen, Gerätenamen, Dateien und Dokumentinhalte bleiben lokal.
 
 | Prüfung | Persönliches Konto A | Persönliches Konto B |
 | --- | --- | --- |
-| Zu Hause: privates HTTPS und native Paperless-Anmeldung | Offen | Offen |
-| Über Mobilfunk: privates HTTPS und native Paperless-Anmeldung | Vom Betreiber auf dem eigenen Handy als erfolgreich bestätigt | Offen |
-| Jeweils freigegebene Heimgeräte und persönliche Laufwerke einschließlich Austausch auf den dafür vorgesehenen Geräten | Offen; am getesteten Handy laut Betreiber nicht benötigt | Offen |
-| Nicht freigegebene Ziele und administrative Zugänge auf nicht berechtigten Geräten | Offen | Offen |
+| Zu Hause: privates HTTPS und native Paperless-Anmeldung | Damals nicht einzeln dokumentiert | Damals nicht einzeln dokumentiert |
+| Über Mobilfunk: privates HTTPS und native Paperless-Anmeldung | Vom Betreiber auf dem eigenen Handy als erfolgreich bestätigt | Damals nicht einzeln dokumentiert |
+| Jeweils freigegebene Heimgeräte und persönliche Laufwerke einschließlich Austausch auf den dafür vorgesehenen Geräten | Damals am getesteten Handy laut Betreiber nicht benötigt | Damals nicht einzeln dokumentiert |
+| Nicht freigegebene Ziele und administrative Zugänge auf nicht berechtigten Geräten | Damals nicht einzeln dokumentiert | Damals nicht einzeln dokumentiert |
 
 Für jeden Netzwechsel Tailscale auf dem jeweils eigenen Gerät verbinden und die bereitgestellten privaten Ziele aufrufen. Das Mobilfunkgerät beziehungsweise der Hotspot muss tatsächlich das Heim-WLAN verlassen; nur das Abschalten einer sichtbaren WLAN-Verbindung allein beweist den verwendeten Netzweg nicht. Für die administrative SSH-Prüfung nur das dafür ausdrücklich berechtigte Gerät und Konto verwenden; der andere Zugang soll abgewiesen werden. Ein nicht erreichbares Ziel belegt für sich genommen keine bestimmte Firewall- oder Grant-Regel. Bei Abweichungen Zugangsweg und Fehlermeldung lokal prüfen; keine Freigaben zur bloßen Erleichterung des Tests erweitern.
 

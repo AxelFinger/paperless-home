@@ -10,7 +10,7 @@ Die automatische Anlage unbekannter Konten widerspricht der verbindlichen Anford
 
 ## Historische Prüfung und mögliche spätere Änderungen
 
-Die folgenden Prüfschritte beschreiben die frühere SSO-Untersuchung beziehungsweise Bedingungen für eine spätere bewusste Änderung. Sie sind keine V1.0-Voraussetzung. Fernzugriffstests zu Hause und über Mobilfunk gehören zu V1.1 (Issue #10).
+Die folgenden Prüfschritte beschreiben die frühere SSO-Untersuchung beziehungsweise Bedingungen für eine spätere bewusste Änderung. Sie sind keine V1.0-Voraussetzung. Der Betreiber bestätigte die Fernzugriffstests zu Hause und über Mobilfunk für V1.1 (Issue #10).
 
 1. Tailnet-Grants auf zwei zugelassene Identitäten begrenzen. Getrennte normale Anwendungskonten und technisches Administratorkonto vorbereiten. Eindeutige Zuordnung des tatsächlichen Login-Headers zu den vorhandenen Konten erproben; keine unbekannten Identitäten oder zusätzlichen Rechte freigeben. Getaggte Client-Geräte liefern keinen Benutzerheader.
 2. Paperless-Testinstanz ausschließlich an Loopback veröffentlichen; aus LAN und Tailnet nicht direkt erreichbar. Tailscale Serve als einziger normaler Einstieg. Erst dann Remote-User-Authentifizierung in der gewählten Paperless-Version prüfen (`PAPERLESS_ENABLE_HTTP_REMOTE_USER`, `PAPERLESS_HTTP_REMOTE_USER_HEADER_NAME`; Kandidat `HTTP_TAILSCALE_USER_LOGIN`). Header für API nicht pauschal aktivieren. Kein produktiver Einsatz vor erfolgreichen Tests.

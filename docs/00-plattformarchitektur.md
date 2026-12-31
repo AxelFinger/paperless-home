@@ -6,13 +6,13 @@ V1.0 ist dokumentiert; der Betreiber hat das unabhängige Abschlussreview durchg
 
 Ein privater Heimserver für zwei Personen, zunächst als zuverlässiges Dokumentenarchiv. Raspberry Pi 5 (8 GB), aktiv gekühlt, Raspberry Pi OS (Legacy) Lite 64 Bit (Debian 12 Bookworm, Kernelserie 6.12) auf microSD, USB-SSD (1 TB Ziel) für Docker und sämtliche persistenten Anwendungs-/Arbeitsdaten, kein zweiter Pi und keine NAS als Startvoraussetzung. Bestehende Standardsoftware statt Eigenentwicklung; reproduzierbare Referenzinstallation statt universeller Plattform.
 
-Version 1.0 dokumentiert Host, Docker Compose, Paperless-ngx (PostgreSQL und Broker), Scanner, Tailscale, persönliche Netzlaufwerke und Austausch, Zugriffsschutz, lokales Paperless-Backup mit dokumentierter Wiederherstellung sowie notwendige Fehlerüberwachung. V1.1 ergänzt die KI-Weboberfläche und die Wachhaltefunktion; Nextcloud ist anschließend als separates Modul eingerichtet worden.
+Version 1.0 dokumentiert Host, Docker Compose, Paperless-ngx (PostgreSQL und Broker), Scanner, Tailscale, persönliche Netzlaufwerke und Austausch, Zugriffsschutz, lokales Paperless-Backup mit dokumentierter Wiederherstellung sowie notwendige Fehlerüberwachung. V1.1 ergänzte die KI-Weboberfläche und Wachhaltefunktion, V1.2 Nextcloud; Jellyfin ist als weiteres separates Modul eingerichtet.
 
 ## 2. Aufbau
 
-![Zielarchitektur des Heimservers mit Tailscale, Paperless-ngx, Scanner und Backup](images/architektur-v1.svg)
+![Aktuelle Architektur mit Tailscale, Paperless, lokaler KI, Nextcloud, Jellyfin und Datenträgern](images/architektur-aktuell.svg)
 
-Logische Zieldarstellung. Tailscale als Hostdienst; Scanner, OCR, Archivierung und Backup funktionieren unabhängig vom VPN. Docker-Daten, Containerd-Speicher soweit verwendet, Datenbank, Archiv, Import und Export liegen auf der per UUID eingehängten SSD (Zielpfad `/srv/home-server`). Docker und SSD-abhängige Dienste dürfen ohne verifiziertes SSD-Mount nicht starten oder auf die Systemkarte ausweichen; SSH und Tailscale bleiben für Administration verfügbar. Normale Webnutzung erfolgt auch zu Hause über Tailscale. Bei VPN-Ausfall ist die normale Weboberfläche gegebenenfalls nicht erreichbar; ein geschützter administrativer Notfallzugang über das LAN (z. B. SSH mit Schlüssel und Tunnel zu lokalem Backend) muss unabhängig davon getestet funktionieren.
+Logische Darstellung des aktuellen Stands; die [historische V1.0-Grafik](images/architektur-v1.svg) bleibt erhalten. Die [Diagrammquelle](images/architektur-aktuell.dot) kann mit Graphviz bearbeitet werden. Tailscale als Hostdienst; Scanner, OCR, Archivierung und Backup funktionieren unabhängig vom VPN. Docker-Daten, Containerd-Speicher soweit verwendet, Datenbank, Archiv, Import und Export liegen auf der per UUID eingehängten SSD (Zielpfad `/srv/home-server`). Docker und SSD-abhängige Dienste dürfen ohne verifiziertes SSD-Mount nicht starten oder auf die Systemkarte ausweichen; SSH und Tailscale bleiben für Administration verfügbar. Normale Webnutzung erfolgt auch zu Hause über Tailscale. Bei VPN-Ausfall ist die normale Weboberfläche gegebenenfalls nicht erreichbar; ein geschützter administrativer Notfallzugang über das LAN (z. B. SSH mit Schlüssel und Tunnel zu lokalem Backend) muss unabhängig davon getestet funktionieren.
 
 ## 3. Identität und Berechtigungen
 
@@ -41,7 +41,7 @@ Die Erstanalyse und eine einmalige Übernahme des damaligen Dokumentbestands sin
 
 Paperless Document Exporter inkrementell in dauerhaftem Arbeitsordner, Restic verschlüsselt, dedupliziert und versioniert; wöchentlich sowie nach größeren Scan-Sitzungen und vor Updates. Vorhandene Funktionen zur Erkennung unveränderter Stände nutzen und auf tatsächliche Änderungen inklusive Löschungen, Metadaten, Konten und Rechte testen. Keine eigene semantische Erkennungslogik ohne belegten Bedarf.
 
-Separates lokales Backup-Medium (nicht die System-microSD oder produktive SSD), UUID/Mount/Kapazität prüfen. Das vorhandene verschlüsselte Backup umfasst den Paperless-Export und ausgewählte Host- und Samba-Konfiguration, nicht die allgemeinen Netzlaufwerke, KI-Ergebnisse oder Nextcloud-Daten und -Datenbank. Eine zusätzliche unabhängige Kopie, Sicherung der allgemeinen Netzlaufwerke, ein vollständiger Host-Neuaufbau und ein gesonderter Backup-Nachweis für KI-Ergebnisse sind keine V1.0-Voraussetzungen. Das lokale Medium allein schützt nicht vor gemeinsamem Verlust, Brand oder kompromittiertem Host; die allgemeinen Laufwerke teilen sich sein physisches Ausfallrisiko. Schlüssel unabhängig aufbewahren. Isolierte Restore-Grundtests mit synthetischen Daten sind dokumentiert. [Nachbau](02-installation.md) · [Benutzeranleitung](anleitung-paperless-zugang.md) · [Administration](07-administration.md) · [Backup und Wiederherstellung](05-backup-und-restore.md).
+Separates lokales Backup-Medium (nicht die System-microSD oder produktive SSD), UUID/Mount/Kapazität prüfen. Das vorhandene verschlüsselte Backup umfasst den Paperless-Export und ausgewählte Host- und Samba-Konfiguration, nicht die allgemeinen Netzlaufwerke, KI-Ergebnisse, Nextcloud-Daten und -Datenbank oder Musik und Jellyfin-Konfiguration. Eine zusätzliche unabhängige Kopie, Sicherung der allgemeinen Netzlaufwerke, ein vollständiger Host-Neuaufbau und ein gesonderter Backup-Nachweis für KI-Ergebnisse sind keine V1.0-Voraussetzungen. Das lokale Medium allein schützt nicht vor gemeinsamem Verlust, Brand oder kompromittiertem Host; die allgemeinen Laufwerke teilen sich sein physisches Ausfallrisiko. Schlüssel unabhängig aufbewahren. Isolierte Restore-Grundtests mit synthetischen Daten sind dokumentiert. [Nachbau](02-installation.md) · [Benutzeranleitung](anleitung-paperless-zugang.md) · [Administration](07-administration.md) · [Backup und Wiederherstellung](05-backup-und-restore.md).
 
 ## 7. Nextcloud, Jellyfin und spätere Optionen
 
@@ -55,8 +55,8 @@ Nextcloud wurde nach Version 1.0 eingerichtet:
   stehen in der [Modul-Dokumentation](../modules/nextcloud/README.md).
 - [Jellyfin](../modules/jellyfin/README.md) (#9) ist als eigenständiges Modul
   für die gemeinsame Musikbibliothek eingerichtet. Die Pioneer-Wiedergabe über
-  kabelgebundenes LAN einschließlich Albumansicht wurde bestätigt; der zweite
-  Nextcloud-Musikzugang bleibt offen.
+  kabelgebundenes LAN einschließlich Albumansicht sowie der zweite
+  Nextcloud-Musikzugang wurden vom Betreiber bestätigt.
 
 Weiterhin zurückgestellt:
 

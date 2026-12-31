@@ -1,6 +1,6 @@
-# Nachbau der Referenzinstallation – Version 1.0
+# Nachbau der Referenzinstallation
 
-Diese Anleitung führt von einem frischen Raspberry Pi zu Paperless, Scannerimport, Netzlaufwerken und lokalem Backup. Sie verwendet die vorhandenen Projektdateien und verweist bei längeren Konfigurationen auf deren genaue Beschreibung. **Ein vollständiger Neuaufbau nach dieser Anleitung wurde noch nicht praktisch durchgeführt.** Einzelne Einrichtungsschritte, synthetische Scanner- und Rechteprüfungen sowie ein isolierter Paperless-Restore sind für das Referenzsystem dokumentiert; siehe die jeweiligen Modul-READMEs. Fernzugriffstests und die Fertigstellung des vorhandenen KI-Piloten gehören zu V1.1.
+Diese Anleitung führt von einem frischen Raspberry Pi zu Paperless, Scannerimport, Netzlaufwerken und lokalem Backup. Ergänzend verweisen die Modul-Anleitungen auf die eingerichtete KI, Nextcloud und Jellyfin. **Ein vollständiger Neuaufbau nach dieser Anleitung wurde noch nicht praktisch durchgeführt.** Einzelne Einrichtungsschritte, synthetische Scanner- und Rechteprüfungen sowie ein isolierter Paperless-Restore sind für das Referenzsystem dokumentiert; der Betreiber bestätigte die Fernzugriffstests. Den jeweiligen Prüfstand beschreiben die Modul-READMEs.
 
 ## 1. Voraussetzungen und Platzhalter
 
@@ -406,7 +406,13 @@ Für eine erste Sicherung ausschließlich mit synthetischen Dokumenten einen gee
 4. Bei Backupfehlern `sudo systemctl status paperless-backup.service` und das lokale Journal prüfen; keine vertraulichen Logzeilen veröffentlichen. Mount, UUID, freien Platz und Wiederanlauf von Paperless kontrollieren. Der letzte erfolgreiche Stand ersetzt keine spätere Sicherung.
 5. Die [Benutzeranleitung](anleitung-paperless-zugang.md), [Administration](07-administration.md), [Wiederherstellung](05-backup-und-restore.md) sowie die Grenzen der [Importregeln](04-dokumentenverwaltung.md#importregeln) durchgehen. Der Betreiber hat das unabhängige V1.0-Abschlussreview durchgeführt. Scanner- und Alltagstests laufen im Betrieb; den Stand des [KI-Moduls](../modules/paperless-ki/README.md) und die bestätigten Fernzugriffstests dokumentiert das abgeschlossene Issue #10.
 
-## 12. Ergänzendes Musikmodul
+## 12. Ergänzende Module
+
+Die [Paperless-KI](../modules/paperless-ki/README.md) auf dem Pi und den
+[Wachhalte-Helfer](../modules/paperless-ki/windows/README.md) auf dem
+Windows-Modellrechner gemäß ihren Anleitungen einrichten. Für Dateien,
+Kalender und Kontakte anschließend [Nextcloud](../modules/nextcloud/README.md)
+installieren; für Android und DAVx⁵ dient die [Benutzeranleitung](../modules/nextcloud/BENUTZUNG.md).
 
 Nach Einrichtung der bestehenden Netzlaufwerke und von Nextcloud kann das
 [Jellyfin-Modul](../modules/jellyfin/README.md) ergänzt werden. Seine Anleitung
