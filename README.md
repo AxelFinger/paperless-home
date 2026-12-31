@@ -58,3 +58,7 @@ der bestätigte Betriebsweg ist LAN. Ein Portal bleibt
 zurückgestellt. Das Repository bleibt privat;
 individuelle Konfigurationen, Zugangsdaten und Dokumentinhalte werden nicht
 veröffentlicht. [Projektregeln](AGENTS.md).
+
+## Lizenz
+
+Die eigenen Projektdateien stehen unter der [MIT-Lizenz](LICENSE). Für Bestandteile mit eigener Lizenz gelten die jeweiligen Lizenzhinweise, insbesondere für [modules/samba-password](modules/samba-password/LICENSE).
