@@ -1,12 +1,12 @@
 # Gesamtarchitektur und verbindliche Anforderungen
 
-V1.0 ist dokumentiert; der Betreiber hat das unabhängige Abschlussreview durchgeführt. Issue #10 behandelt die V1.1-Erweiterung.
+V1.0 ist dokumentiert; der Betreiber hat das unabhängige Abschlussreview durchgeführt. Issue #10 dokumentiert die abgeschlossene V1.1-Erweiterung.
 
 ## 1. Ziel und verbindlicher Umfang
 
 Ein privater Heimserver für zwei Personen, zunächst als zuverlässiges Dokumentenarchiv. Raspberry Pi 5 (8 GB), aktiv gekühlt, Raspberry Pi OS (Legacy) Lite 64 Bit (Debian 12 Bookworm, Kernelserie 6.12) auf microSD, USB-SSD (1 TB Ziel) für Docker und sämtliche persistenten Anwendungs-/Arbeitsdaten, kein zweiter Pi und keine NAS als Startvoraussetzung. Bestehende Standardsoftware statt Eigenentwicklung; reproduzierbare Referenzinstallation statt universeller Plattform.
 
-Version 1.0 dokumentiert Host, Docker Compose, Paperless-ngx (PostgreSQL und Broker), Scanner, Tailscale, persönliche Netzlaufwerke und Austausch, Zugriffsschutz, lokales Paperless-Backup mit dokumentierter Wiederherstellung sowie notwendige Fehlerüberwachung. Die vorhandene KI-Weboberfläche ist ein Pilot; ihre Fertigstellung gehört zu V1.1. Nach Abnahme und Nutzung erst über weitere Fachmodule entscheiden.
+Version 1.0 dokumentiert Host, Docker Compose, Paperless-ngx (PostgreSQL und Broker), Scanner, Tailscale, persönliche Netzlaufwerke und Austausch, Zugriffsschutz, lokales Paperless-Backup mit dokumentierter Wiederherstellung sowie notwendige Fehlerüberwachung. V1.1 ergänzt die KI-Weboberfläche und die Wachhaltefunktion; Nextcloud ist anschließend als separates Modul eingerichtet worden.
 
 ## 2. Aufbau
 
@@ -21,7 +21,7 @@ Logische Zieldarstellung. Tailscale als Hostdienst; Scanner, OCR, Archivierung u
 - Die native Paperless-Anmeldung nach der Tailscale-Anmeldung ist für V1.0 akzeptiert. Automatisches SSO ist keine Voraussetzung. Die untersuchte Remote-User-Funktion bleibt deaktiviert; keine automatische Anlage unbekannter Konten oder zusätzlichen administrativen Rechte.
 - Backend nur über Loopback bzw. ausschließlich über den vertrauenswürdigen Proxy erreichbar. Keine LAN-/Tailnet-Direktfreigabe eines Backends mit Header-Authentifizierung. Prüfen, dass fremde Header nicht zur Anmeldung führen, fehlende/unerwartete Identität keine Rechte erhält und gesperrte Geräte/Konten keinen Zugriff behalten. API-Authentifizierung nicht vorsorglich auf Header umstellen.
 - Separate Benutzerkonten für SMB, native Clients und andere Dienste bleiben, wo technisch nötig. Wenn sichere automatische Anmeldung nicht unterstützt wird, einfache native Anmeldung akzeptieren; keine Passwortspeicher oder eigenen Authentifizierungssysteme entwickeln. Kein Keycloak, Authentik, Authelia oder weiterer IdP als Pflichtkern.
-- Frühere Anmelde- und Notfallzugangstests sind in [Details](../core/identity/README.md) dokumentiert. Weitere Fernzugriffstests zu Hause und über Mobilfunk gehören zu V1.1; Scanner- und Alltagstests erfolgen im laufenden Betrieb. Tailscale und Anwendung bleiben getrennte Berechtigungsebenen.
+- Frühere Anmelde- und Notfallzugangstests sind in [Details](../core/identity/README.md) dokumentiert. Die Fernzugriffstests für V1.1 sind vom Betreiber als positiv bestätigt; Scanner- und Alltagstests erfolgen im laufenden Betrieb. Tailscale und Anwendung bleiben getrennte Berechtigungsebenen.
 
 ## 4. Sicherheit und Netzwerk
 
@@ -41,13 +41,21 @@ Die Erstanalyse und eine einmalige Übernahme des damaligen Dokumentbestands sin
 
 Paperless Document Exporter inkrementell in dauerhaftem Arbeitsordner, Restic verschlüsselt, dedupliziert und versioniert; wöchentlich sowie nach größeren Scan-Sitzungen und vor Updates. Vorhandene Funktionen zur Erkennung unveränderter Stände nutzen und auf tatsächliche Änderungen inklusive Löschungen, Metadaten, Konten und Rechte testen. Keine eigene semantische Erkennungslogik ohne belegten Bedarf.
 
-Separates lokales Backup-Medium (nicht die System-microSD oder produktive SSD), UUID/Mount/Kapazität prüfen. Das vorhandene verschlüsselte Backup umfasst den Paperless-Export und ausgewählte Host- und Samba-Konfiguration, nicht die allgemeinen Netzlaufwerke oder KI-Ergebnisse. Eine zusätzliche unabhängige Kopie, Sicherung der allgemeinen Netzlaufwerke, ein vollständiger Host-Neuaufbau und ein gesonderter Backup-Nachweis für KI-Ergebnisse sind keine V1.0-Voraussetzungen. Das lokale Medium allein schützt nicht vor gemeinsamem Verlust, Brand oder kompromittiertem Host; die allgemeinen Laufwerke teilen sich sein physisches Ausfallrisiko. Schlüssel unabhängig aufbewahren. Isolierte Restore-Grundtests mit synthetischen Daten sind dokumentiert. [Nachbau](02-installation.md) · [Benutzeranleitung](anleitung-paperless-zugang.md) · [Administration](07-administration.md) · [Backup und Wiederherstellung](05-backup-und-restore.md).
+Separates lokales Backup-Medium (nicht die System-microSD oder produktive SSD), UUID/Mount/Kapazität prüfen. Das vorhandene verschlüsselte Backup umfasst den Paperless-Export und ausgewählte Host- und Samba-Konfiguration, nicht die allgemeinen Netzlaufwerke, KI-Ergebnisse oder Nextcloud-Daten und -Datenbank. Eine zusätzliche unabhängige Kopie, Sicherung der allgemeinen Netzlaufwerke, ein vollständiger Host-Neuaufbau und ein gesonderter Backup-Nachweis für KI-Ergebnisse sind keine V1.0-Voraussetzungen. Das lokale Medium allein schützt nicht vor gemeinsamem Verlust, Brand oder kompromittiertem Host; die allgemeinen Laufwerke teilen sich sein physisches Ausfallrisiko. Schlüssel unabhängig aufbewahren. Isolierte Restore-Grundtests mit synthetischen Daten sind dokumentiert. [Nachbau](02-installation.md) · [Benutzeranleitung](anleitung-paperless-zugang.md) · [Administration](07-administration.md) · [Backup und Wiederherstellung](05-backup-und-restore.md).
 
-## 7. Spätere Optionen (nicht beauftragt)
+## 7. Nextcloud und spätere Optionen
 
-Erst nach erfolgreicher Version 1.0 neu entscheiden:
+Nextcloud wurde nach Version 1.0 eingerichtet:
 
-- Nextcloud (#6): Bedarf an Dateien, Fotos, Kalendern und Kontakten konkretisieren; bestehende Lösungen und Sync prüfen.
+- [Nextcloud](../modules/nextcloud/README.md) (#12) ist ein eigenständiges
+  Modul für Dateien, Kalender, Kontakte und Aufgaben. Die bestehenden
+  Samba-Freigaben bleiben maßgeblich; der Zugriff erfolgt privat über Tailscale.
+  Parallele Bearbeitung über SMB und Nextcloud wird nicht dienstübergreifend
+  synchronisiert oder gesperrt. Die Betreiberbestätigung und der Prüfstand
+  stehen in der [Modul-Dokumentation](../modules/nextcloud/README.md).
+
+Weiterhin zurückgestellt:
+
 - Jellyfin (#9): konkreten Medienbedarf, Direct Play, Speicher und Pi-Leistung prüfen.
 - Home-Portal (#8): erst bei mehreren genutzten Diensten, nur einfache berechtigungsabhängige Links zu freigegebenen Diensten; kein eigener PWA-/API-/Status-Stack. Anzeige allein ist kein Zugriffsschutz. Vorhandene Dashboards oder Lesezeichen bevorzugen.
 - Keine Installationsprofile, generische Modulsteuerung, gemeinsame Backup-Adapter oder plattformweite Automatisierung ohne Bedarf.
@@ -59,7 +67,7 @@ Erst nach erfolgreicher Version 1.0 neu entscheiden:
 3. Issue #3: eingerichtete Scannerprofile und dokumentierte synthetische Tests beschreiben; Scanner- und Alltagstests im Betrieb fortführen.
 4. Issue #4: vorhandene lokale Sicherung, dokumentierte Fehlerfälle und Wiederherstellung nachvollziehbar beschreiben.
 5. Issue #5: Referenzanleitung dokumentiert; der Betreiber hat das unabhängige Abschlussreview durchgeführt. Das Repository bleibt bis zu einer gesonderten Freigabe privat.
-6. Issue #10: KI-Pilot und Fernzugriffstests in V1.1; keine V1.0-Sperre.
+6. Issue #10: KI-Integration und Fernzugriffstests in V1.1 abgeschlossen.
 
 Headless-Boot, SSD-Datenmount und Neustart mit und ohne SSD wurden geprüft. Paperless, Datenbank, Broker und privates HTTPS sind eingerichtet; frühere synthetische Rechte-, Scanner- und Restoretests sind dokumentiert. Das System wird mit realen Dokumenten betrieben. Der zweite persönliche Tailscale-Zugang und die ausgewählten Ziele sind vom Betreiber als eingerichtet bestätigt; ein eigenständiger Policy-Abgleich war bei der Bestandsaufnahme nicht möglich. Details stehen in [Host](../core/host/README.md), [Docker](../core/docker/README.md) und [Paperless](../modules/paperless/README.md).
 
