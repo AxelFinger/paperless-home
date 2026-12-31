@@ -54,8 +54,9 @@ Nextcloud wurde nach Version 1.0 eingerichtet:
   synchronisiert oder gesperrt. Die Betreiberbestätigung und der Prüfstand
   stehen in der [Modul-Dokumentation](../modules/nextcloud/README.md).
 - [Jellyfin](../modules/jellyfin/README.md) (#9) ist als eigenständiges Modul
-  für die gemeinsame Musikbibliothek eingerichtet. Der Pioneer-DLNA-Test und
-  die Einrichtung des zweiten Nextcloud-Musikzugangs bleiben offen.
+  für die gemeinsame Musikbibliothek eingerichtet. Die Pioneer-Wiedergabe über
+  kabelgebundenes LAN wurde bestätigt; die DLNA-Bibliotheksansicht und der
+  zweite Nextcloud-Musikzugang bleiben offen.
 
 Weiterhin zurückgestellt:
 

@@ -101,9 +101,16 @@ Laptop-Browser abgespielt und nach dem Test entfernt. Der Betreiber bestätigte
 die Sichtbarkeit im Windows-Laufwerk und einen synthetischen mobilen Upload
 über Nextcloud. Die selbst hochgeladene Testdatei entfernt er später.
 
-Jellyfin antwortete auf eine gezielte DLNA-Suchanfrage vom Laptop. Der Pioneer
-fand den Server bei der praktischen Prüfung dennoch nicht; seine Wiedergabe
-bleibt offen. Das zweite Konto hat in Jellyfin Zugriff auf die Bibliothek,
+Jellyfin antwortete auf eine gezielte DLNA-Suchanfrage vom Laptop. Über WLAN
+fand der Pioneer den Server nicht. Nach Umstellung des Receivers auf
+kabelgebundenes LAN bestätigte der Betreiber die Servererkennung und die
+Wiedergabe. Das Kabel bleibt angeschlossen; die Ursache der fehlenden
+WLAN-Erkennung wurde nicht abschließend geklärt. Die DLNA-Bibliotheksansicht
+ist noch fehlerhaft: Trotz indexierter Titel lieferte die Albumansicht keine
+Einträge; am Receiver traten außerdem Zugriffs- und Ladefehler auf. Ein ähnlich
+gelagerter Fehler wurde im offiziellen DLNA-Plugin korrigiert; ob er hier die
+Ursache ist und eine kompatible Korrektur verfügbar ist, bleibt zu prüfen.
+Das zweite Konto hat in Jellyfin Zugriff auf die Bibliothek,
 seine persönliche Anmeldung am zusätzlichen Nextcloud-Musik-Mount und deren
 Praxistest stehen laut Betreiber noch aus. Ein Upload oberhalb des freien
 Platzes der Austauschpartition wurde nicht durchgeführt.
