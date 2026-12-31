@@ -108,8 +108,10 @@ Wiedergabe. Das Kabel bleibt angeschlossen; die Ursache der fehlenden
 WLAN-Erkennung wurde nicht abschließend geklärt. Die DLNA-Bibliotheksansicht
 ist noch fehlerhaft: Trotz indexierter Titel lieferte die Albumansicht keine
 Einträge; am Receiver traten außerdem Zugriffs- und Ladefehler auf. Ein ähnlich
-gelagerter Fehler wurde im offiziellen DLNA-Plugin korrigiert; ob er hier die
-Ursache ist und eine kompatible Korrektur verfügbar ist, bleibt zu prüfen.
+gelagerter [Fehler im DLNA-Plugin](https://github.com/jellyfin/jellyfin-plugin-dlna/pull/223)
+wurde nach Version 11 korrigiert. Der offizielle Katalog bietet für den
+installierten Server 10.11 keine neuere kompatible Plugin-Version an. Ob die
+Korrektur das Verhalten hier behebt, ist noch nicht praktisch geprüft.
 Das zweite Konto hat in Jellyfin Zugriff auf die Bibliothek,
 seine persönliche Anmeldung am zusätzlichen Nextcloud-Musik-Mount und deren
 Praxistest stehen laut Betreiber noch aus. Ein Upload oberhalb des freien
