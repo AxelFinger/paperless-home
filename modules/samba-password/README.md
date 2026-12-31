@@ -1,6 +1,6 @@
 # Samba-Passwortverwaltung
 
-Die angepasste Oberfläche basiert auf [smbpasswd-web-light](https://github.com/ajabep/smbpasswd-web-light), Stand `15f5a6b96b9147a88f4f91bfaa7b9d67a5d78373`; die ursprüngliche Lizenz steht in [LICENSE](LICENSE). Oberfläche und Ablauf wurden für diese Installation vereinfacht und ins Deutsche übersetzt. Für die Passwortprüfung und -änderung wird ausschließlich `smbpasswd -s -r 127.0.0.1 -U …` verwendet. Das bisherige Samba-Passwort ist erforderlich. Linux-, SSH- und Paperless-Passwörter werden nicht geändert (`unix password sync = No` auf dem geprüften Server).
+Die angepasste Oberfläche basiert auf [smbpasswd-web-light](https://github.com/ajabep/smbpasswd-web-light), Stand `15f5a6b96b9147a88f4f91bfaa7b9d67a5d78373`. Unsere Anpassungen stehen unter der [MIT-Lizenz](LICENSE). Der Lizenztext des verwendeten Forks bleibt als [Unlicense](LICENSE.upstream-unlicense) erhalten. Der Fork geht auf [smbpasswd-web](https://github.com/0x3333/smbpasswd-web) zurück; dessen [MIT-Lizenzhinweis](LICENSE.upstream-mit) ist ebenfalls beigefügt. Oberfläche und Ablauf wurden für diese Installation vereinfacht und ins Deutsche übersetzt. Für die Passwortprüfung und -änderung wird ausschließlich `smbpasswd -s -r 127.0.0.1 -U …` verwendet. Das bisherige Samba-Passwort ist erforderlich. Linux-, SSH- und Paperless-Passwörter werden nicht geändert (`unix password sync = No` auf dem geprüften Server).
 
 ## Einrichtung und Betrieb
 
