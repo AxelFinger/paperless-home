@@ -33,7 +33,7 @@ Das lokale Backup enthält den Paperless-Export und ausgewählte Host- und Samba
 
 Die Referenzinstallation ist eingerichtet und wird laut Betreiber genutzt. Frühere Tests umfassen unter anderem den SSD-Ausfall und Wiederanlauf, synthetische Scannerimporte und Zugriffstrennung sowie einen isolierten Paperless-Restore. Der Betreiber bestätigt den eingerichteten Zugang beider Personen zu den ausgewählten Zielen; die vollständige aktuelle Tailnet-Policy wurde beim letzten lesenden Abgleich nicht unabhängig eingesehen. **Ein vollständiger Neuaufbau nach der Anleitung wurde nicht durchgeführt.** Der Betreiber hat das unabhängige V1.0-Abschlussreview durchgeführt. Die [Testübersicht](tests/README.md) unterscheidet durchgeführte Prüfungen und Grenzen.
 
-Die V1.0-Dokumentationsprüfung umfasste interne Verweise, ausgewählte Shell-Beispiele und Konfigurationsbezüge sowie eine datensparsame Musterprüfung des aktuellen Dateistands, der erreichbaren Git-Referenzen und zugänglicher Issue-Inhalte. Eine solche Suche belegt nicht das Fehlen aller vertraulichen Angaben; nicht mehr referenzierte, gegebenenfalls beim Anbieter weiterhin direkt erreichbare Objekte lassen sich damit nicht vollständig ausschließen. Vor einer späteren Veröffentlichung bleibt eine abschließende Prüfung der GitHub-Inhalte und ihrer Zugriffsmöglichkeiten erforderlich. Das Repository bleibt bis zu einer gesonderten Freigabe privat; ein V1.0-Tag ändert die Sichtbarkeit nicht.
+Die V1.0-Dokumentationsprüfung umfasste interne Verweise, ausgewählte Shell-Beispiele und Konfigurationsbezüge sowie eine datensparsame Musterprüfung des aktuellen Dateistands, der erreichbaren Git-Referenzen und zugänglicher Issue-Inhalte. Eine solche Suche belegt nicht das Fehlen aller vertraulichen Angaben; nicht mehr referenzierte, gegebenenfalls beim Anbieter weiterhin direkt erreichbare Objekte lassen sich damit nicht vollständig ausschließen. Vor einer späteren Veröffentlichung bleibt eine abschließende Prüfung der GitHub-Inhalte und ihrer Zugriffsmöglichkeiten erforderlich. Ein V1.0-Tag änderte die Sichtbarkeit des Repositorys nicht.
 
 ## Projektstand und Geschichte
 
@@ -55,9 +55,8 @@ gemeinsame Musikbibliothek bereit. Der Betreiber bestätigt die Pioneer-Wiederga
 über kabelgebundenes LAN einschließlich Albumansicht sowie den zweiten
 Nextcloud-Musikzugang. Die frühere WLAN-Erkennung des Receivers blieb ungeklärt;
 der bestätigte Betriebsweg ist LAN. Ein Portal bleibt
-zurückgestellt. Das Repository bleibt privat;
-individuelle Konfigurationen, Zugangsdaten und Dokumentinhalte werden nicht
-veröffentlicht. [Projektregeln](AGENTS.md).
+zurückgestellt. Individuelle Konfigurationen, Zugangsdaten und Dokumentinhalte
+gehören nicht ins Repository. [Projektregeln](AGENTS.md).
 
 ## Lizenz
 
