@@ -47,6 +47,9 @@ Das separate [Nextcloud-Modul](modules/nextcloud/README.md) ergänzt Dateien,
 Kalender, Kontakte und Aufgaben über das private Tailscale-Netz. Die
 bestehenden Samba-Freigaben bleiben die gemeinsame Dateibasis. Hinweise für
 Browser und Android stehen in der [Benutzeranleitung](modules/nextcloud/BENUTZUNG.md).
-Jellyfin und ein Portal bleiben zurückgestellt. Das Repository bleibt privat;
+Das separate [Jellyfin-Modul](modules/jellyfin/README.md) stellt eine
+gemeinsame Musikbibliothek bereit. Der Pioneer-DLNA-Test und die Einrichtung
+des zweiten Nextcloud-Musikzugangs sind noch offen. Ein Portal bleibt
+zurückgestellt. Das Repository bleibt privat;
 individuelle Konfigurationen, Zugangsdaten und Dokumentinhalte werden nicht
 veröffentlicht. [Projektregeln](AGENTS.md).
