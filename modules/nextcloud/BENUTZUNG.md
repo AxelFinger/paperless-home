@@ -19,22 +19,42 @@ ersetzen; keine Passwörter oder Serveradresse öffentlich weitergeben.
    fehlender Zugangsdaten wählen. Den eigenen Netzlaufwerk-Benutzernamen und
    das zugehörige Netzlaufwerk-Passwort eingeben; gegebenenfalls zusätzlich die
    Nextcloud-Anmeldung bestätigen. Anschließend lassen sich die Ordner unter
-   **Dateien** öffnen. Dateien lassen sich ansehen, hochladen und herunterladen. In den
-   App-Einstellungen kann der automatische Foto-Upload für einen Ordner auf
-   dem persönlichen Laufwerk eingerichtet werden.
+   **Dateien** öffnen. Dateien lassen sich ansehen, hochladen und herunterladen.
 
 Das Nextcloud-Passwort ist vom Tailscale- und Netzlaufwerk-Passwort getrennt.
+Das Nextcloud-Konto dient zur Anmeldung in Browser und App. Die Samba- oder
+Netzlaufwerk-Zugangsdaten verbinden die vorhandenen Laufwerke innerhalb von
+Nextcloud; dafür wird das jeweilige persönliche Samba-Konto verwendet.
 Ist die Seite nicht erreichbar, zuerst die Tailscale-Verbindung prüfen. Bei
 fehlendem Laufwerk oder verweigerter Anmeldung die Administration informieren.
+
+## Fotos automatisch hochladen
+
+1. In der Nextcloud-App angemeldet bleiben und Tailscale verbinden. Das
+   persönliche Laufwerk muss wie oben beschrieben bereits verbunden sein.
+2. In der App **Einstellungen → Automatisches Hochladen** öffnen. Die
+   Foto- und Dateiberechtigungen erlauben, falls Android danach fragt.
+3. Den Kameraordner auswählen und den automatischen Upload aktivieren. In
+   dessen Einstellungen unter **Entfernter Ordner** einen Fotoordner auf dem
+   eigenen Laufwerk **Persönlich** auswählen. Die Bezeichnungen können je nach
+   App-Version leicht abweichen.
+4. Festlegen, ob vorhandene Fotos ebenfalls hochgeladen werden sollen. Als
+   Verhalten für die Originaldatei **behalten** wählen. Optional Upload nur
+   über WLAN aktivieren. Mit einem Testfoto prüfen, ob es im gewählten Ordner
+   erscheint.
 
 ## Kalender und Kontakte auf Android
 
 1. Tailscale verbinden. Eine CalDAV-/CardDAV-App wie DAVx5 installieren und
    öffnen; die angefragten Kalender- und Kontakteberechtigungen erlauben.
 2. Ein Konto hinzufügen und **Mit URL und Benutzername anmelden** wählen.
-   Als Adresse die Nextcloud-Adresse mit `/cloud/remote.php/dav` am Ende sowie
-   das eigene Konto eingeben. Falls erforderlich, in Nextcloud unter **Einstellungen → Sicherheit**
-   ein eigenes App-Passwort erstellen und ausschließlich hier verwenden.
+   Zur vollständigen Nextcloud-Basisadresse nur `remote.php/dav/` hinzufügen;
+   `/cloud/` ist bereits enthalten und wird nicht wiederholt. Beispiel:
+   Basisadresse `https://server.example.invalid/cloud/`, DAV-Adresse
+   `https://server.example.invalid/cloud/remote.php/dav/`. Den Beispielnamen
+   durch den eigenen Servernamen ersetzen. Das persönliche Nextcloud-Konto
+   eingeben. Falls erforderlich, in Nextcloud unter **Einstellungen → Sicherheit**
+   ein eigenes App-Passwort für DAVx⁵ erstellen und dort verwenden.
 3. Die gewünschten persönlichen und freigegebenen Kalender und Adressbücher
    auswählen und synchronisieren. Sie erscheinen anschließend in den üblichen
    Kalender- und Kontakte-Apps des Geräts.
