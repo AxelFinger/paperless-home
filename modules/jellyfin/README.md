@@ -67,6 +67,12 @@ Status: `docker compose ps`; stoppen: `docker compose stop`; starten:
 `docker compose up -d`. Updates kontrolliert vorbereiten, Image-Version in
 [compose.yaml](compose.yaml) ändern und `docker compose pull` sowie
 `docker compose up -d` ausführen; Plugin-Kompatibilität beachten.
+Vor einem Versionssprung Jellyfin stoppen und `config` einschließlich Datenbank
+und die bisherige Compose-Datei als geschützte Rückfallkopie sichern und prüfen.
+Ein Downgrade nach Datenbankmigration erfordert die vollständige Rücksicherung
+dieser Kopie; spätere Jellyfin-Änderungen gehen dabei verloren. Der Wechsel der
+Referenzinstallation von 10.11.10 auf 12.4 wurde mit einer verglichenen lokalen
+Rückfallkopie durchgeführt; eine Rücksicherung wurde nicht durchgeführt.
 
 ## Nutzung und Grenzen
 
@@ -94,7 +100,7 @@ Client und von Zeitlimits ab.
 
 Die verifizierte SSD hatte bei Einrichtung rund 855 GiB frei. Bind-Mount,
 SSD-Ziel und ein synthetischer Upload über Nextcloud wurden geprüft; die
-separate SSD-Freigabe meldete per SMB die SSD-Kapazität. Jellyfin 10.11.10,
+separate SSD-Freigabe meldete per SMB die SSD-Kapazität. Jellyfin 12.4,
 die private HTTPS-Route und das offizielle DLNA-Plugin wurden gestartet.
 Ein synthetisches Audiosignal wurde in der Bibliothek gefunden, im
 Laptop-Browser abgespielt und nach dem Test entfernt. Der Betreiber bestätigte
@@ -106,12 +112,11 @@ fand der Pioneer den Server nicht. Nach Umstellung des Receivers auf
 kabelgebundenes LAN bestätigte der Betreiber die Servererkennung und die
 Wiedergabe. Das Kabel bleibt angeschlossen; die Ursache der fehlenden
 WLAN-Erkennung wurde nicht abschließend geklärt. Die DLNA-Bibliotheksansicht
-ist noch fehlerhaft: Trotz indexierter Titel lieferte die Albumansicht keine
-Einträge; am Receiver traten außerdem Zugriffs- und Ladefehler auf. Ein ähnlich
-gelagerter [Fehler im DLNA-Plugin](https://github.com/jellyfin/jellyfin-plugin-dlna/pull/223)
-wurde nach Version 11 korrigiert. Der offizielle Katalog bietet für den
-installierten Server 10.11 keine neuere kompatible Plugin-Version an. Ob die
-Korrektur das Verhalten hier behebt, ist noch nicht praktisch geprüft.
+war mit dem vorherigen DLNA-Plugin fehlerhaft: Trotz indexierter Titel lieferte
+die Albumansicht keine Einträge; am Receiver traten Zugriffs- und Ladefehler
+auf. Nach dem Wechsel auf Jellyfin 12.4 mit dem offiziellen DLNA-Plugin 14
+lieferte die standardisierte DLNA-Abfrage die erwartete Anzahl an Alben und
+Titeln. Der praktische Test der vollständigen Ansicht am Receiver steht noch aus.
 Das zweite Konto hat in Jellyfin Zugriff auf die Bibliothek,
 seine persönliche Anmeldung am zusätzlichen Nextcloud-Musik-Mount und deren
 Praxistest stehen laut Betreiber noch aus. Ein Upload oberhalb des freien
