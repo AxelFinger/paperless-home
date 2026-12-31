@@ -45,19 +45,42 @@ fehlendem Laufwerk oder verweigerter Anmeldung die Administration informieren.
 
 ## Kalender und Kontakte auf Android
 
-1. Tailscale verbinden. Eine CalDAV-/CardDAV-App wie DAVx5 installieren und
-   öffnen; die angefragten Kalender- und Kontakteberechtigungen erlauben.
-2. Ein Konto hinzufügen und **Mit URL und Benutzername anmelden** wählen.
-   Zur vollständigen Nextcloud-Basisadresse nur `remote.php/dav/` hinzufügen;
-   `/cloud/` ist bereits enthalten und wird nicht wiederholt. Beispiel:
-   Basisadresse `https://server.example.invalid/cloud/`, DAV-Adresse
-   `https://server.example.invalid/cloud/remote.php/dav/`. Den Beispielnamen
-   durch den eigenen Servernamen ersetzen. Das persönliche Nextcloud-Konto
-   eingeben. Falls erforderlich, in Nextcloud unter **Einstellungen → Sicherheit**
-   ein eigenes App-Passwort für DAVx⁵ erstellen und dort verwenden.
-3. Die gewünschten persönlichen und freigegebenen Kalender und Adressbücher
-   auswählen und synchronisieren. Sie erscheinen anschließend in den üblichen
-   Kalender- und Kontakte-Apps des Geräts.
+Die Nextcloud-App für Dateien synchronisiert Kalender und Kontakte nicht
+allein. Dafür wird zusätzlich **DAVx⁵** auf dem Android-Handy benötigt.
+
+1. Tailscale auf dem Handy verbinden und prüfen, dass die eigene
+   Nextcloud-Adresse im Browser erreichbar ist.
+2. DAVx⁵ aus dem Google Play Store oder über F-Droid installieren und öffnen.
+   Die angefragten Berechtigungen für Kalender und Kontakte erlauben.
+3. In der Nextcloud-App **Einstellungen** öffnen und **Kalender und Kontakte
+   synchronisieren** wählen. Falls dieser Eintrag unter **Mehr** steht, ihn dort
+   auswählen. DAVx⁵ öffnet die Nextcloud-Anmeldung: Mit dem persönlichen
+   Nextcloud-Konto anmelden und **Zugriff gewähren** bestätigen.
+4. In DAVx⁵ das vorgeschlagene Konto erstellen. Bei der Kontaktgruppenmethode
+   **Gruppen sind Kategorien pro Kontakt** wählen, falls danach gefragt wird.
+   Anschließend das neue Konto öffnen und die Berechtigungen bestätigen.
+5. Unter **CalDAV** die gewünschten persönlichen und gemeinsamen Kalender
+   auswählen, unter **CardDAV** die gewünschten Adressbücher. Auf
+   **Synchronisieren** tippen und warten, bis der Vorgang abgeschlossen ist.
+6. Die Kalender- beziehungsweise Kontakte-App des Handys öffnen. Dort die
+   ausgewählten Kalender und Kontakte anzeigen lassen. Falls sie fehlen, in
+   der jeweiligen App das DAVx⁵-Konto beziehungsweise die Kalender aktivieren.
+
+Falls die Einrichtung über die Nextcloud-App nicht angeboten wird, in DAVx⁵
+ein Konto hinzufügen und **Mit URL und Benutzername anmelden** wählen. Zur
+vollständigen Nextcloud-Basisadresse nur `remote.php/dav/` hinzufügen;
+`/cloud/` ist bereits enthalten und wird nicht wiederholt. Beispiel:
+Basisadresse `https://server.example.invalid/cloud/`, DAV-Adresse
+`https://server.example.invalid/cloud/remote.php/dav/`. Den Beispielnamen
+durch den eigenen Servernamen ersetzen. Den persönlichen Nextcloud-Benutzernamen
+und ein unter **Einstellungen → Sicherheit** erstelltes App-Passwort für DAVx⁵
+eingeben; anschließend ab Schritt 4 fortfahren.
+
+Bei Problemen zuerst prüfen, ob Tailscale verbunden ist. In DAVx⁵ das Konto
+öffnen und erneut synchronisieren; gegebenenfalls die Berechtigungen und die
+gewählten Kalender und Adressbücher kontrollieren. Die App-Bezeichnungen können
+je nach Android- und App-Version leicht abweichen. Weitere Hinweise enthält
+die [Nextcloud-Anleitung für Android](https://docs.nextcloud.com/server/stable/user_manual/en/groupware/sync_android.html).
 
 Kalender, Kontakte und Aufgaben können auch direkt in Nextcloud geöffnet
 werden. Gemeinsam genutzte Kalender und Adressbücher müssen zuvor ausdrücklich
