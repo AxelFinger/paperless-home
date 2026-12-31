@@ -28,7 +28,7 @@ Die aktive Kühlung und das 27-W-Netzteil bilden die Grundlage für den Dauerbet
 Scanner → SMB-Freigabe → Paperless-Import → OCR → Paperless-Klassifizierung → Archiv bzw. Posteingang zur Kontrolle.
 Digitale PDFs direkt über die Weboberfläche importieren. Automatisierte E-Mail-Übernahme ist optional und nicht Teil des ersten Aufbaus.
 
-Der Scanner sieht nur den Eingangsordner. Die Datenbank und das Archiv sind keine SMB-Freigaben. Kein Portforwarding ins Internet. Der Betreiber bestätigt den eingerichteten Tailscale-Zugriff beider Personen auf die jeweils ausgewählten Ziele; Fernzugriffstests gehören zu V1.1. Die lokale Dokumentenverarbeitung ist vom VPN unabhängig. Details: [Fernzugriff](06-fernzugriff.md). Das separate lokale Medium sichert Paperless und ausgewählte Konfiguration. Eine unabhängige Kopie und die Sicherung der allgemeinen Netzlaufwerke sind nicht eingerichtet und keine V1.0-Voraussetzung; das gemeinsame Verlustrisiko bleibt bestehen.
+Der Scanner sieht nur den Eingangsordner. Die Datenbank und das Archiv sind keine SMB-Freigaben. Kein Portforwarding ins Internet. Der Betreiber bestätigt den Tailscale-Zugriff beider Personen und die Fernzugriffstests für V1.1. Die lokale Dokumentenverarbeitung ist vom VPN unabhängig. Details: [Fernzugriff](06-fernzugriff.md). Das separate lokale Medium sichert Paperless und ausgewählte Konfiguration. Eine unabhängige Kopie und die Sicherung der allgemeinen Netzlaufwerke sind nicht eingerichtet und keine V1.0-Voraussetzung; das gemeinsame Verlustrisiko bleibt bestehen.
 
 Die anfängliche Taxonomie wird gemeinsam aus umfangreichen Scans eines Pilotkontos entwickelt, geprüft und danach für das zweite Konto nutzbar gemacht. Eine externe KI ist für den laufenden Betrieb nicht erforderlich. Sicherung zusätzlich nach größeren Scan-Sitzungen und vor Updates. Details: [Dokumentenverwaltung](04-dokumentenverwaltung.md), [Backup und Restore](05-backup-und-restore.md).
 
@@ -41,5 +41,5 @@ Die anfängliche Taxonomie wird gemeinsam aus umfangreichen Scans eines Pilotkon
 - microSD-Boot mit SSD; SSD-Mount, Docker-Datenpfade und Sperre SSD-abhängiger Dienste bei fehlender/falscher SSD erfolgreich geprüft.
 - Inkrementeller Export und verschlüsseltes lokales Backup sind eingerichtet; Einzel- und isolierter Vollrestore wurden mit synthetischen Daten geprüft. Restic 0.14 kann auch bei unverändertem Bestand einen zusätzlichen deduplizierten Snapshot erzeugen. Eine unabhängige Kopie ist keine V1.0-Voraussetzung.
 - Posteingang und Standardklassifizierung ermöglichen Prüfung unklarer Zuordnungen; zusätzliche Automatisierung erst bei konkretem Bedarf. Private Daten bleiben getrennt.
-- Die native Paperless-Anmeldung nach Tailscale ist akzeptiert; Zugriff des zweiten Kontos und ausgewählte Ziele sind vom Betreiber als eingerichtet bestätigt. Weitere Tests zu Hause und über Mobilfunk gehören zu V1.1.
-- Technische Grundtests mit synthetischen Daten sind dokumentiert; Scanner- und Alltagstests erfolgen im laufenden Betrieb. Der vorhandene KI-Pilot wird in V1.1 fertiggestellt.
+- Die native Paperless-Anmeldung nach Tailscale ist akzeptiert; Zugriff und Fernzugriffstests zu Hause und über Mobilfunk sind vom Betreiber bestätigt.
+- Technische Grundtests mit synthetischen Daten sind dokumentiert; Scanner- und Alltagstests erfolgen im laufenden Betrieb. Die KI-Erweiterung wurde in V1.1 eingerichtet.

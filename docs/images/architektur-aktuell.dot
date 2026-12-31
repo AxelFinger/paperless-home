@@ -1,0 +1,35 @@
+digraph Architektur {
+  graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.45", ranksep="0.65", fontname="Arial", fontsize=18, label="Paperless Home – aktuelle Referenzarchitektur", labelloc=t];
+  node [shape=box, style="rounded,filled", fillcolor="#eef4fa", color="#4a6781", fontname="Arial", fontsize=13, margin="0.16,0.10"];
+  edge [color="#52677a", fontname="Arial", fontsize=10, arrowsize=0.7];
+  geraete [label="Persönliche Geräte\nBrowser, Windows, Android"];
+  vpn [label="Tailscale\nprivate Zugänge"];
+  modell [label="Windows-Modellrechner\nOllama (lokal)\nWachhalte-Helfer", fillcolor="#fff4df"];
+  scanner [label="Netzwerkscanner\nSMB-Importprofile", fillcolor="#fff4df"];
+  pioneer [label="Pioneer-Receiver\nLAN / DLNA", fillcolor="#fff4df"];
+  subgraph cluster_pi {
+    label="Raspberry Pi – System auf microSD"; fontname="Arial"; fontsize=14; color="#91a9bd"; style="rounded";
+    ts [label="Tailscale Serve\nprivates HTTPS"];
+    paperless [label="Paperless-ngx\nPostgreSQL · Valkey · OCR"];
+    ki [label="Paperless-KI\nAnalyse · Vorschau · Import"];
+    cloud [label="Nextcloud\nDateien · Kalender · Kontakte"];
+    jellyfin [label="Jellyfin\ngemeinsame Musik"];
+    samba [label="Samba\npersönlich · Austausch · Import"];
+  }
+  ssd [label="Daten-SSD\nContainer · Paperless · Nextcloud\ngemeinsamer Musikordner", fillcolor="#eaf6ed"];
+  disk [label="Zusätzliches Laufwerk\nNetzfreigaben · Austausch\nverschlüsseltes Paperless-Backup", fillcolor="#eaf6ed"];
+  geraete -> vpn -> ts;
+  ts -> paperless; ts -> cloud; ts -> jellyfin; ts -> ki;
+  geraete -> samba [label="Windows / LAN"];
+  scanner -> samba [label="lokal"];
+  samba -> paperless [label="Import"];
+  pioneer -> jellyfin [label="LAN / DLNA"];
+  ki -> paperless [label="API"];
+  ki -> modell [label="Tailscale / Ollama"];
+  modell -> disk [label="Austausch: Wachhalten"];
+  cloud -> samba [label="SMB-Dateizugriff"];
+  paperless -> ssd; cloud -> ssd; jellyfin -> ssd [label="Musik lesen"];
+  samba -> ssd [label="Musik"];
+  samba -> disk [label="Freigaben"];
+  paperless -> disk [label="Backup"];
+}

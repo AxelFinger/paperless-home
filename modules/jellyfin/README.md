@@ -126,9 +126,9 @@ auf. Nach dem Wechsel auf Jellyfin 12.4 mit dem offiziellen DLNA-Plugin 14
 lieferte die standardisierte DLNA-Abfrage die erwartete Anzahl an Alben und
 Titeln. Der Betreiber bestätigte anschließend, dass die Alben am Receiver
 sichtbar sind und die Wiedergabe funktioniert.
-Das zweite Konto hat in Jellyfin Zugriff auf die Bibliothek,
-seine persönliche Anmeldung am zusätzlichen Nextcloud-Musik-Mount und deren
-Praxistest stehen laut Betreiber noch aus. Ein Upload oberhalb des freien
+Das zweite Konto hat in Jellyfin Zugriff auf die Bibliothek. Der Betreiber
+bestätigt auch die Einrichtung und Prüfung seines Nextcloud-Musikzugangs.
+Ein Upload oberhalb des freien
 Platzes der Austauschpartition wurde nicht durchgeführt.
 
 Die Musikdaten und Jellyfin-Konfiguration sind nicht im bestehenden

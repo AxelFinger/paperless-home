@@ -36,7 +36,7 @@ Wichtiger Befund: Paperless zeigte ein **eigentümerloses** Importdokument einem
 
 Native Regeln für beide Eingangsordner sind nach den administrativen Auffangregeln eingerichtet. Synthetische Dateien aus beiden Profilordnern wurden den jeweiligen Konten zugeordnet; ein ähnlich benannter Unterordner an unerwarteter Stelle fiel auf die Administration zurück. In isolierten, zurückgerollten Simulationen führten fehlende oder deaktivierte Profilregeln zur administrativen Auffangzuordnung. Nach Ergänzung einer unabhängigen Ersatz-Auffangregel wurde auch bei Ausfall jeweils einer Auffangregel weiterhin die Administration zugewiesen. Sind beide Auffangregeln unwirksam und greift keine Profilregel, bleibt das Risiko eigentümerloser Dokumente bestehen. [Regeln und Wiederherstellung](../../docs/04-dokumentenverwaltung.md).
 
-Gleichzeitige Fehler beider Auffangregeln und die praktische Abnahme selbstständiger Dokumentfreigaben bleiben als Grenzen dokumentiert. Beide Scannerprofile wurden mit synthetischen Dokumenten praktisch geprüft. Der Betreiber bestätigt den eingerichteten zweiten Tailscale-Zugang; weitere Fernzugriffstests gehören zu V1.1 (Issue #10).
+Gleichzeitige Fehler beider Auffangregeln und die praktische Abnahme selbstständiger Dokumentfreigaben bleiben als Grenzen dokumentiert. Beide Scannerprofile wurden mit synthetischen Dokumenten praktisch geprüft. Der Betreiber bestätigt den zweiten Tailscale-Zugang und die Fernzugriffstests (Issue #10).
 
 ## Backup und Wiederherstellung
 

@@ -1,5 +1,5 @@
 # Fachmodule
 
-**Aktiv:** [Paperless](paperless/README.md) ist das einzige Fachmodul der Version 1.0.
+**Eingerichtet:** [Paperless](paperless/README.md), [Paperless-KI](paperless-ki/README.md), [Nextcloud](nextcloud/README.md), [Jellyfin](jellyfin/README.md) und die [Samba-Passwortseite](samba-password/README.md). Die jeweiligen Anleitungen beschreiben den tatsächlichen Prüfstand und die Grenzen.
 
-**Zurückgestellt:** [Nextcloud](nextcloud/README.md), [Jellyfin](jellyfin/README.md), [Dienstestart/Dashboard](portal/README.md). Erst nach Abnahme der Version 1.0 erneut auf Bedarf prüfen. Kein Modulframework und keine gegenseitigen Abhängigkeiten.
+**Zurückgestellt:** [Dienstestart/Dashboard](portal/README.md). Kein Modulframework und keine gegenseitigen Abhängigkeiten.
