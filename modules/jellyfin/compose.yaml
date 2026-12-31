@@ -1,0 +1,10 @@
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:12.4
+    network_mode: host
+    user: "${JELLYFIN_UID:?Set JELLYFIN_UID}:${MUSIC_GID:?Set MUSIC_GID}"
+    restart: unless-stopped
+    volumes:
+      - /srv/home-server/jellyfin/config:/config
+      - /srv/home-server/jellyfin/cache:/cache
+      - /srv/home-server/music:/music:ro

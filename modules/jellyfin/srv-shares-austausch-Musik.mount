@@ -1,0 +1,17 @@
+[Unit]
+Description=Musik von der Daten-SSD im Austausch einhaengen
+RequiresMountsFor=/srv/home-server /srv/shares/austausch
+BindsTo=srv-home\x2dserver.mount srv-shares-austausch.mount
+After=srv-home\x2dserver.mount srv-shares-austausch.mount
+Before=smbd.service
+ConditionPathIsMountPoint=/srv/home-server
+ConditionPathIsMountPoint=/srv/shares/austausch
+
+[Mount]
+What=/srv/home-server/music
+Where=/srv/shares/austausch/Musik
+Type=none
+Options=bind
+
+[Install]
+WantedBy=multi-user.target

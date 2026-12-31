@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<NetworkConfiguration>
+  <LocalNetworkAddresses>
+    <string>127.0.0.1</string>
+    <string>LOKALE-SERVER-IP</string>
+  </LocalNetworkAddresses>
+  <EnableIPV6>false</EnableIPV6>
+  <KnownProxies>
+    <string>127.0.0.1</string>
+  </KnownProxies>
+</NetworkConfiguration>

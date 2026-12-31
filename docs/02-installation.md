@@ -404,4 +404,14 @@ Für eine erste Sicherung ausschließlich mit synthetischen Dokumenten einen gee
 2. Prüfen, dass Datenbank und Broker keine veröffentlichten Ports haben, Paperless nur lokal gebunden ist und Serve kein Funnel verwendet. Den lokalen administrativen SSH-Notfallzugang separat erhalten. Frühere konkrete Referenztests stehen in [Sicherheit](../core/security/README.md) und [Paperless](../modules/paperless/README.md).
 3. Bei Scannerfehlern zuerst WLAN, lokal erreichbare Serveradresse, SMB-Konto und die beiden Mountprüfungen kontrollieren. Bei fehlender Daten-SSD oder fehlender Share-Partition nicht auf die microSD ausweichen. Bei VPN-Ausfall kann der Administrator den lokalen SSH-Tunnel verwenden; alternativ lässt sich am Scanner auf einen USB-Stick scannen und die Datei später bewusst mit dem richtigen Paperless-Konto hochladen.
 4. Bei Backupfehlern `sudo systemctl status paperless-backup.service` und das lokale Journal prüfen; keine vertraulichen Logzeilen veröffentlichen. Mount, UUID, freien Platz und Wiederanlauf von Paperless kontrollieren. Der letzte erfolgreiche Stand ersetzt keine spätere Sicherung.
-5. Die [Benutzeranleitung](anleitung-paperless-zugang.md), [Administration](07-administration.md), [Wiederherstellung](05-backup-und-restore.md) sowie die Grenzen der [Importregeln](04-dokumentenverwaltung.md#importregeln) durchgehen. Der Betreiber hat das unabhängige V1.0-Abschlussreview durchgeführt. Scanner- und Alltagstests laufen im Betrieb; Fernzugriffstests zu Hause und über Mobilfunk sowie die Fertigstellung des vorhandenen [KI-Piloten](../modules/paperless-ki/README.md) gehören zu V1.1 (Issue #10).
+5. Die [Benutzeranleitung](anleitung-paperless-zugang.md), [Administration](07-administration.md), [Wiederherstellung](05-backup-und-restore.md) sowie die Grenzen der [Importregeln](04-dokumentenverwaltung.md#importregeln) durchgehen. Der Betreiber hat das unabhängige V1.0-Abschlussreview durchgeführt. Scanner- und Alltagstests laufen im Betrieb; den Stand des [KI-Moduls](../modules/paperless-ki/README.md) und die bestätigten Fernzugriffstests dokumentiert das abgeschlossene Issue #10.
+
+## 12. Ergänzendes Musikmodul
+
+Nach Einrichtung der bestehenden Netzlaufwerke und von Nextcloud kann das
+[Jellyfin-Modul](../modules/jellyfin/README.md) ergänzt werden. Seine Anleitung
+beschreibt die gemeinsame Musikablage auf der Daten-SSD, Mountschutz, den
+Nextcloud-Zugang, die private HTTPS-Route und die DLNA-Einrichtung. Die
+Referenzinstallation verwendet Jellyfin 12.4 und DLNA-Plugin 14; der Pioneer
+wurde für die bestätigte Albumansicht und Wiedergabe per LAN verbunden. Andere
+Receiver und WLAN-Erkennung sind nicht als erfolgreich getestet vorauszusetzen.

@@ -43,7 +43,7 @@ Paperless Document Exporter inkrementell in dauerhaftem Arbeitsordner, Restic ve
 
 Separates lokales Backup-Medium (nicht die System-microSD oder produktive SSD), UUID/Mount/Kapazität prüfen. Das vorhandene verschlüsselte Backup umfasst den Paperless-Export und ausgewählte Host- und Samba-Konfiguration, nicht die allgemeinen Netzlaufwerke, KI-Ergebnisse oder Nextcloud-Daten und -Datenbank. Eine zusätzliche unabhängige Kopie, Sicherung der allgemeinen Netzlaufwerke, ein vollständiger Host-Neuaufbau und ein gesonderter Backup-Nachweis für KI-Ergebnisse sind keine V1.0-Voraussetzungen. Das lokale Medium allein schützt nicht vor gemeinsamem Verlust, Brand oder kompromittiertem Host; die allgemeinen Laufwerke teilen sich sein physisches Ausfallrisiko. Schlüssel unabhängig aufbewahren. Isolierte Restore-Grundtests mit synthetischen Daten sind dokumentiert. [Nachbau](02-installation.md) · [Benutzeranleitung](anleitung-paperless-zugang.md) · [Administration](07-administration.md) · [Backup und Wiederherstellung](05-backup-und-restore.md).
 
-## 7. Nextcloud und spätere Optionen
+## 7. Nextcloud, Jellyfin und spätere Optionen
 
 Nextcloud wurde nach Version 1.0 eingerichtet:
 
@@ -53,10 +53,13 @@ Nextcloud wurde nach Version 1.0 eingerichtet:
   Parallele Bearbeitung über SMB und Nextcloud wird nicht dienstübergreifend
   synchronisiert oder gesperrt. Die Betreiberbestätigung und der Prüfstand
   stehen in der [Modul-Dokumentation](../modules/nextcloud/README.md).
+- [Jellyfin](../modules/jellyfin/README.md) (#9) ist als eigenständiges Modul
+  für die gemeinsame Musikbibliothek eingerichtet. Die Pioneer-Wiedergabe über
+  kabelgebundenes LAN einschließlich Albumansicht wurde bestätigt; der zweite
+  Nextcloud-Musikzugang bleibt offen.
 
 Weiterhin zurückgestellt:
 
-- Jellyfin (#9): konkreten Medienbedarf, Direct Play, Speicher und Pi-Leistung prüfen.
 - Home-Portal (#8): erst bei mehreren genutzten Diensten, nur einfache berechtigungsabhängige Links zu freigegebenen Diensten; kein eigener PWA-/API-/Status-Stack. Anzeige allein ist kein Zugriffsschutz. Vorhandene Dashboards oder Lesezeichen bevorzugen.
 - Keine Installationsprofile, generische Modulsteuerung, gemeinsame Backup-Adapter oder plattformweite Automatisierung ohne Bedarf.
 
