@@ -61,7 +61,15 @@ fehlendem oder falschem Medium abbrechen. Keine bestehenden Ordner ersetzen.
    auf die Bibliothek geben. Internet-Metadatenanbieter sind in der Referenz
    deaktiviert und können bei Bedarf in Jellyfin eingestellt werden. Das
    offizielle DLNA-Plugin aus dem Jellyfin-Katalog installieren und Jellyfin
-   anschließend neu starten.
+   anschließend neu starten. In der Referenz laufen Jellyfin 12.4 und
+   DLNA-Plugin 14. Bei älteren Kombinationen kann die DLNA-Albumansicht trotz
+   indexierter Musik leer bleiben; kompatible Versionen im Katalog prüfen.
+9. Den Pioneer per Netzwerkkabel mit demselben Heimnetz verbinden. Unter
+   **Home → Network/Bluetooth → Wi-Fi → Off (Wired)** die Kabelverbindung
+   wählen und DHCP aktiviert lassen. Unter **NET → Music Server** den
+   angezeigten Server und anschließend **Musik → Alben** wählen; Erkennung
+   und Wiedergabe prüfen. Bei „No Server“ zuerst
+   kontrollieren, ob der Receiver tatsächlich die Kabelverbindung verwendet.
 
 Status: `docker compose ps`; stoppen: `docker compose stop`; starten:
 `docker compose up -d`. Updates kontrolliert vorbereiten, Image-Version in
@@ -116,7 +124,8 @@ war mit dem vorherigen DLNA-Plugin fehlerhaft: Trotz indexierter Titel lieferte
 die Albumansicht keine Einträge; am Receiver traten Zugriffs- und Ladefehler
 auf. Nach dem Wechsel auf Jellyfin 12.4 mit dem offiziellen DLNA-Plugin 14
 lieferte die standardisierte DLNA-Abfrage die erwartete Anzahl an Alben und
-Titeln. Der praktische Test der vollständigen Ansicht am Receiver steht noch aus.
+Titeln. Der Betreiber bestätigte anschließend, dass die Alben am Receiver
+sichtbar sind und die Wiedergabe funktioniert.
 Das zweite Konto hat in Jellyfin Zugriff auf die Bibliothek,
 seine persönliche Anmeldung am zusätzlichen Nextcloud-Musik-Mount und deren
 Praxistest stehen laut Betreiber noch aus. Ein Upload oberhalb des freien

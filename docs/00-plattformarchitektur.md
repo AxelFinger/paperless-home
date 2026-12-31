@@ -55,8 +55,8 @@ Nextcloud wurde nach Version 1.0 eingerichtet:
   stehen in der [Modul-Dokumentation](../modules/nextcloud/README.md).
 - [Jellyfin](../modules/jellyfin/README.md) (#9) ist als eigenständiges Modul
   für die gemeinsame Musikbibliothek eingerichtet. Die Pioneer-Wiedergabe über
-  kabelgebundenes LAN wurde bestätigt; die DLNA-Bibliotheksansicht und der
-  zweite Nextcloud-Musikzugang bleiben offen.
+  kabelgebundenes LAN einschließlich Albumansicht wurde bestätigt; der zweite
+  Nextcloud-Musikzugang bleibt offen.
 
 Weiterhin zurückgestellt:
 

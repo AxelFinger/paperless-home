@@ -49,8 +49,8 @@ bestehenden Samba-Freigaben bleiben die gemeinsame Dateibasis. Hinweise für
 Browser und Android stehen in der [Benutzeranleitung](modules/nextcloud/BENUTZUNG.md).
 Das separate [Jellyfin-Modul](modules/jellyfin/README.md) stellt eine
 gemeinsame Musikbibliothek bereit. Die Pioneer-Wiedergabe über kabelgebundenes
-LAN wurde bestätigt; die DLNA-Bibliotheksansicht und der zweite
-Nextcloud-Musikzugang sind noch offen. Ein Portal bleibt
+LAN einschließlich Albumansicht wurde bestätigt; der zweite
+Nextcloud-Musikzugang ist noch einzurichten. Ein Portal bleibt
 zurückgestellt. Das Repository bleibt privat;
 individuelle Konfigurationen, Zugangsdaten und Dokumentinhalte werden nicht
 veröffentlicht. [Projektregeln](AGENTS.md).
