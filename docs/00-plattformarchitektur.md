@@ -1,12 +1,12 @@
 # Gesamtarchitektur und verbindliche Anforderungen
 
-V1.0 ist dokumentiert; der Betreiber hat das unabhängige Abschlussreview durchgeführt. Issue #10 behandelt die V1.1-Erweiterung.
+V1.0 ist dokumentiert; der Betreiber hat das unabhängige Abschlussreview durchgeführt. Issue #10 dokumentiert die abgeschlossene V1.1-Erweiterung.
 
 ## 1. Ziel und verbindlicher Umfang
 
 Ein privater Heimserver für zwei Personen, zunächst als zuverlässiges Dokumentenarchiv. Raspberry Pi 5 (8 GB), aktiv gekühlt, Raspberry Pi OS (Legacy) Lite 64 Bit (Debian 12 Bookworm, Kernelserie 6.12) auf microSD, USB-SSD (1 TB Ziel) für Docker und sämtliche persistenten Anwendungs-/Arbeitsdaten, kein zweiter Pi und keine NAS als Startvoraussetzung. Bestehende Standardsoftware statt Eigenentwicklung; reproduzierbare Referenzinstallation statt universeller Plattform.
 
-Version 1.0 dokumentiert Host, Docker Compose, Paperless-ngx (PostgreSQL und Broker), Scanner, Tailscale, persönliche Netzlaufwerke und Austausch, Zugriffsschutz, lokales Paperless-Backup mit dokumentierter Wiederherstellung sowie notwendige Fehlerüberwachung. Die vorhandene KI-Weboberfläche ist ein Pilot; ihre Fertigstellung gehört zu V1.1. Nach Abnahme und Nutzung erst über weitere Fachmodule entscheiden.
+Version 1.0 dokumentiert Host, Docker Compose, Paperless-ngx (PostgreSQL und Broker), Scanner, Tailscale, persönliche Netzlaufwerke und Austausch, Zugriffsschutz, lokales Paperless-Backup mit dokumentierter Wiederherstellung sowie notwendige Fehlerüberwachung. V1.1 ergänzt die KI-Weboberfläche und die Wachhaltefunktion; Nextcloud wird anschließend als separates Modul umgesetzt.
 
 ## 2. Aufbau
 
@@ -21,7 +21,7 @@ Logische Zieldarstellung. Tailscale als Hostdienst; Scanner, OCR, Archivierung u
 - Die native Paperless-Anmeldung nach der Tailscale-Anmeldung ist für V1.0 akzeptiert. Automatisches SSO ist keine Voraussetzung. Die untersuchte Remote-User-Funktion bleibt deaktiviert; keine automatische Anlage unbekannter Konten oder zusätzlichen administrativen Rechte.
 - Backend nur über Loopback bzw. ausschließlich über den vertrauenswürdigen Proxy erreichbar. Keine LAN-/Tailnet-Direktfreigabe eines Backends mit Header-Authentifizierung. Prüfen, dass fremde Header nicht zur Anmeldung führen, fehlende/unerwartete Identität keine Rechte erhält und gesperrte Geräte/Konten keinen Zugriff behalten. API-Authentifizierung nicht vorsorglich auf Header umstellen.
 - Separate Benutzerkonten für SMB, native Clients und andere Dienste bleiben, wo technisch nötig. Wenn sichere automatische Anmeldung nicht unterstützt wird, einfache native Anmeldung akzeptieren; keine Passwortspeicher oder eigenen Authentifizierungssysteme entwickeln. Kein Keycloak, Authentik, Authelia oder weiterer IdP als Pflichtkern.
-- Frühere Anmelde- und Notfallzugangstests sind in [Details](../core/identity/README.md) dokumentiert. Weitere Fernzugriffstests zu Hause und über Mobilfunk gehören zu V1.1; Scanner- und Alltagstests erfolgen im laufenden Betrieb. Tailscale und Anwendung bleiben getrennte Berechtigungsebenen.
+- Frühere Anmelde- und Notfallzugangstests sind in [Details](../core/identity/README.md) dokumentiert. Die Fernzugriffstests für V1.1 sind vom Betreiber als positiv bestätigt; Scanner- und Alltagstests erfolgen im laufenden Betrieb. Tailscale und Anwendung bleiben getrennte Berechtigungsebenen.
 
 ## 4. Sicherheit und Netzwerk
 
@@ -47,7 +47,11 @@ Separates lokales Backup-Medium (nicht die System-microSD oder produktive SSD), 
 
 Erst nach erfolgreicher Version 1.0 neu entscheiden:
 
-- Nextcloud (#6): Bedarf an Dateien, Fotos, Kalendern und Kontakten konkretisieren; bestehende Lösungen und Sync prüfen.
+- [Nextcloud](../modules/nextcloud/README.md) (#12) ist ein eigenständiges
+  Modul für Dateien, Kalender, Kontakte und Aufgaben. Die bestehenden
+  Samba-Freigaben bleiben maßgeblich; der Zugriff erfolgt privat über Tailscale.
+  Parallele Bearbeitung über SMB und Nextcloud wird nicht dienstübergreifend
+  synchronisiert oder gesperrt.
 - Jellyfin (#9): konkreten Medienbedarf, Direct Play, Speicher und Pi-Leistung prüfen.
 - Home-Portal (#8): erst bei mehreren genutzten Diensten, nur einfache berechtigungsabhängige Links zu freigegebenen Diensten; kein eigener PWA-/API-/Status-Stack. Anzeige allein ist kein Zugriffsschutz. Vorhandene Dashboards oder Lesezeichen bevorzugen.
 - Keine Installationsprofile, generische Modulsteuerung, gemeinsame Backup-Adapter oder plattformweite Automatisierung ohne Bedarf.

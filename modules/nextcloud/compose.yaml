@@ -1,0 +1,73 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nextcloud
+      POSTGRES_USER: nextcloud
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD locally}
+    volumes:
+      - ${NEXTCLOUD_ROOT:?Set NEXTCLOUD_ROOT locally}/db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nextcloud -d nextcloud"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    networks: [internal]
+
+  app:
+    build: .
+    image: paperless-home/nextcloud:34.0.5-smb
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - "127.0.0.1:${NEXTCLOUD_PORT:?Set NEXTCLOUD_PORT locally}:80"
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: nextcloud
+      POSTGRES_USER: nextcloud
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD locally}
+      REDIS_HOST: redis
+      NEXTCLOUD_ADMIN_USER: ${ADMIN_USER:?Set ADMIN_USER locally}
+      NEXTCLOUD_ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD locally}
+      NEXTCLOUD_TRUSTED_DOMAINS: ${TAILNET_HOST:?Set TAILNET_HOST locally}
+      TRUSTED_PROXIES: ${NETWORK_GATEWAY:?Set NETWORK_GATEWAY locally}
+      OVERWRITEHOST: ${TAILNET_HOST}
+      OVERWRITEPROTOCOL: https
+      OVERWRITEWEBROOT: /cloud
+      OVERWRITECLIURL: https://${TAILNET_HOST}/cloud
+    volumes:
+      - ${NEXTCLOUD_ROOT}/app:/var/www/html
+    networks:
+      internal:
+        ipv4_address: ${APP_IP:?Set APP_IP locally}
+
+  cron:
+    build: .
+    image: paperless-home/nextcloud:34.0.5-smb
+    restart: unless-stopped
+    entrypoint: /cron.sh
+    depends_on:
+      - app
+    volumes:
+      - ${NEXTCLOUD_ROOT}/app:/var/www/html
+    networks:
+      internal:
+        ipv4_address: ${CRON_IP:?Set CRON_IP locally}
+
+networks:
+  internal:
+    ipam:
+      config:
+        - subnet: ${NETWORK_SUBNET:?Set NETWORK_SUBNET locally}
+          gateway: ${NETWORK_GATEWAY:?Set NETWORK_GATEWAY locally}

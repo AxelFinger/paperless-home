@@ -26,7 +26,7 @@ Weitere Einzelheiten: [Host und Docker](core/README.md), [Scanner](docs/03-scann
 
 ## Sicherungsumfang und Grenzen
 
-Das lokale Backup enthält den Paperless-Export und ausgewählte Host- und Samba-Konfiguration. Die drei allgemeinen Netzlaufwerke und KI-Ergebnisse sind **nicht** darin enthalten. Das lokale Backup und die Netzlaufwerke liegen auf demselben physischen Laufwerk; ein gemeinsamer Defekt, Diebstahl oder eine Kompromittierung kann sie gleichzeitig betreffen. Eine unabhängige Kopie ist nicht eingerichtet und keine V1.0-Voraussetzung. Der Wiederherstellungsschlüssel muss unabhängig von den produktiven Datenträgern verfügbar bleiben.
+Das lokale Backup enthält den Paperless-Export und ausgewählte Host- und Samba-Konfiguration. Die drei allgemeinen Netzlaufwerke, KI-Ergebnisse sowie Nextcloud-Daten und -Datenbank sind **nicht** darin enthalten. Das lokale Backup und die Netzlaufwerke liegen auf demselben physischen Laufwerk; ein gemeinsamer Defekt, Diebstahl oder eine Kompromittierung kann sie gleichzeitig betreffen. Eine unabhängige Kopie ist nicht eingerichtet und keine V1.0-Voraussetzung. Der Wiederherstellungsschlüssel muss unabhängig von den produktiven Datenträgern verfügbar bleiben.
 
 Die Referenzinstallation ist eingerichtet und wird laut Betreiber genutzt. Frühere Tests umfassen unter anderem den SSD-Ausfall und Wiederanlauf, synthetische Scannerimporte und Zugriffstrennung sowie einen isolierten Paperless-Restore. Der Betreiber bestätigt den eingerichteten Zugang beider Personen zu den ausgewählten Zielen; die vollständige aktuelle Tailnet-Policy wurde beim letzten lesenden Abgleich nicht unabhängig eingesehen. **Ein vollständiger Neuaufbau nach der Anleitung wurde nicht durchgeführt.** Der Betreiber hat das unabhängige V1.0-Abschlussreview durchgeführt. Die [Testübersicht](tests/README.md) unterscheidet durchgeführte Prüfungen und Grenzen.
 
@@ -34,8 +34,19 @@ Die V1.0-Dokumentationsprüfung umfasste interne Verweise, ausgewählte Shell-Be
 
 ## V1.1 und spätere Module
 
-Die vorhandene [KI-Weboberfläche](modules/paperless-ki/README.md) ist ein Pilot. Folgeanalyse, editierbarer Import und automatisches Wachhalten des Modellrechners werden in V1.1 fertiggestellt; auch Fernzugriffstests zu Hause und über Mobilfunk gehören zu [Issue #10](https://github.com/AxelFinger/paperless-home/issues/10). Scanner- und Alltagstests laufen im Betrieb. Eine unabhängige Backup-Kopie, Sicherung der allgemeinen Netzlaufwerke, ein vollständiger Host-Neuaufbau und ein gesonderter Backup-Nachweis für KI-Ergebnisse sind keine V1.0-Voraussetzungen.
+Die [KI-Weboberfläche](modules/paperless-ki/README.md) und die
+[Windows-Komponente zum Wachhalten](modules/paperless-ki/windows/README.md)
+sind Bestandteil von V1.1. Der Betreiber hat die abschließenden Fernzugriffs-,
+Neustart- und Verbindungsprüfungen für [Issue #10](https://github.com/AxelFinger/paperless-home/issues/10)
+bestätigt. Scanner- und Alltagstests laufen im Betrieb. Eine unabhängige
+Backup-Kopie, Sicherung der allgemeinen Netzlaufwerke, ein vollständiger
+Host-Neuaufbau und ein gesonderter Backup-Nachweis für KI-Ergebnisse sind keine
+V1.0-Voraussetzungen.
 
-Die V1.1-Quelldateien enthalten eine [Windows-Komponente zum Wachhalten](modules/paperless-ki/windows/README.md) über die vorhandene Austauschfreigabe. Ihre vollständige Installation und die neuen Fernzugriffsszenarien sind noch nicht abgenommen; der frühere Pilotbetrieb auf dem Referenzsystem bleibt davon zu unterscheiden.
-
-Nextcloud, Jellyfin und ein Portal bleiben zurückgestellt. Das Repository bleibt bis zur erfolgreichen Datenschutz- und Referenzprüfung privat; es werden keine individuellen Konfigurationen, Zugangsdaten oder Dokumentinhalte veröffentlicht. [Projektregeln](AGENTS.md).
+Das separate [Nextcloud-Modul](modules/nextcloud/README.md) ergänzt Dateien,
+Kalender, Kontakte und Aufgaben über das private Tailscale-Netz. Die
+bestehenden Samba-Freigaben bleiben die gemeinsame Dateibasis. Hinweise für
+Browser und Android stehen in der [Benutzeranleitung](modules/nextcloud/BENUTZUNG.md).
+Jellyfin und ein Portal bleiben zurückgestellt. Das Repository bleibt privat;
+individuelle Konfigurationen, Zugangsdaten und Dokumentinhalte werden nicht
+veröffentlicht. [Projektregeln](AGENTS.md).
