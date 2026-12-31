@@ -60,4 +60,4 @@ gehören nicht ins Repository. [Projektregeln](AGENTS.md).
 
 ## Lizenz
 
-Die eigenen Projektdateien stehen unter der [MIT-Lizenz](LICENSE). Für Bestandteile mit eigener Lizenz gelten die jeweiligen Lizenzhinweise, insbesondere für [modules/samba-password](modules/samba-password/LICENSE).
+Die eigenen Projektdateien einschließlich der Anpassungen der Samba-Passwortverwaltung stehen unter der [MIT-Lizenz](LICENSE). Hinweise zu verwendeten Grundlagen und deren Lizenzen stehen in der [Modul-Dokumentation](modules/samba-password/README.md).
