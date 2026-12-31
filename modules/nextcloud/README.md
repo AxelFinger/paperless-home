@@ -97,9 +97,11 @@ synthetische Datei wurde über Nextcloud erstellt, über das Windows-Laufwerk
 geändert, in Nextcloud gelesen und anschließend entfernt. Das zweite Konto
 konnte nicht auf das persönliche Laufwerk des ersten Kontos zugreifen. Im
 gemeinsamen Adressbuch sowie im gemeinsamen Kalender mit Aufgabenliste konnte
-das zweite Konto synthetische Einträge anlegen und wieder entfernen. Die
-Eingabe der SMB-Zugangsdaten für das zweite Konto und dessen Laufwerksprüfung
-bleiben bis zur tatsächlichen Prüfung offen.
+das zweite Konto synthetische Einträge anlegen und wieder entfernen. Der
+Betreiber bestätigt, dass die Einrichtung und Laufwerksprüfung des zweiten
+Kontos, die umgekehrte Zugriffstrennung sowie die Geräteprüfungen erledigt
+sind; einzelne Prüfergebnisse wurden nicht gesondert berichtet. Er bestätigt
+auch, dass die temporäre Administratorkennwortdatei gelöscht wurde.
 
 Status: `docker compose ps`; stoppen: `docker compose stop`; starten:
 `docker compose up -d`. Updates kontrolliert vorbereiten, Versionen im
@@ -114,8 +116,8 @@ konfigurierten Aktualisierung des jeweils geöffneten Ordners sichtbar; kein
 permanenter Vollscan. Dieselbe Datei nicht gleichzeitig über SMB und Nextcloud
 bearbeiten. Direkte SMB-Änderungen umgehen den Nextcloud-Papierkorb und dessen
 Versionierung. Es gibt keine zusätzliche Synchronisierung oder übergreifende
-Dateisperre. Smartphone-, Foto-Upload- und CalDAV/CardDAV-Prüfungen erfolgen am
-jeweiligen Gerät durch den Betreiber.
+Dateisperre. Die Smartphone-, Foto-Upload- und CalDAV/CardDAV-Prüfungen wurden
+laut Betreiber erledigt; ein eigener Gerätenachweis liegt nicht vor.
 
 Das bestehende Paperless-Backup enthält die Nextcloud-Datenbank und die
 Nextcloud-Konfiguration nicht; es wurde für dieses Modul nicht verändert.
