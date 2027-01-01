@@ -1,5 +1,9 @@
 'use strict';
 const $ = id => document.getElementById(id);
+const themeToggle = $('theme-toggle');
+function updateThemeButton(){const dark=document.documentElement.dataset.theme!=='light';themeToggle.textContent=dark?'☀ Hellmodus':'☾ Dunkelmodus';themeToggle.setAttribute('aria-label',dark?'Zum Hellmodus wechseln':'Zum Dunkelmodus wechseln');}
+themeToggle.addEventListener('click',()=>{const theme=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=theme;try{localStorage.setItem('paperless-ki-theme',theme)}catch{}updateThemeButton();});
+updateThemeButton();
 const state = { preview: null, edits: [], job: null, busy: false };
 function notice(message, ok=false) { const el=$('alert'); el.textContent=message; el.className='notice'+(ok?' ok':''); el.hidden=false; }
 function csrf() { const c=document.cookie.split('; ').find(x=>x.startsWith('csrftoken=')); return c ? decodeURIComponent(c.slice('csrftoken='.length)) : ''; }
