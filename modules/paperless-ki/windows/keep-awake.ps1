@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string] $ResultsPath,
     [string] $ConfigPath,
     [switch] $ConsoleStatus
@@ -18,6 +18,8 @@ using System.Runtime.InteropServices;
 public static class PaperlessKeepAwake {
     [DllImport("kernel32.dll", SetLastError=true)]
     public static extern uint SetThreadExecutionState(uint flags);
+    [DllImport("user32.dll", SetLastError=true)]
+    public static extern bool DestroyIcon(IntPtr handle);
 }
 '@
 }
@@ -26,7 +28,39 @@ $script:currentStatus = ''
 $script:holding = $false
 $script:activityPath = Join-Path $ResultsPath '.wake'
 $script:icon = New-Object System.Windows.Forms.NotifyIcon
-$script:icon.Icon = [System.Drawing.SystemIcons]::Application
+# Small pixel robot, rendered locally without an additional icon file.
+$script:robotIcon = $null
+$bitmap = $null
+$graphics = $null
+$bodyBrush = $null
+$eyeBrush = $null
+$handle = [IntPtr]::Zero
+try {
+    $bitmap = New-Object System.Drawing.Bitmap 32, 32
+    $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+    $graphics.Clear([System.Drawing.Color]::Transparent)
+    $bodyBrush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(0, 113, 96))
+    $eyeBrush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::White)
+    $graphics.FillRectangle($bodyBrush, 14, 2, 4, 4)
+    $graphics.FillRectangle($bodyBrush, 12, 6, 8, 2)
+    $graphics.FillRectangle($bodyBrush, 4, 8, 24, 18)
+    $graphics.FillRectangle($bodyBrush, 2, 12, 2, 8)
+    $graphics.FillRectangle($bodyBrush, 28, 12, 2, 8)
+    $graphics.FillRectangle($eyeBrush, 8, 12, 4, 4)
+    $graphics.FillRectangle($eyeBrush, 20, 12, 4, 4)
+    $graphics.FillRectangle($eyeBrush, 10, 20, 12, 2)
+    $handle = $bitmap.GetHicon()
+    $script:robotIcon = [System.Drawing.Icon]::FromHandle($handle).Clone()
+    $script:icon.Icon = $script:robotIcon
+} catch {
+    $script:icon.Icon = [System.Drawing.SystemIcons]::Application
+} finally {
+    if ($handle -ne [IntPtr]::Zero) { [void][PaperlessKeepAwake]::DestroyIcon($handle) }
+    if ($eyeBrush) { $eyeBrush.Dispose() }
+    if ($bodyBrush) { $bodyBrush.Dispose() }
+    if ($graphics) { $graphics.Dispose() }
+    if ($bitmap) { $bitmap.Dispose() }
+}
 $script:icon.Visible = $true
 $menu = New-Object System.Windows.Forms.ContextMenuStrip
 [void]$menu.Items.Add('Wachhalten beenden', $null, [EventHandler]{
@@ -119,6 +153,7 @@ try {
     Release-Awake
     $script:icon.Visible = $false
     $script:icon.Dispose()
+    if ($script:robotIcon) { $script:robotIcon.Dispose() }
     $timer.Dispose()
     $menu.Dispose()
 }
