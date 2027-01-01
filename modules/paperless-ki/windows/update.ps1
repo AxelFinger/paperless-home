@@ -16,6 +16,8 @@ if (-not (Test-Path -LiteralPath $configPath -PathType Leaf) -or
 }
 $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
 Copy-Item -LiteralPath $source -Destination $target -Force
-Set-ScheduledTask -TaskName $taskName -Settings $settings | Out-Null
+$arguments = '--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File "{0}" -ConfigPath "{1}"' -f $target,$configPath
+$action = New-ScheduledTaskAction -Execute (Join-Path $env:SystemRoot 'System32\conhost.exe') -Argument $arguments
+Set-ScheduledTask -TaskName $taskName -Settings $settings -Action $action | Out-Null
 Start-ScheduledTask -TaskName $taskName
 Write-Host 'Helfer aktualisiert und gestartet. Symbol und Status im Infobereich prüfen.'
