@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string] $ResultsPath,
     [string] $ConfigPath,
     [switch] $ConsoleStatus
