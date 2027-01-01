@@ -27,8 +27,8 @@ Copy-Item -LiteralPath $source -Destination (Join-Path $installDir 'keep-awake.p
 $scriptPath = Join-Path $installDir 'keep-awake.ps1'
 $configPath = Join-Path $installDir 'config.json'
 @{ ResultsPath=$ResultsPath } | ConvertTo-Json -Compress | Set-Content -LiteralPath $configPath -Encoding UTF8
-$arguments = '-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "{0}" -ConfigPath "{1}"' -f $scriptPath,$configPath
-$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $arguments
+$arguments = '--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File "{0}" -ConfigPath "{1}"' -f $scriptPath,$configPath
+$action = New-ScheduledTaskAction -Execute (Join-Path $env:SystemRoot 'System32\conhost.exe') -Argument $arguments
 $userId = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User $userId
 $principal = New-ScheduledTaskPrincipal -UserId $userId -LogonType Interactive -RunLevel Limited
