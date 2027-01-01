@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Paperless KI</title><link rel="stylesheet" href="/ki/static/style.css"><script defer src="/ki/static/app.js"></script></head>
-<body><header><div class="head-inner"><a class="brand" href="/ki/">Paperless <span>KI</span></a><span id="account" class="account">Anmeldung wird geprüft …</span></div></header>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Paperless KI</title><script>try{document.documentElement.dataset.theme=localStorage.getItem("paperless-ki-theme")==="light"?"light":"dark"}catch{document.documentElement.dataset.theme="dark"}</script><link rel="stylesheet" href="/ki/static/style.css"><script defer src="/ki/static/app.js"></script></head>
+<body><header><div class="head-inner"><a class="brand" href="/ki/">Paperless <span>KI</span></a><div class="head-actions"><span id="account" class="account">Anmeldung wird geprüft …</span><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Darstellung wechseln">☀ Hellmodus</button></div></div></header>
 <main><div class="intro"><p class="eyebrow">DOKUMENTENVERWALTUNG</p><h1>Dokumente mit KI bearbeiten</h1><p>Analysiere Dokumente oder übernimm bereits geprüfte Ergebnisse in Paperless.</p></div>
 <nav class="tabs" aria-label="Funktionen"><button id="tab-analysis" class="tab active" type="button">Analyse</button><button id="tab-import" class="tab" type="button">Import</button><button id="tab-years" class="tab" type="button">Jahres-Tags</button></nav>
 <div id="alert" class="notice" role="status" hidden></div>
