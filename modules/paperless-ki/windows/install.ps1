@@ -1,4 +1,4 @@
-param([string] $ResultsPath)
+﻿param([string] $ResultsPath)
 
 $ErrorActionPreference = 'Stop'
 if (-not $ResultsPath) {
