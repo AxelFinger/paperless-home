@@ -1,4 +1,4 @@
-# Aktualisierung nur nach Abschluss aller KI-Analysen ausführen.
+﻿# Aktualisierung nur nach Abschluss aller KI-Analysen ausführen.
 $ErrorActionPreference = 'Stop'
 $taskName = 'Paperless-KI-Wachhalten'
 $task = Get-ScheduledTask -TaskName $taskName -ErrorAction Stop
